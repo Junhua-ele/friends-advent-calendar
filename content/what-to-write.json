@@ -1,0 +1,91 @@
+{
+  "title": "What to Write in a Friends Advent Calendar: 24 Doors",
+  "description": "Not sure what to put behind each door? Three short note templates — a joke, a memory, a plan — plus length rules and coworker lines. Build your 24 doors free.",
+  "h1": "What to write behind each door — and how long it should be",
+  "heroText": "The calendar is built, the group has the link, and twenty-four blank doors are looking back at you. This is not a pile of greetings to copy — it is three sentence skeletons, a length rule and a few habits that keep a filled calendar from reading like a checklist.",
+  "ctas": [
+    {
+      "label": "Build your 24 doors",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See the note prompt packs",
+      "href": "/pricing/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "register",
+      "title": "Choose the register before the first door",
+      "body": "Decide now whether this calendar is funny, warm or nostalgic, and keep all twenty-four doors in that one register. Mixed registers are what make a filled calendar read as though several people wrote it separately. If the group's humour is dry, every door is dry; if the year was a hard one, warm carries further than jokes. The friends advent calendar note ideas come after this — the register is the only decision that has to come first."
+    },
+    {
+      "id": "skeletons",
+      "title": "Three skeletons to fill in",
+      "body": "Each one is a bare frame. Swap the brackets for a detail the two of you would recognise, and leave the rest of the sentence alone.",
+      "items": [
+        {
+          "title": "The joke",
+          "body": "Skeleton: “You are still the only person who knows about [the mishap] and [the object]. We take that to the grave.” Filled in: “You are still the only person who knows about the tent and the goose. We take that to the grave.”"
+        },
+        {
+          "title": "The memory",
+          "body": "Skeleton: “[Place], [the small detail nobody else remembers] — I still think about it every [season].” Filled in: “That caravan in Filey, the kettle with the broken spout — I still think about it every November.”"
+        },
+        {
+          "title": "The promise",
+          "body": "Skeleton: “Next time we are in [place], the [thing] is on me.” Filled in: “Next time we are in Lisbon, the first pastel de nata is on me.”"
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "title": "One or two sentences, and split what runs long",
+      "body": "One or two sentences per door is the rule; a door with a paragraph behind it is a letter, and nobody opens a letter in a doorway. When a note runs long, don't cut it — split it. Put the first sentence on one door and the second sentence on the next one, so the reader gets the setup one morning and the landing the next. Done that way, cutting becomes rhythm instead of a cut, and the advent calendar messages for friends that people quote back to you are often the ones where the second half arrived a day later."
+    },
+    {
+      "id": "strangers",
+      "title": "Doors for people you don't know well",
+      "body": "Coworkers, a partner's friends, the wider group: stay on the shared thing — the trip, the office, the running joke everyone was actually there for. A joke between two people reads as a locked door to everybody else in the group. Skip heavy sentiment for the same reason; a warm line to a colleague is one plain sentence, not a declaration."
+    },
+    {
+      "id": "variety",
+      "title": "Keeping twenty-four notes from reading alike",
+      "body": "The temptation is to find one shape that works and use it twenty-four times, which is exactly what makes a filled calendar feel thin. Four habits fix that without extra work.",
+      "items": [
+        {
+          "title": "One concrete detail per note",
+          "body": "A door that names the actual object, road or sandwich is worth three that say “good times”. Pick the detail first, then write the sentence around it."
+        },
+        {
+          "title": "Vary the opening word",
+          "body": "If one door starts with “Remember”, the next starts with a name, a place or a date. Read the door before yours before you write."
+        },
+        {
+          "title": "Alternate who the note addresses",
+          "body": "Some doors speak to the whole group, some to one person inside it. The difference is audible when the calendar is read in one sitting."
+        },
+        {
+          "title": "Let some doors be two words",
+          "body": "Not every door needs a sentence. “Still standing.” or “Your turn.” carries a whole morning, and the short doors make the long ones land harder."
+        }
+      ]
+    },
+    {
+      "id": "saccharine",
+      "title": "Stopping short of saccharine",
+      "body": "Fewer exclamation marks. No three-part lists that build to a flourish — “the trips, the tears, the terrible karaoke” announces its own shape and the reader stops believing it. One plain sentence lands harder than three grand ones, and short Christmas notes for friends survive being reread on the twenty-fourth precisely because they did not try so hard."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do I have to fill all twenty-four doors myself?",
+      "answer": "No. You build the calendar and send the group one link; each friend writes their own note into a door and sends it back, so the writing is spread across everyone who was there."
+    },
+    {
+      "question": "Does a note open before its December date?",
+      "answer": "No. Each door stays shut until its own day, so a note written in November is read in December, in the order of the dates."
+    }
+  ]
+}
