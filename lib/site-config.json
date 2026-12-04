@@ -212,12 +212,27 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-04"
+    },
+    {
+      "path": "/what-to-write/",
+      "contentKey": "what-to-write",
+      "role": "guide",
+      "title": "What to Write in a Friends Advent Calendar: 24 Doors",
+      "description": "Not sure what to put behind each door? Three short note templates — a joke, a memory, a plan — plus length rules and coworker lines. Build your 24 doors free.",
+      "index": true,
+      "navLabel": "What to write",
+      "lastModified": "2026-12-04",
+      "canonical": "/what-to-write/"
     }
   ],
   "nav": [
     {
       "label": "Calendar",
       "href": "/"
+    },
+    {
+      "label": "What to write",
+      "href": "/what-to-write/"
     },
     {
       "label": "Pricing",
@@ -1817,6 +1832,10 @@
           "href": "/"
         },
         {
+          "label": "What to write",
+          "href": "/what-to-write/"
+        },
+        {
           "label": "Pricing",
           "href": "/pricing/"
         }
@@ -1863,6 +1882,10 @@
     ]
   },
   "analyticsTags": {
-    "clarity": "znlgqgnd87"
+    "clarity": "znlgqgnd87",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "friendsadventcalendartool.com"
+    }
   }
 }
