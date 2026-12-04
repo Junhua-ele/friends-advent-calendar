@@ -2,7 +2,7 @@
   "title": "Privacy Policy — Friends Advent Calendar",
   "description": "What Friends Advent Calendar keeps, what stays in your browser and is never uploaded, how a note prompt order is recorded, and how to have your data deleted.",
   "h1": "Privacy Policy",
-  "heroText": "This policy covers Friends Advent Calendar, an independent site that builds a December calendar of 24 doors. The calendar you make stays on your device, and the only data that travels is what a cloud note prompt sends and what a purchase records.",
+  "heroText": "This policy covers Friends Advent Calendar, an independent site that builds a December calendar of 24 doors. The calendar you make stays on your device, and the only data that travels is what a note prompt sent to the cloud carries and what a purchase records.",
   "ctas": [],
   "sections": [
     {
@@ -23,7 +23,7 @@
     {
       "id": "cookies-and-tracking",
       "title": "Cookies and tracking",
-      "body": "There are no advertising cookies on this site and no cross-site tracking script. The only cookie is the one that keeps a signed-in buyer signed in, and it holds nothing else."
+      "body": "There are no advertising cookies on this site and no cross-site tracking script. The only cookie is the one that keeps a signed-in buyer signed in, and it holds nothing else. Visits and the steps of building a calendar are counted in aggregate with Microsoft Clarity and Google Analytics: the events carry a fixed step name and a date format, never the calendar's name, a note, door text or a code."
     },
     {
       "id": "your-choices",
@@ -38,7 +38,7 @@
     {
       "id": "your-files",
       "title": "Your Files",
-      "body": "Files processed in the cloud are uploaded to the operator's own storage. The switch beside the upload control is on by default: while it is on, a file is kept for at most 7 days, used only to test and improve this tool's quality, shared with no one else, and then deleted automatically with the deletion checked; with it off, the file is deleted as soon as the job finishes. Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
+      "body": "The file this site saves is a calendar file of your own, written on your device and never uploaded. A calendar file you choose to open is read in your browser; nothing about it is sent anywhere, and the site records no file's content or name."
     }
   ]
 }
