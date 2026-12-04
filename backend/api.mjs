@@ -340,6 +340,13 @@ async function handlePay(request, env, url) {
       paid: remaining > 0,
       sales_open: salesOpen(env),
       signed_in: Boolean(user),
+      limits: {
+        // The free first launch gives every visitor the whole calendar: a free
+        // calendar gets all 24 doors in the builder, whatever it is called.
+        doors_per_calendar: 24,
+        cloud_notes_remaining: remaining,
+        cloud_notes_per_calendar: remaining > 0 ? remaining : 0,
+      },
       plans: [
         {
           id: "free",
