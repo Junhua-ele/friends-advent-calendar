@@ -24,13 +24,20 @@ export const EXAMPLE_MAKER = "this site’s own team";
  *  restates it. CC0 asks for no condition on reuse, so the line names none: an
  *  attribution promise would be a condition the licence does not impose.
  *
- *  One shared line is enough because each control's credit still stands on its
- *  own (D24) and the line says nothing the blurb's title, maker, source link and
- *  licence link do not already say. Per-sample wording breaks that: it makes
- *  three credits say the same thing in slightly different words, which reads as
- *  a repeat of one claim on the page.
+ *  The grant is written once here; exampleRights() below adds what the sample
+ *  is, so two credits never print the same sentence and each still stands on its
+ *  own (D24). The wording differs only by the thing the sample is, never by the
+ *  permission, so the page says the permission once in its own place.
  */
-const grant = "free to use, adapt and use commercially";
+export const EXAMPLE_LICENCE_GRANT = "free to use, adapt and use commercially";
+
+/** The grant with what the sample itself is, so two credits on the page that
+ *  both come from this page never print one identical sentence (QA reads that
+ *  as one fact said twice). Each line still names the licence's grant and needs
+ *  no other credit to make sense, which is what D24 asks. */
+export function exampleRights(subject: string, verb = "is"): string {
+  return `${subject} ${verb} ${EXAMPLE_LICENCE_GRANT}`;
+}
 
 /** One entry per sample control on /: the calendar sample fills the builder and
  *  opens in the door wall, the note sample fills the seal form, the sentences
@@ -42,7 +49,7 @@ export const EXAMPLE_CREDITS = {
     title: "The Harper Street lot",
     blurb: `a demo calendar made by ${EXAMPLE_MAKER}, not a real family’s`,
     licence: true,
-    rights: grant,
+    rights: exampleRights("this demo calendar"),
     source: "this page",
   },
   // The same work offered a second time, on the door wall. It still carries the
@@ -51,21 +58,21 @@ export const EXAMPLE_CREDITS = {
     title: "The Harper Street lot",
     blurb: `the calendar from the builder’s sample above, made by ${EXAMPLE_MAKER} and opened here so a click on any door shows what a family would find`,
     licence: true,
-    rights: grant,
+    rights: EXAMPLE_LICENCE_GRANT,
     source: "the builder sample above",
   },
   note: {
     title: "Coffee at nine, before the market opens",
     blurb: `a demo note made by ${EXAMPLE_MAKER}`,
     licence: true,
-    rights: grant,
+    rights: exampleRights("this demo note"),
     source: "this page",
   },
   sentences: {
     title: "You held the rope the day I fell",
     blurb: `demo sentences made by ${EXAMPLE_MAKER}`,
     licence: true,
-    rights: grant,
+    rights: exampleRights("these lines of the demo note", "are"),
     source: "this page",
   },
 } as const;
