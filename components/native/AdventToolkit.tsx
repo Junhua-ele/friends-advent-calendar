@@ -29,6 +29,7 @@ import {
   type Sticker,
 } from "../../lib/advent";
 import { composeNoteFromSentences, wordCount } from "../../lib/note-writer";
+import { ExampleCredit } from "./ExampleCredit";
 import { generateOwnerKeys, sealReply as sealToOwner, unsealReply } from "../../lib/seal";
 
 type Strings = Record<string, string>;
@@ -528,6 +529,7 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
             <button type="button" className="link-quiet fab__example" data-shipsite-example="calendar-builder" onClick={useExample}>
               {S("exampleLabel", "Use an example")}
             </button>
+            <ExampleCredit sample="calendar" />
             <p className="field-error" role="alert" data-tool-error>
               {nameError}
             </p>
@@ -574,6 +576,7 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
                   {S("doorExampleLabel", "Use an example calendar")}
                 </button>
               </div>
+              <ExampleCredit sample="calendar" />
               {openError ? (
                 <p className="field-error" role="alert">
                   {openError}
@@ -768,6 +771,7 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
             <button type="button" className="link-quiet seal__example" data-shipsite-example="note-seal" onClick={useNoteExample}>
               {S("sealExampleLabel", "Use an example note")}
             </button>
+            <ExampleCredit sample="note" />
             <p className="field-error" role="alert" data-tool-error>
               {SEAL_MESSAGE[sealProblem]}
             </p>
@@ -836,6 +840,7 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
             >
               {S("helperExampleLabel", "Use an example")}
             </button>
+            <ExampleCredit sample="sentences" />
             <button type="submit" className="btn btn-quiet helper__btn" data-jtbd-action="write-note" aria-busy={helperBusy || undefined}>
               {helperBusy ? S("helperWorking", "Writing your note…") : S("helperAction", "Write a note from my sentences")}
             </button>
@@ -863,10 +868,6 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
           </form>
         </div>
       </div>
-      <p className="fab__credit" data-shipsite-example-credit>
-        Sample: “The Harper Street lot” — a demo calendar made by this site’s own team, not a real family’s.
-        “Use an example” fills the builder with it.
-      </p>
     </section>
   );
 }
