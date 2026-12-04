@@ -548,7 +548,7 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
             className="capability wall"
             data-capability="door-open"
             data-operation="tool-spec"
-            data-state={openError ? "error" : built ? "success" : "idle"}
+            data-state={selected != null ? "success" : openError ? "error" : built ? "success" : "idle"}
           >
             <div className="wall__body" data-tool-output>
               <div className="wall__head">
@@ -565,6 +565,14 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
                   />
                   {fileName || "Open a calendar you saved"}
                 </label>
+                <button
+                  type="button"
+                  className="link-quiet wall__example"
+                  data-shipsite-example="door-open"
+                  onClick={useExample}
+                >
+                  {S("doorExampleLabel", "Use an example calendar")}
+                </button>
               </div>
               {openError ? (
                 <p className="field-error" role="alert">
@@ -586,7 +594,10 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
                       data-door={n}
                       aria-pressed={selected === n}
                       aria-label={`Door ${n}, ${doorLabel(n)}${entry ? ", has a note" : ""}${open ? "" : ", sealed"}`}
-                      onClick={() => setSelected(n)}
+                      onClick={() => {
+                        setSelected(n);
+                        setOpenError("");
+                      }}
                     >
                       <span className="door__num">{n}</span>
                       {entry ? <span className="door__sticker">{STICKER_TEXT[entry.sticker]}</span> : null}
@@ -808,6 +819,23 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
                 onChange={(event) => setSentences(event.target.value)}
               />
             </div>
+            <button
+              type="button"
+              className="link-quiet helper__example"
+              data-shipsite-example="note-prompt"
+              onClick={() => {
+                setSentences(
+                  S(
+                    "helperExample",
+                    "You held the rope the day I fell. You always turn up with coffee before the market opens. You never make me explain myself twice."
+                  )
+                );
+                setHelperFailed(false);
+                setHelperMessage("");
+              }}
+            >
+              {S("helperExampleLabel", "Use an example")}
+            </button>
             <button type="submit" className="btn btn-quiet helper__btn" data-jtbd-action="write-note" aria-busy={helperBusy || undefined}>
               {helperBusy ? S("helperWorking", "Writing your note…") : S("helperAction", "Write a note from my sentences")}
             </button>

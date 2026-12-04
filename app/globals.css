@@ -2433,7 +2433,9 @@ main li a:hover,
 }
 
 .fab__example,
-.seal__example {
+.seal__example,
+.helper__example,
+.wall__example {
   align-self: flex-start;
   min-height: 26px;
   font-size: var(--type-small);
