@@ -1,0 +1,442 @@
+// The site's own API. Everything here is the site's code: the calendar and its
+// doors are built in the visitor's browser and need no server at all, so the
+// server holds only the four things a browser cannot: a sign-in session, the
+// metered note-prompt helper that spends the owner's model key, the messages
+// the contact form keeps, and the counts the pages report.
+//
+// The site launches free first (lib/site-config.json freeFirstLaunch): buying
+// is not open, so the checkout routes answer honestly with where buying stands
+// instead of pretending to take a payment.
+
+const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
+
+function json(data, status = 200, extra = {}) {
+  return new Response(JSON.stringify(data), { status, headers: { ...JSON_HEADERS, ...extra } });
+}
+
+function redirect(location, status = 302, extra = {}) {
+  return new Response(null, { status, headers: { location, "cache-control": "no-store", ...extra } });
+}
+
+function wantsJson(request) {
+  if (new URL(request.url).searchParams.get("format") === "json") return true;
+  const accept = (request.headers.get("accept") ?? "").toLowerCase();
+  return !accept.includes("text/html");
+}
+
+function origin(request) {
+  return new URL(request.url).origin;
+}
+
+function randomId(prefix, bytes = 16) {
+  const buf = new Uint8Array(bytes);
+  crypto.getRandomValues(buf);
+  return prefix + Array.from(buf, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function randomToken(bytes = 32) {
+  const buf = new Uint8Array(bytes);
+  crypto.getRandomValues(buf);
+  return Array.from(buf, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function sha256Hex(text) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function readCookie(request, name) {
+  const header = request.headers.get("cookie") ?? "";
+  for (const part of header.split(";")) {
+    const [key, ...rest] = part.trim().split("=");
+    if (key === name) return decodeURIComponent(rest.join("="));
+  }
+  return null;
+}
+
+function cookie(name, value, { maxAge = 60 * 60 * 24 * 30, clear = false } = {}) {
+  const bits = [`${name}=${encodeURIComponent(value)}`, "Path=/", "HttpOnly", "SameSite=Lax", "Secure"];
+  bits.push(clear ? "Max-Age=0" : `Max-Age=${maxAge}`);
+  return bits.join("; ");
+}
+
+async function body(request) {
+  try {
+    if (!(request.headers.get("content-type") ?? "").includes("json")) return {};
+    const data = await request.json();
+    return data && typeof data === "object" ? data : {};
+  } catch {
+    return {};
+  }
+}
+
+// ---------------------------------------------------------------------------
+// The three packs the pricing page shows, in the copy's own numbers. The free
+// calendar sits beside them at $0: it is the whole product for anyone who does
+// not buy, and the packs add only the cloud-written note helper.
+const FREE_ENTITLEMENTS = [
+  "24 doors with one share link and a ten-character code",
+  "Friends write their own notes and add one sticker",
+  "A door that opens only on its December date",
+  "The calendar stays in your browser; nothing is uploaded",
+];
+
+const TIERS = [
+  {
+    id: "prompts-20",
+    name: "20 note prompts",
+    credits: 20,
+    price_usd: 4.99,
+    per_prompt_usd: 0.25,
+    period: "one_time",
+    entitlements: ["20 cloud-written notes", "Paid once, never expires", "Every door can be filled"],
+  },
+  {
+    id: "prompts-45",
+    name: "45 note prompts",
+    credits: 45,
+    price_usd: 9.99,
+    per_prompt_usd: 0.22,
+    period: "one_time",
+    recommended: true,
+    entitlements: ["45 cloud-written notes", "Paid once, never expires", "For a calendar where several friends are stuck"],
+  },
+  {
+    id: "prompts-100",
+    name: "100 note prompts",
+    credits: 100,
+    price_usd: 19.99,
+    per_prompt_usd: 0.2,
+    period: "one_time",
+    entitlements: ["100 cloud-written notes", "Paid once, never expires", "For more than one calendar this season"],
+  },
+];
+
+function salesOpen(env) {
+  return String(env.PUBLIC_SALES ?? "false") === "true";
+}
+
+async function currentUser(request, env) {
+  if (!env.DB) return null;
+  const token = readCookie(request, "fadc_session");
+  if (!token) return null;
+  const id = await sha256Hex(token);
+  const row = await env.DB.prepare(
+    "SELECT s.user_sub AS sub, s.expires_at AS expires, u.email AS email, u.name AS name FROM shipsite_sessions s LEFT JOIN shipsite_users u ON u.sub = s.user_sub WHERE s.id = ?",
+  )
+    .bind(id)
+    .first();
+  if (!row) return null;
+  if (new Date(row.expires).getTime() < Date.now()) return null;
+  return { sub: row.sub, email: row.email, name: row.name };
+}
+
+async function promptsRemaining(env, user) {
+  if (!env.DB || !user) return 0;
+  const row = await env.DB.prepare("SELECT remaining FROM shipsite_note_credits WHERE user_sub = ?").bind(user.sub).first();
+  return row ? Number(row.remaining) || 0 : 0;
+}
+
+function signInReady(env) {
+  return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+}
+
+// ---------------------------------------------------------------------------
+
+async function handleAuth(request, env, url) {
+  const path = url.pathname;
+  if (path === "/api/auth/config") {
+    return json({ sign_in_ready: signInReady(env) });
+  }
+
+  if (path === "/api/auth/me") {
+    const user = await currentUser(request, env);
+    return json({ signed_in: Boolean(user), email: user?.email ?? null, name: user?.name ?? null, sign_in_ready: signInReady(env) });
+  }
+
+  if (path === "/api/auth/google/start") {
+    if (!signInReady(env)) {
+      // The owner has not added the site's Google client yet. A script gets the
+      // reason; a browser gets a page of the site, never raw JSON.
+      if (wantsJson(request)) return json({ error: "google_auth_not_configured" }, 409);
+      return redirect("/pricing/?signin=soon", 302);
+    }
+    const next = url.searchParams.get("next") ?? "/";
+    const state = randomToken(16);
+    const target = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+    target.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
+    target.searchParams.set("redirect_uri", `${origin(request)}/api/auth/google/callback`);
+    target.searchParams.set("response_type", "code");
+    target.searchParams.set("scope", "openid email profile");
+    target.searchParams.set("state", state);
+    target.searchParams.set("prompt", "select_account");
+    return redirect(target.toString(), 302, { "set-cookie": cookie("fadc_oauth", `${state}|${next}`, { maxAge: 600 }) });
+  }
+
+  if (path === "/api/auth/google/callback") {
+    if (!signInReady(env)) {
+      if (wantsJson(request)) return json({ error: "google_auth_not_configured" }, 409);
+      return redirect("/pricing/?signin=soon", 302);
+    }
+    const saved = readCookie(request, "fadc_oauth") ?? "";
+    const [state, next] = saved.split("|");
+    if (!state || state !== url.searchParams.get("state")) {
+      return json({ error: "state_mismatch" }, 400, { "set-cookie": cookie("fadc_oauth", "", { clear: true }) });
+    }
+    const code = url.searchParams.get("code");
+    if (!code) return json({ error: "code_missing" }, 400);
+    const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        code,
+        client_id: env.GOOGLE_CLIENT_ID,
+        client_secret: env.GOOGLE_CLIENT_SECRET,
+        redirect_uri: `${origin(request)}/api/auth/google/callback`,
+        grant_type: "authorization_code",
+      }),
+    });
+    if (!tokenResponse.ok) return json({ error: "google_token_failed" }, 502);
+    const tokens = await tokenResponse.json();
+    const claims = decodeJwt(tokens.id_token);
+    if (!claims?.sub) return json({ error: "google_claims_missing" }, 502);
+    if (!env.DB) return json({ error: "db_not_configured" }, 503);
+    const now = new Date().toISOString();
+    await env.DB.prepare("INSERT INTO shipsite_users (sub, email, name, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(sub) DO UPDATE SET email = excluded.email, name = excluded.name")
+      .bind(claims.sub, claims.email ?? null, claims.name ?? null, now)
+      .run();
+    const token = randomToken();
+    const expires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+    await env.DB.prepare("INSERT INTO shipsite_sessions (id, user_sub, created_at, expires_at) VALUES (?, ?, ?, ?)")
+      .bind(await sha256Hex(token), claims.sub, now, expires)
+      .run();
+    const headers = new Headers({
+      location: next && next.startsWith("/") ? next : "/",
+      "cache-control": "no-store",
+    });
+    headers.append("set-cookie", cookie("fadc_session", token));
+    headers.append("set-cookie", cookie("fadc_oauth", "", { clear: true }));
+    return new Response(null, { status: 302, headers });
+  }
+
+  if (path === "/api/auth/signout" && request.method === "POST") {
+    const token = readCookie(request, "fadc_session");
+    if (token && env.DB) {
+      await env.DB.prepare("DELETE FROM shipsite_sessions WHERE id = ?").bind(await sha256Hex(token)).run();
+    }
+    return new Response(null, { status: 204, headers: { "set-cookie": cookie("fadc_session", "", { clear: true }) } });
+  }
+
+  return null;
+}
+
+function decodeJwt(token) {
+  if (!token || typeof token !== "string") return null;
+  const parts = token.split(".");
+  if (parts.length < 2) return null;
+  try {
+    const padded = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const text = atob(padded + "=".repeat((4 - (padded.length % 4)) % 4));
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+// The note-prompt helper: it turns the sentences a buyer already wrote into one
+// note of at most 600 characters, on the owner's model key, metered by the
+// prompts in their balance.
+async function handleNotePrompt(request, env, url) {
+  if (url.pathname === "/api/tools/note-prompt/status") {
+    const user = await currentUser(request, env);
+    return json({
+      connected: Boolean(env.LLM_API_KEY),
+      sign_in_ready: signInReady(env),
+      signed_in: Boolean(user),
+      prompts_remaining: await promptsRemaining(env, user),
+    });
+  }
+
+  if (url.pathname === "/api/tools/note-prompt" && request.method === "POST") {
+    const user = await currentUser(request, env);
+    if (!user) return json({ error: "sign_in_required" }, 401);
+    if (!env.LLM_API_KEY) {
+      return json({
+        error: "api_key_missing",
+        detail: "The owner has not added the site's model key yet, so the note prompt helper cannot write a note. Nothing was charged to the balance.",
+      }, 503);
+    }
+    const data = await body(request);
+    const sentences = String(data.sentences ?? "").trim().slice(0, 1200);
+    const from = String(data.from ?? "").trim().slice(0, 80);
+    if (sentences.length < 3) return json({ error: "sentences_missing" }, 400);
+    const remaining = await promptsRemaining(env, user);
+    if (remaining <= 0) return json({ error: "no_prompts_left", prompts_remaining: 0 }, 402);
+    const note = await writeNote(env, sentences, from);
+    if (!note) return json({ error: "model_failed" }, 502);
+    if (env.DB) {
+      const now = new Date().toISOString();
+      await env.DB.prepare("UPDATE shipsite_note_credits SET remaining = remaining - 1, updated_at = ? WHERE user_sub = ? AND remaining > 0").bind(now, user.sub).run();
+      await env.DB.prepare("INSERT INTO shipsite_note_requests (id, user_sub, sentences, note, created_at) VALUES (?, ?, ?, ?, ?)")
+        .bind(randomId("npr_"), user.sub, sentences, note, now)
+        .run();
+    }
+    return json({ note, prompts_remaining: Math.max(0, remaining - 1) });
+  }
+
+  return null;
+}
+
+async function writeNote(env, sentences, from) {
+  const model = env.LLM_MODEL || "gemini-2.5-flash";
+  const prompt = [
+    `Write one warm advent-calendar note for ${from || "a friend"}, from the sentences below.`,
+    "Keep it under 600 characters, in the writer's own voice, no greeting line, no signature, no quotation marks.",
+    "Sentences:",
+    sentences,
+  ].join("\n");
+  try {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(env.LLM_API_KEY)}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }] }),
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    const text = (data?.candidates?.[0]?.content?.parts ?? []).map((part) => part?.text ?? "").join("").trim();
+    if (!text) return null;
+    return text.slice(0, 600);
+  } catch {
+    return null;
+  }
+}
+
+async function handlePay(request, env, url) {
+  const path = url.pathname;
+
+  if (path === "/api/pay/plan") {
+    const user = await currentUser(request, env);
+    const remaining = await promptsRemaining(env, user);
+    const purchased = user && env.DB
+      ? await env.DB.prepare("SELECT tier_id FROM shipsite_purchases WHERE user_sub = ? ORDER BY created_at DESC LIMIT 1").bind(user.sub).first()
+      : null;
+    return json({
+      tier: purchased?.tier_id ?? "free",
+      prompts_remaining: remaining,
+      paid: remaining > 0,
+      sales_open: salesOpen(env),
+      signed_in: Boolean(user),
+      plans: [
+        {
+          id: "free",
+          name: "Free calendar",
+          price_usd: 0,
+          credits: 0,
+          period: "free",
+          entitlements: FREE_ENTITLEMENTS,
+        },
+        ...TIERS.map((tier) => ({
+          id: tier.id,
+          name: tier.name,
+          price_usd: tier.price_usd,
+          credits: tier.credits,
+          per_prompt_usd: tier.per_prompt_usd,
+          period: tier.period,
+          recommended: Boolean(tier.recommended),
+          entitlements: tier.entitlements,
+        })),
+      ],
+    });
+  }
+
+  if (path === "/api/pay/checkout") {
+    // Free first: nothing is for sale yet, and the page says so. A visitor who
+    // follows a stale link lands on the packs with their prices and the note
+    // that they open with sign-in.
+    if (!salesOpen(env)) {
+      if (wantsJson(request) && (request.headers.get("accept") ?? "").includes("application/json")) {
+        return json({ error: "sales_not_open", detail: "The note prompt packs are not on sale yet. The calendar is free meanwhile." }, 409);
+      }
+      return redirect("/pricing/#packs", 302);
+    }
+    const tier = url.searchParams.get("plan");
+    if (!TIERS.some((entry) => entry.id === tier)) return json({ error: "unknown_plan" }, 400);
+    const user = await currentUser(request, env);
+    if (!user) {
+      if (wantsJson(request)) return json({ error: "sign_in_required" }, 401);
+      return redirect(`/api/auth/google/start?next=${encodeURIComponent(`/api/pay/checkout?plan=${tier}`)}`, 302);
+    }
+    return json({ error: "payment_provider_not_configured", detail: "The payment provider's products for these packs are not set up yet." }, 503);
+  }
+
+  if (path === "/api/pay/return") {
+    return redirect("/?paid=1", 302);
+  }
+
+  if (path === "/api/pay/portal") {
+    return redirect("/contact/", 302);
+  }
+
+  if (path === "/api/pay/webhook" && request.method === "POST") {
+    // No webhook is registered while the site is free first; nothing may be
+    // granted from a call the site cannot verify.
+    return json({ error: "sales_not_open" }, 409);
+  }
+
+  return null;
+}
+
+async function handleSite(request, env, url) {
+  if (url.pathname === "/api/_site/contact" || url.pathname === "/api/contact") {
+    if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+    const data = await body(request);
+    const email = String(data.email ?? "").trim().slice(0, 200);
+    const message = String(data.message ?? "").trim().slice(0, 4000);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ ok: false, error: "email_invalid" }, 400);
+    if (message.length < 5) return json({ ok: false, error: "message_missing" }, 400);
+    if (!env.DB) return json({ ok: false, error: "db_not_configured" }, 503);
+    await env.DB.prepare("INSERT INTO shipsite_contact_messages (id, email, message, path, created_at) VALUES (?, ?, ?, ?, ?)")
+      .bind(randomId("msg_"), email, message, String(data.path ?? "").slice(0, 200), new Date().toISOString())
+      .run();
+    return json({ ok: true, stored: true });
+  }
+
+  if (url.pathname === "/api/_site/events") {
+    if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+    const data = await body(request);
+    const name = String(data.name ?? "");
+    if (!/^[a-z][a-z0-9_]{1,39}$/.test(name)) return json({ error: "bad_name" }, 400);
+    // A payment the page reported is no payment: those four names belong to
+    // the Worker's own code alone.
+    if (["purchase", "refund", "checkout_started", "checkout_completed"].includes(name)) {
+      return json({ error: "reserved_name" }, 400);
+    }
+    if (!env.DB) return new Response(null, { status: 204 });
+    const props = data.props && typeof data.props === "object" ? JSON.stringify(data.props).slice(0, 2000) : null;
+    await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(randomId("evt_"), name, String(data.path ?? "").slice(0, 200), props, new Date().toISOString(), String(data.sid ?? "").slice(0, 40) || null)
+      .run();
+    return new Response(null, { status: 204 });
+  }
+
+  return null;
+}
+
+export async function handleApi(request, env) {
+  const url = new URL(request.url);
+  if (!url.pathname.startsWith("/api/")) return null;
+  try {
+    const auth = await handleAuth(request, env, url);
+    if (auth) return auth;
+    const note = await handleNotePrompt(request, env, url);
+    if (note) return note;
+    const pay = await handlePay(request, env, url);
+    if (pay) return pay;
+    const site = await handleSite(request, env, url);
+    if (site) return site;
+    return json({ error: "not_found" }, 404);
+  } catch (error) {
+    console.error("api-error", url.pathname, error?.stack ?? error);
+    return json({ error: "server_error" }, 500);
+  }
+}

@@ -1,3 +1,5 @@
+import { handleApi } from "./backend/api.mjs";
+
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 //   unset / anything else -> no script-src of either kind (the default). The
 //                            enforced header still carries base-uri,
@@ -110,11 +112,32 @@ export function cacheControlFor(pathname, status) {
   return (status === 200 || status === 304) && (pathname.startsWith("/_next/static/") || pathname.startsWith("/__shipsite/static/")) ? "public, max-age=31536000, immutable" : null;
 }
 
+// A production Worker asked on its workers.dev address sends visitors and
+// search engines to the site's own public address, once and permanently, so
+// connecting a domain later moves the ranking instead of splitting it. A
+// preview never redirects.
+export function canonicalRedirectFor(requestUrl, env) {
+  if (env.SHIPSITE_ENVIRONMENT !== "production") return null;
+  const target = env.NEXT_PUBLIC_SITE_URL;
+  if (!target) return null;
+  let site;
+  try { site = new URL(target); } catch { return null; }
+  if (!/^[\w-]+(\.[\w-]+)*\.workers\.dev$/i.test(requestUrl.hostname)) return null;
+  if (site.hostname.toLowerCase() === requestUrl.hostname.toLowerCase()) return null;
+  return site.origin + requestUrl.pathname + requestUrl.search;
+}
+
 export default {
   async fetch(request, env) {
+    const requestUrl = new URL(request.url);
+    const previewEnv = env.SHIPSITE_ENVIRONMENT === "preview";
+    const noindex = previewEnv ? { "X-Robots-Tag": "noindex, nofollow" } : {};
     const secureUrl = httpsRedirectFor(request.url);
-    if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
-    const response = await env.ASSETS.fetch(request);
+    if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600", ...noindex } });
+    const canonical = canonicalRedirectFor(requestUrl, env);
+    if (canonical) return new Response(null, { status: 301, headers: { Location: canonical, "Cache-Control": "public, max-age=3600", ...noindex } });
+    const apiResponse = await handleApi(request, env);
+    const response = apiResponse ?? (await env.ASSETS.fetch(request));
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);
     if (cacheControl) headers.set("Cache-Control", cacheControl);
@@ -134,6 +157,7 @@ export default {
     else headers.delete("X-Frame-Options");
     headers.set("Referrer-Policy", referrerPolicyFor(request.url));
     headers.set("Permissions-Policy", "camera=(), microphone=(self), geolocation=()");
+    if (previewEnv) headers.set("X-Robots-Tag", "noindex, nofollow");
     if (env.CF_VERSION_METADATA?.id) headers.set("X-Shipsite-Worker-Version", env.CF_VERSION_METADATA.id);
     const enforceScriptSrc = String(env.CSP_SCRIPT_SRC ?? "").toLowerCase() === "enforce";
     if (enforceScriptSrc && (headers.get("Content-Type") ?? "").toLowerCase().includes("text/html")) {
