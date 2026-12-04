@@ -392,6 +392,12 @@ img {
   color: var(--muted);
 }
 
+.hero__updated {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
 .hero__ctas {
   display: flex;
   flex-wrap: wrap;
