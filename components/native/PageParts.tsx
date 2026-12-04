@@ -172,10 +172,10 @@ export function Sections({ sections, skip = [] }: { sections?: Loose[]; skip?: s
   );
 }
 
-export function Faq({ items, title }: { items?: Loose[]; title: string }) {
+export function Faq({ items, title, id = "questions" }: { items?: Loose[]; title: string; id?: string }) {
   if (!Array.isArray(items) || !items.length) return null;
   return (
-    <section className="section" id="questions">
+    <section className="section" id={id}>
       <div className="section-head">
         <h2>{title}</h2>
       </div>

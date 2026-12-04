@@ -24,6 +24,16 @@ export function HomePage({ content, config }: { route?: unknown; content?: AnyPr
   const primary = ctas.find((cta) => cta.primary) ?? ctas[0];
   const secondary = ctas.filter((cta) => cta !== primary);
   const closing = sections.find((section) => section.id === "close");
+  const routes: AnyProps[] = Array.isArray((cfg as AnyProps).routes) ? (cfg as AnyProps).routes : [];
+  const updated: string = routes.find((route) => route.path === "/")?.lastModified ?? "";
+  const updatedLabel = updated
+    ? new Intl.DateTimeFormat("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(new Date(`${updated}T12:00:00Z`))
+    : "";
 
   return (
     <>
@@ -64,6 +74,11 @@ export function HomePage({ content, config }: { route?: unknown; content?: AnyPr
                 {strings.buildAction}
               </a>
             </section>
+          ) : null}
+          {updated ? (
+            <p className="page-updated">
+              {strings.pageUpdated} <time dateTime={updated}>{updatedLabel}</time>
+            </p>
           ) : null}
         </div>
       </main>

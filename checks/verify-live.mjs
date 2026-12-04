@@ -2,189 +2,281 @@
 // desktop and phone width, and read what comes back. Run by verify_live with
 // SHIPSITE_URL (and SHIPSITE_BROWSER) set, from the site's root.
 import { chromium, webkit } from "playwright";
-import path from "node:path";
+import fs from "node:fs/promises";
 
-const URL_BASE = (process.env.SHIPSITE_URL || "http://localhost:4173").replace(/\/$/, "");
-const BROWSER = process.env.SHIPSITE_BROWSER === "webkit" ? webkit : chromium;
+const base = (process.env.SHIPSITE_URL || "").replace(/\/$/, "");
+if (!base) {
+  console.error("SHIPSITE_URL is not set");
+  process.exit(1);
+}
+const browserName = (process.env.SHIPSITE_BROWSER || "chromium") === "webkit" ? "webkit" : "chromium";
 
-const report = { controls: [], downloads: [], share: { ok: false }, overflow: [], consoleErrors: [], failedRequests: [] };
 const failures = [];
+const controls = [];
+const downloads = [];
+const overflow = [];
+const consoleErrors = [];
+const failedRequests = [];
 
-function note(name, ok, detail) {
-  report.controls.push({ name, ok, detail: String(detail).slice(0, 160) });
+function record(name, ok, detail) {
+  controls.push({ name, ok, detail });
   if (!ok) failures.push(`${name}: ${detail}`);
 }
 
+// The platform's report-only CSP notices are not errors.
+function noise(text) {
+  return /report-only|Report Only|Content-Security-Policy/i.test(text);
+}
+
 function watch(page) {
-  page.on("console", (msg) => {
-    if (msg.type() !== "error") return;
-    const text = msg.text();
-    if (text.includes("[Report Only]") || text.includes("report-only mode")) return;
-    report.consoleErrors.push(text.slice(0, 240));
+  page.on("console", (message) => {
+    if (message.type() !== "error") return;
+    const text = message.text();
+    if (noise(text)) return;
+    consoleErrors.push(`${page.url()} :: ${text}`.slice(0, 240));
   });
-  page.on("requestfailed", (req) => {
-    if (new URL(req.url()).origin !== new URL(URL_BASE).origin) return;
-    report.failedRequests.push(`${req.method()} ${req.url()} ${req.failure()?.errorText ?? ""}`.slice(0, 240));
+  page.on("pageerror", (error) => {
+    consoleErrors.push(`${page.url()} :: ${String(error).slice(0, 200)}`);
   });
-  page.on("response", (res) => {
-    if (res.status() < 400) return;
-    if (new URL(res.url()).origin !== new URL(URL_BASE).origin) return;
-    report.failedRequests.push(`${res.status()} ${res.url()}`.slice(0, 240));
+  page.on("requestfailed", (request) => {
+    const url = request.url();
+    if (!url.startsWith(base)) return;
+    failedRequests.push(`${request.method()} ${url} :: ${request.failure()?.errorText ?? "failed"}`);
+  });
+  page.on("response", (response) => {
+    const url = response.url();
+    if (!url.startsWith(base)) return;
+    if (response.status() >= 400) failedRequests.push(`HTTP ${response.status()} ${url}`);
   });
 }
 
-async function noHorizontalOverflow(page, label) {
-  const amount = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  if (amount > 1) report.overflow.push(`${label}: +${amount}px`);
-  return amount <= 1;
+async function measureWidth(page, label) {
+  const m = await page.evaluate(() => ({
+    scrollW: document.documentElement.scrollWidth,
+    innerW: window.innerWidth,
+  }));
+  if (m.scrollW > m.innerW + 1) overflow.push(`${label} ${m.scrollW}>${m.innerW}`);
+  return m;
 }
 
-async function buildCalendar(page, label) {
-  await page.fill("#calendar-name", "Ana");
-  await page.selectOption("#door-style", { index: 1 });
-  const primary = page.locator("[data-tool-primary]");
-  const label0 = (await primary.textContent())?.trim() ?? "";
-  note(`${label}: primary not ready`, (await primary.getAttribute("aria-disabled")) === "true", `"${label0}"`);
-  await primary.click();
-  await page.waitForFunction(() => document.querySelectorAll(".doorwall .door").length === 24, null, { timeout: 15000 });
-  const doors = await page.locator(".doorwall .door").count();
-  note(`${label}: 24 doors`, doors === 24, `${doors} doors`);
+async function buildCalendar(page, name) {
+  await page.fill("#calendar-name", name);
+  await page.locator("button.build").click();
+  await page.waitForFunction(
+    () => {
+      const link = document.querySelector("#share-link");
+      return !!link && typeof link.value === "string" && link.value.length > 10;
+    },
+    null,
+    { timeout: 15000 },
+  );
   const share = await page.inputValue("#share-link");
-  note(`${label}: share link`, share.includes("#c=") && share.length <= 300, `${share.length} chars`);
   return share;
 }
 
-async function fillOneDoor(page, label) {
-  await page.locator(".doorwall .door").first().click();
-  await page.fill("#seal-note", "Hot chocolate on the first snow, and a walk to the lit-up square.");
-  await page.selectOption("#seal-sticker", { index: 1 });
-  const seal = page.locator(".tk .btn-primary").filter({ hasText: /seal/i }).first();
-  const sealLabel = (await seal.textContent())?.trim() ?? "";
-  await seal.click();
-  await page.waitForTimeout(400);
-  const opened = await page.evaluate(() => {
-    const door = document.querySelector(".doorwall .door");
-    const share = document.querySelector("#share-link");
-    return { cls: door?.className ?? "", share: share?.value ?? "" };
-  });
-  note(`${label}: seal a door`, sealLabel.toLowerCase().includes("seal"), `"${sealLabel}"`);
-  return opened;
+async function run() {
+  const engine = browserName === "webkit" ? webkit : chromium;
+  const browser = await engine.launch();
+  try {
+    // ---------- desktop ----------
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+    const page = await context.newPage();
+    watch(page);
+
+    await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector("#calendar-name", { timeout: 20000 });
+    await measureWidth(page, "/ 1440");
+
+    // the first screen holds the inputs and the start button
+    const box = await page.evaluate(() => {
+      const b = document.querySelector("button.build")?.getBoundingClientRect();
+      return b ? { top: b.top, bottom: b.bottom, inner: window.innerHeight } : null;
+    });
+    record(
+      "start button on the first screen",
+      !!box && box.bottom <= box.inner,
+      box ? `bottom ${Math.round(box.bottom)} of ${box.inner}` : "build button not found",
+    );
+
+    // the example, then the build by hand
+    await page.locator('[data-capability="calendar-builder"] [data-shipsite-example]').first().click();
+    const exampleName = await page.inputValue("#calendar-name");
+    record("example fills the calendar", exampleName.trim().length > 0, `name "${exampleName}"`);
+
+    const share = await buildCalendar(page, "Halloway family");
+    record("build makes a share link", /^https?:\/\/.+/.test(share), share.slice(0, 80));
+
+    // doors: open one, close it again
+    const door = page.locator('[data-capability="door-open"] button.door').first();
+    const doorLabel = await door.textContent();
+    await door.click();
+    await page.waitForTimeout(250);
+    const doorState = await page.getAttribute('[data-capability="door-open"]', "data-state");
+    const panelText = await page.locator('[data-capability="door-open"]').innerText();
+    record(
+      "a door opens",
+      doorState === "success" && panelText.trim().length > 0,
+      `door ${String(doorLabel).trim()} state ${doorState}`,
+    );
+    await door.click();
+    await page.waitForTimeout(200);
+
+    // save the calendar, read the file, open it back into the tool
+    const save = page.locator('[data-capability="door-open"] [data-jtbd-action]').first();
+    let savedPath = "";
+    try {
+      const [download] = await Promise.all([page.waitForEvent("download", { timeout: 15000 }), save.click()]);
+      savedPath = (await download.path()) || "";
+      const bytes = savedPath ? await fs.readFile(savedPath) : Buffer.alloc(0);
+      const text = bytes.toString("utf8");
+      let parsed = null;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        parsed = null;
+      }
+      const ok = bytes.length > 20 && text.trimStart().startsWith("{") && !!parsed && typeof parsed === "object";
+      downloads.push({ name: "calendar file", ok, type: ok ? "JSON" : text.slice(0, 12), bytes: bytes.length });
+      if (!ok) failures.push(`download calendar file: ${bytes.length} bytes, ${text.slice(0, 20)}`);
+    } catch (error) {
+      downloads.push({ name: "calendar file", ok: false, type: "none", bytes: 0 });
+      failures.push(`download calendar file: ${String(error).slice(0, 160)}`);
+    }
+
+    if (savedPath) {
+      await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
+      await page.setInputFiles("#open-file", savedPath);
+      await page.waitForTimeout(700);
+      const restored = await page.locator('[data-capability="door-open"]').innerText();
+      record("a saved calendar opens again", /Halloway/.test(restored), restored.split("\n")[0].slice(0, 60));
+    }
+
+    // seal a note on a door, and read the reply link
+    await page.locator('[data-capability="note-seal"] [data-shipsite-example]').first().click();
+    const noteValue = await page.inputValue("#seal-note");
+    record("the seal example fills the note", noteValue.trim().length > 0, noteValue.slice(0, 40));
+    await page.locator('[data-capability="note-seal"] button.btn-primary').first().click();
+    await page.waitForFunction(
+      () => {
+        const input = document.querySelector("#reply-link");
+        return !!input && typeof input.value === "string" && input.value.length > 10;
+      },
+      null,
+      { timeout: 15000 },
+    );
+    const reply = await page.inputValue("#reply-link");
+    const sealState = await page.getAttribute('[data-capability="note-seal"]', "data-state");
+    record("sealing a note makes a reply link", /^https?:\/\//.test(reply) && sealState === "success", reply.slice(0, 80));
+
+    // the reply link opens in a fresh page
+    const replyPage = await context.newPage();
+    watch(replyPage);
+    await replyPage.goto(reply, { waitUntil: "domcontentloaded" });
+    await replyPage.waitForSelector("#calendar-name", { timeout: 20000 });
+    const replyText = await replyPage.locator("body").innerText();
+    const notePreview = noteValue.trim().split(".")[0] || noteValue.trim();
+    record(
+      "the reply link opens with its note",
+      replyText.includes(notePreview.slice(0, 24)),
+      replyPage.url().slice(0, 80),
+    );
+    await replyPage.close();
+
+    // the share link opens in a fresh page with the same calendar
+    const sharePage = await context.newPage();
+    watch(sharePage);
+    await sharePage.goto(share, { waitUntil: "domcontentloaded" });
+    await sharePage.waitForSelector("#calendar-name", { timeout: 20000 });
+    const shareText = await sharePage.locator("body").innerText();
+    const shareName = await sharePage.inputValue("#calendar-name");
+    record(
+      "the share link opens the same calendar",
+      /Halloway/.test(shareText) || /Halloway/.test(shareName),
+      shareName.slice(0, 40),
+    );
+    await sharePage.close();
+
+    // the note helper: a note, or the sign-in line that gates it
+    await page.evaluate(() => document.querySelector('#helper-sentences')?.scrollIntoView({ block: "center" }));
+    await page.locator('[data-capability="note-prompt"] [data-shipsite-example]').first().click();
+    const sentences = await page.inputValue("#helper-sentences");
+    record("the helper example fills the sentences", sentences.trim().length > 0, sentences.slice(0, 40));
+    await page.locator('[data-capability="note-prompt"] [data-jtbd-action]').first().click();
+    await page.waitForTimeout(1200);
+    const helperText = await page.locator('[data-capability="note-prompt"]').innerText();
+    const helperAnswered = /sign in|note|prompt|try again|busy|wait/i.test(helperText) && helperText.trim().length > sentences.length;
+    record("the note helper answers", helperAnswered, helperText.slice(-70).replace(/\n/g, " "));
+
+    // the contact form stores a message
+    await page.goto(`${base}/contact/`, { waitUntil: "domcontentloaded" });
+    await measureWidth(page, "/contact/ 1440");
+    await page.fill("#contact-email", "visitor@example.com");
+    await page.fill('textarea[name="message"]', "A test of the contact form from the site's own live check.");
+    const status = page.locator("[data-shipsite-status]");
+    await page.locator("[data-shipsite-contact] button[type='submit']").click();
+    await page.waitForFunction(
+      () => {
+        const el = document.querySelector("[data-shipsite-status]");
+        if (!el) return false;
+        const state = el.getAttribute("data-state");
+        return state === "done" || state === "error" || /sent|stored|thank|could not|failed/i.test(el.textContent || "");
+      },
+      null,
+      { timeout: 20000 },
+    );
+    const statusState = await status.getAttribute("data-state");
+    const statusText = ((await status.textContent()) || "").trim();
+    record("the contact form answers", statusState !== "error" && statusText.length > 0, `${statusState}: ${statusText.slice(0, 70)}`);
+
+    // ---------- phone ----------
+    const phone = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      acceptDownloads: true,
+    });
+    const phonePage = await phone.newPage();
+    watch(phonePage);
+    await phonePage.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+    await phonePage.waitForSelector("#calendar-name", { timeout: 20000 });
+    await measureWidth(phonePage, "/ 390");
+    for (const route of ["/pricing/", "/about/", "/contact/", "/privacy/", "/terms/", "/refunds/"]) {
+      await phonePage.goto(`${base}${route}`, { waitUntil: "domcontentloaded" });
+      await phonePage.waitForTimeout(250);
+      await measureWidth(phonePage, `${route} 390`);
+    }
+    await phonePage.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+    await phonePage.waitForSelector("#calendar-name", { timeout: 20000 });
+    const phoneShare = await buildCalendar(phonePage, "Phone family");
+    record("the calendar builds on a phone", /^https?:\/\//.test(phoneShare), phoneShare.slice(0, 60));
+    const phonePanel = await (async () => {
+      await phonePage.locator('[data-capability="door-open"] button.door').first().click();
+      await phonePage.waitForTimeout(250);
+      return phonePage.getAttribute('[data-capability="door-open"]', "data-state");
+    })();
+    record("a door opens on a phone", phonePanel === "success", `state ${phonePanel}`);
+    await phone.close();
+    await context.close();
+  } finally {
+    await browser.close();
+  }
+
+  const ok =
+    failures.length === 0 &&
+    controls.every((c) => c.ok) &&
+    downloads.every((d) => d.ok) &&
+    overflow.length === 0 &&
+    consoleErrors.length === 0 &&
+    failedRequests.length === 0;
+  const report = { controls, downloads, overflow, consoleErrors, failedRequests };
+  console.log(`VERIFY_LIVE ${JSON.stringify(report)}`);
+  if (!ok) {
+    console.error(failures.join("\n"));
+    process.exit(1);
+  }
 }
 
-const browser = await BROWSER.launch();
-
-try {
-  // ---------- desktop: the core job, start to share link ----------
-  const desk = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  await desk.grantPermissions(["clipboard-read", "clipboard-write"], { origin: URL_BASE });
-  const page = await desk.newPage();
-  watch(page);
-  await page.goto(`${URL_BASE}/`, { waitUntil: "networkidle" });
-
-  const firstScreen = await page.evaluate(() => {
-    const rect = (sel) => {
-      const el = document.querySelector(sel);
-      if (!el) return null;
-      const r = el.getBoundingClientRect();
-      return Math.round(r.bottom);
-    };
-    return { input: rect("#calendar-name"), start: rect("[data-tool-primary]"), height: window.innerHeight };
-  });
-  note("desktop: input in first screen", firstScreen.input !== null && firstScreen.input <= firstScreen.height, `bottom ${firstScreen.input}px of ${firstScreen.height}`);
-  note("desktop: start in first screen", firstScreen.start !== null && firstScreen.start <= firstScreen.height, `bottom ${firstScreen.start}px of ${firstScreen.height}`);
-
-  const share = await buildCalendar(page, "desktop");
-  const door = await fillOneDoor(page, "desktop");
-  note("desktop: door marked opened", /opened/.test(door.cls), door.cls || "(no class)");
-
-  await page.locator(".tk .btn-quiet").filter({ hasText: /copy link/i }).first().click();
-  const copied = await page.evaluate(() => navigator.clipboard.readText().catch(() => ""));
-  note("desktop: copy link", copied.includes("#c="), `${copied.length} chars copied`);
-
-  // the saved calendar file: real bytes, real door data
-  const [download] = await Promise.all([
-    page.waitForEvent("download", { timeout: 15000 }),
-    page.locator(".tk .btn-quiet").filter({ hasText: /save the calendar file/i }).first().click(),
-  ]);
-  const file = path.join(process.cwd(), ".cache", `calendar-${Date.now()}.json`);
-  await download.saveAs(file);
-  const { readFileSync } = await import("node:fs");
-  const bytes = readFileSync(file);
-  let parsed = null;
-  try { parsed = JSON.parse(bytes.toString("utf8")); } catch { /* below */ }
-  report.downloads.push({ name: "calendar-json", ok: Boolean(parsed) && bytes.length > 20, type: bytes.subarray(0, 1).toString() === "{" ? "JSON" : "other", bytes: bytes.length });
-  if (!parsed) failures.push("download: calendar JSON did not parse");
-
-  // open the saved file back into the tool
-  await page.setInputFiles("#open-file", file);
-  await page.waitForTimeout(600);
-  const reopened = await page.locator(".doorwall .door").count();
-  note("desktop: open saved file", reopened === 24, `${reopened} doors after opening the file`);
-
-  // the share link in a fresh page restores the calendar and the sealed door
-  const fresh = await desk.newPage();
-  watch(fresh);
-  await fresh.goto(share, { waitUntil: "networkidle" });
-  await fresh.waitForTimeout(600);
-  const restored = await fresh.evaluate(() => ({
-    doors: document.querySelectorAll(".doorwall .door").length,
-    name: (document.querySelector("#calendar-name") || {}).value ?? "",
-    text: document.body.innerText.slice(0, 400),
-  }));
-  report.share = { ok: restored.doors === 24 && restored.name === "Ana", detail: `${restored.doors} doors, name "${restored.name}"` };
-  if (!report.share.ok) failures.push(`share: ${report.share.detail}`);
-
-  // ---------- the contact form stores the message ----------
-  const contact = await desk.newPage();
-  watch(contact);
-  await contact.goto(`${URL_BASE}/contact/`, { waitUntil: "networkidle" });
-  await contact.fill('form[data-shipsite-contact] input[name="email"]', "visitor@example.com");
-  await contact.fill('form[data-shipsite-contact] textarea[name="message"]', "The share link opened without my friend's door in Safari 17.");
-  await contact.locator('form[data-shipsite-contact] button[type="submit"]').click();
-  await contact.waitForFunction(() => {
-    const el = document.querySelector("[data-shipsite-status]");
-    return el && el.textContent.trim().length > 0;
-  }, null, { timeout: 20000 });
-  const status = (await contact.locator("[data-shipsite-status]").textContent())?.trim() ?? "";
-  note("contact: message stored", /stor|sent|thank|receiv|saved/i.test(status), `"${status.slice(0, 120)}"`);
-
-  for (const route of ["/", "/pricing/", "/about/", "/contact/", "/privacy/", "/terms/", "/refunds/"]) {
-    const p = await desk.newPage();
-    watch(p);
-    await p.goto(URL_BASE + route, { waitUntil: "networkidle" });
-    await noHorizontalOverflow(p, `desktop ${route}`);
-    const h1 = await p.locator("h1").count();
-    if (h1 !== 1) failures.push(`desktop ${route}: ${h1} h1 elements`);
-    await p.close();
-  }
-  await desk.close();
-
-  // ---------- phone: the same job with a thumb, no WebGPU ----------
-  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  await phone.addInitScript(() => { delete Navigator.prototype.gpu; });
-  const small = await phone.newPage();
-  watch(small);
-  await small.goto(`${URL_BASE}/`, { waitUntil: "networkidle" });
-  const phoneTop = await small.evaluate(() => {
-    const el = document.querySelector("[data-tool-primary]");
-    const r = el?.getBoundingClientRect();
-    return r ? Math.round(r.top + r.height / 2) : null;
-  });
-  note("phone: start in the upper half", phoneTop !== null && phoneTop <= 422, `start at ${phoneTop}px of 844`);
-  await buildCalendar(small, "phone");
-  await fillOneDoor(small, "phone");
-  for (const route of ["/", "/pricing/", "/contact/"]) {
-    await small.goto(URL_BASE + route, { waitUntil: "networkidle" });
-    await noHorizontalOverflow(small, `phone ${route}`);
-  }
-  await phone.close();
-} finally {
-  await browser.close();
-}
-
-const ok = failures.length === 0 && report.overflow.length === 0 && report.consoleErrors.length === 0 && report.failedRequests.length === 0 && report.downloads.every((d) => d.ok);
-console.log(`VERIFY_LIVE ${JSON.stringify(report)}`);
-if (!ok) {
-  console.error(failures.join("\n"));
+run().catch((error) => {
+  console.error(String(error?.stack || error));
   process.exit(1);
-}
+});

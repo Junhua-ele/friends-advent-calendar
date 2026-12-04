@@ -125,6 +125,8 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
   const [helperMessage, setHelperMessage] = useState("");
   const [helperOut, setHelperOut] = useState(false);
   const [balance, setBalance] = useState<number | null>(null);
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [incoming, setIncoming] = useState<Reply | null>(null);
 
   const [fileName, setFileName] = useState("");
   const [openError, setOpenError] = useState("");
@@ -154,6 +156,7 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
     if (replyPayload) {
       const reply = decodeReply(replyPayload);
       if (reply) {
+        setIncoming(reply);
         const base: Calendar =
           stored ?? { name: "", style: "paper", code: reply.code, doors: {} };
         const next: Calendar = {
@@ -191,8 +194,9 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
   useEffect(() => {
     void fetch("/api/tools/note-prompt/status", { headers: { accept: "application/json" } })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { prompts_remaining?: number } | null) => {
+      .then((data: { prompts_remaining?: number; signed_in?: boolean } | null) => {
         if (data && typeof data.prompts_remaining === "number") setBalance(data.prompts_remaining);
+        if (data && typeof data.signed_in === "boolean") setSignedIn(data.signed_in);
       })
       .catch(() => undefined);
   }, []);
@@ -215,21 +219,27 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
     setNameError(false);
     setBuilding(true);
     const id = identityOf({ name: trimmed, style });
-    setCalendar((previous) => ({
-      name: id.name,
-      style: id.style,
-      code: id.code,
-      doors: previous && previous.code === id.code ? previous.doors : {},
-    }));
+    const kept = calendar && calendar.code === id.code ? calendar.doors : {};
+    const doors = incoming && incoming.code === id.code
+      ? {
+          ...kept,
+          [incoming.door]: {
+            note: incoming.note,
+            sticker: incoming.sticker,
+            sealedAt: new Date().toISOString(),
+            from: incoming.from,
+          },
+        }
+      : kept;
+    setCalendar({ name: id.name, style: id.style, code: id.code, doors });
     setBuilt(true);
-    writeStored({
-      name: id.name,
-      style: id.style,
-      code: id.code,
-      doors: calendar && calendar.code === id.code ? calendar.doors : {},
-    });
+    if (incoming && incoming.code === id.code) {
+      setSelected(incoming.door);
+      setIncoming(null);
+    }
+    void writeStored({ name: id.name, style: id.style, code: id.code, doors });
     window.setTimeout(() => setBuilding(false), 480);
-  }, [calendar, name, style]);
+  }, [calendar, incoming, name, style]);
 
   useEffect(() => {
     if (calendar && built) void writeStored(calendar);
@@ -337,6 +347,12 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
       setHelperNote("");
       return;
     }
+    if (signedIn === false) {
+      setHelperMessage(strings.helperSignIn);
+      setHelperOut(false);
+      setHelperNote("");
+      return;
+    }
     setHelperBusy(true);
     setHelperMessage("");
     setHelperOut(false);
@@ -372,7 +388,7 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
     } finally {
       setHelperBusy(false);
     }
-  }, [sentences, strings]);
+  }, [sentences, signedIn, strings]);
 
   const selectedNote = selected !== null ? calendar?.doors[selected] : undefined;
   const selectedOpen = selected !== null && today !== null && doorIsOpen(selected, today);
@@ -389,6 +405,18 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
         <div className="tk__grid">
           {/* The start: the calendar's name, its paper, and the one button. */}
           <div className="tk__start">
+            {incoming ? (
+              <div className="incoming" data-incoming-reply role="group" aria-label={strings.incomingLabel}>
+                <p className="incoming__title">{formatMessage(strings.sealedIn, { door: incoming.door })}</p>
+                <p className="incoming__note">{incoming.note}</p>
+                {incoming.from ? (
+                  <p className="incoming__from">{formatMessage(strings.incomingFrom, { name: incoming.from })}</p>
+                ) : null}
+                <p className="incoming__hint">
+                  {built ? formatMessage(strings.incomingKept, { door: incoming.door }) : strings.incomingHint}
+                </p>
+              </div>
+            ) : null}
             <div className="tk__fields">
             <div className="field-group">
               <label className="field-label" htmlFor="calendar-name">
@@ -454,6 +482,25 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
                   : strings.buildMissingName}
             </button>
             <p className="field-hint tk__hint">{strings.saveHint}</p>
+            {!built ? (
+              <p className="tk__example">
+                <button
+                  type="button"
+                  className="link-quiet"
+                  data-shipsite-example
+                  onClick={() => {
+                    setName("The Halloway family");
+                    setStyle("paper");
+                    setNameError(false);
+                  }}
+                >
+                  {strings.exampleTry}
+                </button>
+                <span className="tk__credit" data-shipsite-example-credit>
+                  {strings.exampleCredit}
+                </span>
+              </p>
+            ) : null}
 
             {built && calendar ? (
               <div className="share" data-tool-output>
@@ -490,7 +537,7 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
             data-capability="door-open"
             data-operation="open"
             data-tool="door-open"
-            data-state={openError ? "error" : calendar ? "success" : "idle"}
+            data-state={openError && selected === null ? "error" : calendar || selected !== null ? "success" : "idle"}
           >
             <div className="wall__head" data-tool-output>
               <h2 className="wall__name" data-empty={calendar ? "false" : "true"}>
@@ -513,7 +560,10 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
                     data-selected={selected === day ? "true" : "false"}
                     aria-pressed={selected === day}
                     aria-label={formatMessage(strings.doorAria, { door: day })}
-                    onClick={() => setSelected(selected === day ? null : day)}
+                    onClick={() => {
+                      setOpenError("");
+                      setSelected(selected === day ? null : day);
+                    }}
                   >
                     <span className="door__num">{day}</span>
                   </button>
@@ -643,6 +693,24 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
               <p className="field-hint">{formatMessage(strings.noteCount, { count: note.trim().length })}</p>
             </div>
 
+            <p className="tk__example">
+              <button
+                type="button"
+                className="link-quiet"
+                data-shipsite-example
+                onClick={() => {
+                  setDoorInput("12");
+                  setSticker("star");
+                  setNote("Coffee at nine, before the market opens. Bring the blue scarf and the tin of biscuits.");
+                  setSealError("");
+                }}
+              >
+                {strings.exampleTry}
+              </button>
+              <span className="tk__credit" data-shipsite-example-credit>
+                {strings.exampleCredit}
+              </span>
+            </p>
             <button data-jtbd-action type="button" className="btn btn-primary" onClick={seal}>
               {formatMessage(strings.sealAction, { door: doorSafe ? door : "—" })}
             </button>
@@ -697,6 +765,21 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
                   onChange={(event) => setSentences(event.target.value)}
                 />
               </div>
+              <p className="tk__example">
+                <button
+                  type="button"
+                  className="link-quiet"
+                  data-shipsite-example
+                  onClick={() => {
+                    setSentences("We walked to the lighthouse on the coldest morning of the year. You carried the thermos and told me about the boat.");
+                  }}
+                >
+                  {strings.exampleTry}
+                </button>
+                <span className="tk__credit" data-shipsite-example-credit>
+                  {strings.exampleCredit}
+                </span>
+              </p>
               <button data-jtbd-action
                 type="button"
                 className="btn btn-quiet"

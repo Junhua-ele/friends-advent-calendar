@@ -2,20 +2,20 @@
 
 // The site's chrome: one header and one footer, shared by every page.
 //
-// The header keeps the brand on the left, the page links in one short row in
-// the middle, and the one action on the right; on a phone the row folds into
-// a menu button. The footer carries the site's own groups from
-// lib/site-config.json plus the smallprint line, so every page the site
-// publishes is reachable without the platform adding a link of its own.
+// The header keeps the brand on the left, the page links grouped close in the
+// middle, and the menu button on the right for a phone. The footer carries the
+// site's own groups from lib/site-config.json plus the smallprint line, so
+// every page the site publishes is reachable without a link the platform adds.
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import type { SiteConfig } from "../../lib/site-config";
 import { uiStringsFor } from "../../lib/ui-strings";
 
 type NavLink = { label: string; href: string };
 type FooterGroup = { title: string; links: NavLink[] };
 
-function trail(path: string): string {
+function trail(path: string | null | undefined): string {
   if (!path) return "/";
   const clean = path.split("?")[0].split("#")[0];
   return clean.endsWith("/") ? clean : `${clean}/`;
@@ -23,11 +23,12 @@ function trail(path: string): string {
 
 export function SiteHeader({ config, currentPath }: { config: SiteConfig; currentPath?: string }) {
   const t = uiStringsFor((config as unknown as { language?: string })?.language ?? "en");
-  const nav = ((config as unknown as { nav?: NavLink[] })?.nav ?? []) as NavLink[];
-  const logo = (config as unknown as { brandLogo?: string })?.brandLogo || "/brand/logo.svg";
+  const pathname = usePathname();
+  const here = trail(pathname ?? currentPath ?? "/");
+  const nav = config.nav ?? [];
+  const brandLogo = config.brandLogo || "/brand/logo.svg";
   const [open, setOpen] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
-  const here = trail(currentPath ?? "/");
 
   useEffect(() => {
     if (!open) return;
@@ -47,20 +48,22 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
       <a className="skip-link" href="#main">
         {t.skipToContent}
       </a>
-      <div className="site-head__bar">
+      <div className="site-head__bar wrap">
         <a className="brand" href="/" aria-label={t.brandHome}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={logo} alt="" width={32} height={32} />
-          <span>Friends Advent Calendar</span>
+          <img className="brand-logo" src={brandLogo} alt="" width={32} height={32} />
+          <span>{t.brandName}</span>
         </a>
         <div className="site-head__right">
-          <nav className="site-nav" aria-label={t.mainNav} ref={navRef} data-open={open ? "true" : "false"}>
-            {nav.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                aria-current={trail(item.href) === here ? "page" : undefined}
-              >
+          <nav
+            className="site-nav"
+            id="site-nav"
+            aria-label={t.mainNav}
+            ref={navRef}
+            data-open={open ? "true" : "false"}
+          >
+            {nav.map((item: NavLink) => (
+              <a key={item.href} href={item.href} aria-current={trail(item.href) === here ? "page" : undefined}>
                 {item.label}
               </a>
             ))}
@@ -74,6 +77,13 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
           >
             {open ? t.closeMenu : t.openMenu}
           </button>
+          <a
+            className="head-signin"
+            href="/api/auth/google/start"
+            data-shipsite-google-login
+          >
+            {t.signIn}
+          </a>
         </div>
       </div>
     </header>
@@ -82,31 +92,35 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
 
 export function SiteFooter({ config }: { config: SiteConfig }) {
   const t = uiStringsFor((config as unknown as { language?: string })?.language ?? "en");
-  const groups = ((config as unknown as { footerGroups?: FooterGroup[] })?.footerGroups ?? []) as FooterGroup[];
+  const groups = config.footerGroups ?? [];
   const note = (config as unknown as { footerNote?: string })?.footerNote ?? "";
   return (
     <footer className="site-foot">
-      <div className="site-foot__grid">
-        <div className="site-foot__brand">
-          <p className="site-foot__title">Friends Advent Calendar</p>
-          <p>{note}</p>
-        </div>
-        {groups.map((group) => (
-          <div key={group.title}>
-            <h2>{group.title}</h2>
-            <ul className="site-foot__links">
-              {group.links.map((link) => (
-                <li key={link.href + link.label}>
-                  <a href={link.href}>{link.label}</a>
-                </li>
-              ))}
-            </ul>
+      <div className="wrap">
+        <div className="site-foot__grid">
+          <div className="site-foot__brand">
+            <p className="site-foot__title">{t.brandName}</p>
+            <p>{note}</p>
           </div>
-        ))}
-      </div>
-      <div className="site-foot__bottom">
-        <span>© {new Date().getFullYear()} Friends Advent Calendar</span>
-        <span>{t.doorCountLabel} · {t.monthName}</span>
+          {groups.map((group: FooterGroup) => (
+            <div key={group.title}>
+              <h2>{group.title}</h2>
+              <ul className="site-foot__links">
+                {group.links.map((link: NavLink) => (
+                  <li key={link.href + link.label}>
+                    <a href={link.href}>{link.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div className="site-foot__bottom">
+          <span>© {t.year} {t.brandName}</span>
+          <span>
+            {t.doorCountLabel} · {t.monthName}
+          </span>
+        </div>
       </div>
     </footer>
   );

@@ -47,6 +47,8 @@ const primary = {
   copyFailed: "Select the link in the box and copy it.",
   saveFile: "Save the calendar file",
   saveHint: "Keep this file: it holds every note and reopens offline.",
+  exampleTry: "Use an example",
+  exampleCredit: "The sample names and notes were written for this site.",
   // Sealing a door
   sealTitle: "Fill one door for a friend",
   sealIntro: "Pick a door, write a few lines, choose one sticker, then send the reply link back.",
@@ -75,6 +77,10 @@ const primary = {
   replyLabel: "Reply link",
   replyHint: "Send this reply link back to the calendar's owner. Opening it fills door {door}.",
   sealedIn: "Door {door} is sealed.",
+  incomingLabel: "A sealed note that arrived",
+  incomingFrom: "From {name}.",
+  incomingHint: "Type your name and build the calendar: the note waits behind its door.",
+  incomingKept: "Kept in your calendar: door {door} opens on its day, as every door does.",
   promptsTitle: "Three openers for this door",
   promptsHint: "Tap one to start your note, then make it yours.",
   // Note prompt helper (the paid cloud helper)
@@ -108,6 +114,8 @@ const primary = {
   contactSent: "Your message was stored. I reply by email.",
   contactFailed: "That did not send. Try again in a moment.",
   // Misc
+  brandName: "Friends Advent Calendar",
+  year: "2026",
   monthName: "December",
   doorCountLabel: "24 doors",
   // Shared page pieces
@@ -116,7 +124,7 @@ const primary = {
   // Pricing page
   packsTitle: "Note prompt packs",
   bestValue: "Best value",
-  paidOnce: "paid once",
+  paidOnce: "one-time",
   packName: "{count} note prompts",
   perNote: "{price} per note",
   packBulletNotes: "{count} notes written from sentences you bring",
@@ -127,6 +135,9 @@ const primary = {
   soonNote: "The packs open with accounts. Until then the calendar, its doors, the share link and your saved file are free and need no account.",
   freeCalendarTitle: "The calendar itself is free.",
   freeCalendarBody: "Twenty-four doors, the share link, your friends' notes and stickers, and every morning's opening cost nothing and need no account.",
+  freePriceName: "Free",
+  freePriceAmount: "$0",
+  pageUpdated: "Page updated",
   pricingCloseTitle: "Build the calendar first",
   pricingCloseBody: "The packs only write a note when you are stuck for words. The calendar, the doors and the mornings are free either way.",
   // About page
