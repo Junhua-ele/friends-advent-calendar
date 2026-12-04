@@ -773,6 +773,25 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
                   onChange={(event) => setSentences(event.target.value)}
                 />
               </div>
+              <p className="tk__example">
+                <button
+                  type="button"
+                  className="link-quiet"
+                  data-shipsite-example
+                  onClick={() => {
+                    setSentences(
+                      "We met at the climbing gym in 2019 and you still hold my rope. You bring the good coffee and the worse jokes.",
+                    );
+                    setHelperMessage("");
+                    setHelperNote("");
+                  }}
+                >
+                  {strings.exampleTry}
+                </button>
+                <span className="tk__credit" data-shipsite-example-credit>
+                  {strings.exampleCreditSentences}
+                </span>
+              </p>
               <button data-jtbd-action
                 type="button"
                 className="btn btn-quiet"
