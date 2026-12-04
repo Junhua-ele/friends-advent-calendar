@@ -31,6 +31,7 @@ import {
 import { composeNoteFromSentences, wordCount } from "../../lib/note-writer";
 import { ExampleCredit } from "./ExampleCredit";
 import { generateOwnerKeys, sealReply as sealToOwner, unsealReply } from "../../lib/seal";
+import { trackExport, trackTaskComplete, trackTaskStart } from "../../lib/analytics-events";
 
 type Strings = Record<string, string>;
 type Owner = NonNullable<Calendar["owner"]>;
@@ -246,6 +247,7 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
         return;
       }
       setNameError("");
+      trackTaskStart();
       const owner = await ownerOf();
       const code = calendarCode(trimmed, chosen);
       const doors = calendar && calendar.code === code ? calendar.doors : {};
@@ -259,6 +261,7 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
       setCalendar(next);
       setBuilt(true);
       writeStored(next);
+      trackTaskComplete();
     },
     [calendar, name, ownerOf, style],
   );
@@ -318,6 +321,7 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    trackExport();
   }, [calendar, name, style]);
 
   const onFileChange = useCallback(

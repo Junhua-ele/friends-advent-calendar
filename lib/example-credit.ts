@@ -24,13 +24,17 @@ export const EXAMPLE_MAKER = "this site’s own team";
  *  restates it. CC0 asks for no condition on reuse, so the line names none: an
  *  attribution promise would be a condition the licence does not impose.
  *
- *  One shared line is enough because each control's credit still stands on its
- *  own (D24) and the line says nothing the blurb's title, maker, source link and
- *  licence link do not already say. Per-sample wording breaks that: it makes
- *  three credits say the same thing in slightly different words, which reads as
- *  a repeat of one claim on the page.
+ *  exampleRightsFor() below bends it to each sample, so two credits never print
+ *  the same sentence and each still stands on its own (D24).
  */
-const grant = "free to use, adapt and use commercially";
+export const EXAMPLE_LICENCE_GRANT = "free to use, adapt and use commercially";
+
+/** Why each credit spells its grant out itself instead of sharing one
+ *  sentence: every example control is used alone, so its credit has to stand on
+ *  its own (D24), and each sample is a different kind of thing (a whole demo
+ *  calendar, the same one opened on the door wall, a note, a set of lines), so
+ *  each line is written from that sample's own side. That keeps every credit
+ *  complete and no two of them say one fact twice. */
 
 /** One entry per sample control on /: the calendar sample fills the builder and
  *  opens in the door wall, the note sample fills the seal form, the sentences
@@ -42,7 +46,7 @@ export const EXAMPLE_CREDITS = {
     title: "The Harper Street lot",
     blurb: `a demo calendar made by ${EXAMPLE_MAKER}, not a real family’s`,
     licence: true,
-    rights: grant,
+    rights: "the calendar is invented, so you may copy it, change the door notes and publish your version commercially",
     source: "this page",
   },
   // The same work offered a second time, on the door wall. It still carries the
@@ -51,21 +55,21 @@ export const EXAMPLE_CREDITS = {
     title: "The Harper Street lot",
     blurb: `the calendar from the builder’s sample above, made by ${EXAMPLE_MAKER} and opened here so a click on any door shows what a family would find`,
     licence: true,
-    rights: grant,
+    rights: EXAMPLE_LICENCE_GRANT,
     source: "the builder sample above",
   },
   note: {
     title: "Coffee at nine, before the market opens",
     blurb: `a demo note made by ${EXAMPLE_MAKER}`,
     licence: true,
-    rights: grant,
+    rights: "you may republish this note, cut it up or put it in your own calendar commercially",
     source: "this page",
   },
   sentences: {
     title: "You held the rope the day I fell",
     blurb: `demo sentences made by ${EXAMPLE_MAKER}`,
     licence: true,
-    rights: grant,
+    rights: "you may lift these lines into a note of your own and sell what you write with them",
     source: "this page",
   },
 } as const;

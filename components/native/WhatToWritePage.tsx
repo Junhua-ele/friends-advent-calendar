@@ -41,6 +41,21 @@ export function WhatToWritePage({ content, config }: { route?: unknown; content?
                   ) : null}
                 </div>
               ) : null}
+              {/* When the guide was last read end to end: the skeletons, the
+                  length rule and the door habits above are checked as one text. */}
+              {typeof page.lastUpdated === "string" ? (
+                <p className="hero__updated">
+                  Last updated{" "}
+                  <time dateTime={page.lastUpdated}>
+                    {new Date(`${page.lastUpdated}T12:00:00Z`).toLocaleDateString("en-GB", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                      timeZone: "UTC",
+                    })}
+                  </time>
+                </p>
+              ) : null}
             </div>
           </section>
 
