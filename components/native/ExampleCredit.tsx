@@ -10,12 +10,17 @@ export function ExampleCredit({ sample }: { sample: ExampleKey }) {
   const credit = EXAMPLE_CREDITS[sample];
   return (
     <p className="example-credit" data-shipsite-example-credit>
-      “{credit.title}” — {credit.blurb} Licence:{" "}
-      <a href={EXAMPLE_LICENCE.url} rel="license noopener noreferrer" target="_blank">
-        {EXAMPLE_LICENCE.name}
-      </a>
-      {credit.rights ? <> — {credit.rights}</> : null}. Source:{" "}
-      <a href="/">{credit.source}</a>.
+      “{credit.title}” — {credit.blurb}{" "}
+      {credit.licence ? (
+        <>
+          Licence:{" "}
+          <a href={EXAMPLE_LICENCE.url} rel="license noopener noreferrer" target="_blank">
+            {EXAMPLE_LICENCE.name}
+          </a>
+          {credit.rights ? <> — {credit.rights}</> : null}.{" "}
+        </>
+      ) : null}
+      Source: <a href="/">{credit.source}</a>.
     </p>
   );
 }

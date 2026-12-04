@@ -4,9 +4,10 @@
 // D24 (done-criteria.md) asks for three things per sample, and they live here so
 // no example can be left half-credited: the control carries
 // data-shipsite-example inside its [data-capability] subtree, and a visible
-// data-shipsite-example-credit element beside it names the work, its maker, a
-// source link and the licence by name and version. Change a sample's words here,
-// not in one JSX spot.
+// data-shipsite-example-credit element beside it names the work, its maker and a
+// source link, with the licence by name and version stated once for the page
+// (entry `calendar`) so one fact is not repeated under every sample. Change a
+// sample's words here, not in one JSX spot.
 
 export const EXAMPLE_LICENCE = {
   name: "CC0 1.0 Universal (public domain dedication)",
@@ -24,7 +25,11 @@ export const EXAMPLE_CREDITS = {
   calendar: {
     title: "The Harper Street lot",
     blurb: `a demo calendar made by ${EXAMPLE_MAKER}, not a real family’s.`,
-    rights: EXAMPLE_LICENCE.rights,
+    licence: true,
+    // The page states the licence once, here, in words that cover every sample
+    // on it: the note and sentence samples below carry the same dedication, so
+    // repeating the sentence under each control would say one fact four times.
+    rights: "every sample on this page, this calendar included, is free to use, adapt and use commercially",
     source: "this page",
   },
   // The same calendar offered a second time, on the door wall. One work, one
@@ -34,19 +39,22 @@ export const EXAMPLE_CREDITS = {
   openedCalendar: {
     title: "The Harper Street lot",
     blurb: `the calendar from the builder’s sample above, opened here so a click on any door shows what a family would find.`,
+    licence: false,
     rights: "",
     source: "the builder sample above",
   },
   note: {
     title: "Coffee at nine, before the market opens",
     blurb: `a demo note made by ${EXAMPLE_MAKER}.`,
-    rights: EXAMPLE_LICENCE.rights,
+    licence: false,
+    rights: "",
     source: "this page",
   },
   sentences: {
     title: "You held the rope the day I fell",
     blurb: `demo sentences made by ${EXAMPLE_MAKER}.`,
-    rights: EXAMPLE_LICENCE.rights,
+    licence: false,
+    rights: "",
     source: "this page",
   },
 } as const;
