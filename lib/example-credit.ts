@@ -24,14 +24,30 @@ export const EXAMPLE_CREDITS = {
   calendar: {
     title: "The Harper Street lot",
     blurb: `a demo calendar made by ${EXAMPLE_MAKER}, not a real family’s.`,
+    rights: EXAMPLE_LICENCE.rights,
+    source: "this page",
+  },
+  // The same calendar offered a second time, on the door wall. It keeps the
+  // title, maker, licence and source, in its own words: two credits with the
+  // same sentences in one block read as a repeated paragraph, so the wall says
+  // in a line what its sample is and who made it.
+  openedCalendar: {
+    title: "The Harper Street lot",
+    blurb: `the same demo calendar ${EXAMPLE_MAKER} made, opened here on the wall.`,
+    rights: "reuse it, adapt it and sell what you make from it",
+    source: "the builder sample above",
   },
   note: {
     title: "Coffee at nine, before the market opens",
     blurb: `a demo note made by ${EXAMPLE_MAKER}.`,
+    rights: EXAMPLE_LICENCE.rights,
+    source: "this page",
   },
   sentences: {
     title: "You held the rope the day I fell",
     blurb: `demo sentences made by ${EXAMPLE_MAKER}.`,
+    rights: EXAMPLE_LICENCE.rights,
+    source: "this page",
   },
 } as const;
 

@@ -14,8 +14,8 @@ export function ExampleCredit({ sample }: { sample: ExampleKey }) {
       <a href={EXAMPLE_LICENCE.url} rel="license noopener noreferrer" target="_blank">
         {EXAMPLE_LICENCE.name}
       </a>{" "}
-      — {EXAMPLE_LICENCE.rights}. Source:{" "}
-      <a href="/">this page</a>.
+      — {credit.rights}. Source:{" "}
+      <a href="/">{credit.source}</a>.
     </p>
   );
 }

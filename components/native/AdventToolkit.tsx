@@ -576,7 +576,7 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
                   {S("doorExampleLabel", "Use an example calendar")}
                 </button>
               </div>
-              <ExampleCredit sample="calendar" />
+              <ExampleCredit sample="openedCalendar" />
               {openError ? (
                 <p className="field-error" role="alert">
                   {openError}
