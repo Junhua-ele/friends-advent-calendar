@@ -1496,14 +1496,7 @@
     "requiresAuth": true,
     "requiresBilling": false
   },
-  "publicSalesAllowed": true,
-  "freeFirstLaunch": {
-    "reason": "no_domain",
-    "deferred": [
-      "own_domain",
-      "google_sign_in"
-    ]
-  },
+  "publicSalesAllowed": false,
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
@@ -1861,5 +1854,15 @@
     }
   ],
   "footerNote": "Friends Advent Calendar is an independent site, with no connection to any television series, studio or publisher. A note prompt pack is paid once and never renews.",
-  "requiresBilling": true
+  "requiresBilling": true,
+  "freeFirstLaunch": {
+    "reason": "no_domain",
+    "deferred": [
+      "own_domain",
+      "google_sign_in"
+    ]
+  },
+  "analyticsTags": {
+    "clarity": "znlgqgnd87"
+  }
 }

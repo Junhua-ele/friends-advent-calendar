@@ -1,6 +1,10 @@
 // The calendar's own data and its two link formats. Pure, client-safe, and
 // shared by every tool on the home page: the builder, the door a friend
 // fills, the door the owner opens and the saved file that carries all of it.
+//
+// A calendar's owner holds an encryption keypair: the public half rides in the
+// share link so a friend can seal a note to it, the private half stays in the
+// owner's own browser and in the file they save, and never in a reply link.
 
 export const DOOR_COUNT = 24;
 
@@ -18,11 +22,19 @@ export type DoorNote = {
   from?: string;
 };
 
+/** The owner's keypair. The public half travels in the share link; the private
+ * half is kept only in the owner's browser and in the file they save. */
+export type Owner = {
+  publicKey: string;
+  privateKey?: JsonWebKey;
+};
+
 export type Calendar = {
   name: string;
   style: DoorStyle;
   code: string;
   doors: Record<number, DoorNote>;
+  owner?: Owner;
 };
 
 export const NOTE_LIMIT = 600;
@@ -85,53 +97,32 @@ export function isSticker(value: unknown): value is Sticker {
 }
 
 /** The identity of a calendar: what one link has to carry. Notes travel in
- * their own reply links, so the share link stays short. */
-export type CalendarIdentity = { name: string; style: DoorStyle; code: string };
+ * their own replies, so the share link stays short: the owner's public key is
+ * a compressed P-256 point, 44 characters. */
+export type CalendarIdentity = { name: string; style: DoorStyle; code: string; pkey?: string };
 
-export function identityOf(calendar: { name: string; style: DoorStyle }): CalendarIdentity {
+export function identityOf(calendar: { name: string; style: DoorStyle; owner?: Owner }): CalendarIdentity {
   const name = calendar.name.trim().slice(0, NAME_LIMIT);
-  return { name, style: calendar.style, code: calendarCode(name, calendar.style) };
+  const identity: CalendarIdentity = { name, style: calendar.style, code: calendarCode(name, calendar.style) };
+  if (calendar.owner?.publicKey) identity.pkey = calendar.owner.publicKey;
+  return identity;
 }
 
 export function encodeIdentity(identity: CalendarIdentity): string {
-  return toBase64Url(JSON.stringify({ n: identity.name, s: identity.style, k: identity.code }));
+  const raw: Record<string, string> = { n: identity.name, s: identity.style, k: identity.code };
+  if (identity.pkey) raw.p = identity.pkey;
+  return toBase64Url(JSON.stringify(raw));
 }
 
 export function decodeIdentity(payload: string): CalendarIdentity | null {
   const text = fromBase64Url(payload);
   if (!text) return null;
   try {
-    const raw = JSON.parse(text) as { n?: unknown; s?: unknown; k?: unknown };
+    const raw = JSON.parse(text) as { n?: unknown; s?: unknown; k?: unknown; p?: unknown };
     if (typeof raw.n !== "string" || !raw.n.trim() || !isStyled(raw.s) || typeof raw.k !== "string") return null;
-    return { name: raw.n.trim().slice(0, NAME_LIMIT), style: raw.s, code: raw.k.slice(0, 10) };
-  } catch {
-    return null;
-  }
-}
-
-export type Reply = { door: number; note: string; sticker: Sticker; code: string; from?: string };
-
-export function encodeReply(reply: Reply): string {
-  return toBase64Url(
-    JSON.stringify({ d: reply.door, t: reply.note, s: reply.sticker, k: reply.code, f: reply.from ?? "" }),
-  );
-}
-
-export function decodeReply(payload: string): Reply | null {
-  const text = fromBase64Url(payload);
-  if (!text) return null;
-  try {
-    const raw = JSON.parse(text) as { d?: unknown; t?: unknown; s?: unknown; k?: unknown; f?: unknown };
-    if (typeof raw.d !== "number" || !Number.isInteger(raw.d) || raw.d < 1 || raw.d > DOOR_COUNT) return null;
-    if (typeof raw.t !== "string" || !raw.t.trim() || raw.t.length > NOTE_LIMIT) return null;
-    if (!isSticker(raw.s) || typeof raw.k !== "string") return null;
-    return {
-      door: raw.d,
-      note: raw.t,
-      sticker: raw.s,
-      code: raw.k,
-      from: typeof raw.f === "string" && raw.f.trim() ? raw.f.trim().slice(0, NAME_LIMIT) : undefined,
-    };
+    const identity: CalendarIdentity = { name: raw.n.trim().slice(0, NAME_LIMIT), style: raw.s, code: raw.k.slice(0, 10) };
+    if (typeof raw.p === "string" && raw.p.length === 44) identity.pkey = raw.p;
+    return identity;
   } catch {
     return null;
   }
@@ -142,9 +133,10 @@ export function shareUrl(origin: string, identity: CalendarIdentity): string {
   return `${origin.replace(/\/$/, "")}/#c=${encodeIdentity(identity)}`;
 }
 
-/** The link a friend sends back after sealing a door. */
-export function replyUrl(origin: string, reply: Reply): string {
-  return `${origin.replace(/\/$/, "")}/#r=${encodeReply(reply)}`;
+/** The link a friend sends back after sealing a door. It carries the sealed
+ * note (ciphertext) and nothing a reader could open on its own. */
+export function replyUrl(origin: string, token: string): string {
+  return `${origin.replace(/\/$/, "")}/#r=${token}`;
 }
 
 /** December date of one door, written the way the page writes dates. */
@@ -162,15 +154,18 @@ export function doorIsOpen(door: number, now: Date = new Date()): boolean {
 
 export type CalendarFile = {
   app: "friends-advent-calendar";
-  version: 1;
+  version: 2;
   name: string;
   style: DoorStyle;
   code: string;
   savedAt: string;
+  owner?: { publicKey: string; privateKey?: JsonWebKey };
   doors: Record<string, DoorNote>;
 };
 
-/** The file the owner downloads and reopens offline. */
+/** The file the owner downloads and reopens offline. It carries the calendar,
+ * every note that has come in, and the owner's private key, which is the only
+ * way back into a sealed reply. */
 export function calendarFile(calendar: Calendar, now: Date = new Date()): string {
   const doors: Record<string, DoorNote> = {};
   for (let door = 1; door <= DOOR_COUNT; door += 1) {
@@ -186,18 +181,33 @@ export function calendarFile(calendar: Calendar, now: Date = new Date()): string
   }
   const file: CalendarFile = {
     app: "friends-advent-calendar",
-    version: 1,
+    version: 2,
     name: calendar.name.trim().slice(0, NAME_LIMIT),
     style: calendar.style,
     code: calendar.code,
     savedAt: now.toISOString(),
     doors,
   };
+  if (calendar.owner?.publicKey) {
+    file.owner = {
+      publicKey: calendar.owner.publicKey,
+      ...(calendar.owner.privateKey ? { privateKey: calendar.owner.privateKey } : {}),
+    };
+  }
   return JSON.stringify(file, null, 2);
 }
 
 export function calendarFileName(code: string): string {
   return `friends-advent-calendar-${code.toLowerCase()}.json`;
+}
+
+function readOwner(value: unknown): Owner | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const raw = value as { publicKey?: unknown; privateKey?: unknown };
+  if (typeof raw.publicKey !== "string" || raw.publicKey.length !== 44) return undefined;
+  const owner: Owner = { publicKey: raw.publicKey };
+  if (raw.privateKey && typeof raw.privateKey === "object") owner.privateKey = raw.privateKey as JsonWebKey;
+  return owner;
 }
 
 /** A saved file read back. Anything that is not one of this site's saved
@@ -222,8 +232,11 @@ export function parseCalendarFile(text: string): Calendar | null {
       ? file.code.slice(0, 10)
       : calendarCode(name, style);
   const doors: Record<number, DoorNote> = {};
-  const stored = (file.doors ?? {}) as Record<string, unknown>;
-  for (const [key, value] of Object.entries(stored)) {
+  const stored = (file.doors ?? {}) as unknown;
+  const entries: Array<[string, unknown]> = Array.isArray(stored)
+    ? stored.map((value, index) => [String(index + 1), value])
+    : Object.entries(stored as Record<string, unknown>);
+  for (const [key, value] of entries) {
     const door = Number(key);
     if (!Number.isInteger(door) || door < 1 || door > DOOR_COUNT) continue;
     if (!value || typeof value !== "object") continue;
@@ -236,7 +249,10 @@ export function parseCalendarFile(text: string): Calendar | null {
       ...(typeof entry.from === "string" && entry.from.trim() ? { from: entry.from.trim().slice(0, NAME_LIMIT) } : {}),
     };
   }
-  return { name, style, code, doors };
+  const calendar: Calendar = { name, style, code, doors };
+  const owner = readOwner(file.owner);
+  if (owner) calendar.owner = owner;
+  return calendar;
 }
 
 /** Three openers for each door, so a friend who freezes has somewhere to

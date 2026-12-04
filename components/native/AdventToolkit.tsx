@@ -1,12 +1,13 @@
 "use client";
 
-// The home tool: one calendar object on the page, and the four things a visitor
-// does with it. The builder, the door a friend fills, the door the owner opens
-// and the saved file all read and write the same calendar, so the door wall is
-// the result of every one of them rather than a picture beside them.
+// The home tool: one calendar and the four things a visitor does with it —
+// build 24 doors, seal a note behind one, send its sealed reply link, and open
+// a saved calendar on its dates. One frame holds the whole loop: the start on
+// the left, the doors with their share link and saved file in the middle, the
+// seal form and the note helper on the right.
 
-import type { CSSProperties } from "react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import {
   DOOR_COUNT,
   DOOR_STYLES,
@@ -16,83 +17,69 @@ import {
   calendarCode,
   calendarFile,
   calendarFileName,
-  decodeIdentity,
-  decodeReply,
   doorIsOpen,
+  doorLabel,
   identityOf,
+  isSticker,
   parseCalendarFile,
   replyUrl,
   shareUrl,
   type Calendar,
   type DoorStyle,
-  type Reply,
   type Sticker,
 } from "../../lib/advent";
-import { formatMessage } from "../../lib/ui-strings";
+import { composeNoteFromSentences, wordCount } from "../../lib/note-writer";
+import { generateOwnerKeys, sealReply as sealToOwner, unsealReply } from "../../lib/seal";
 
 type Strings = Record<string, string>;
+type Owner = NonNullable<Calendar["owner"]>;
+type SealProblem = "" | "door" | "empty" | "long" | "seal";
 
-const STORAGE_KEY = "friends-advent-calendar.v1";
+const STORAGE_KEY = "friends-advent-calendar";
 
-const STICKER_STRING: Record<Sticker, string> = {
-  star: "stickerStar",
-  heart: "stickerHeart",
-  snow: "stickerSnow",
-  candle: "stickerCandle",
-  spruce: "stickerSpruce",
-  mug: "stickerMug",
+const STYLE_TEXT: Record<DoorStyle, string> = {
+  paper: "Paper",
+  midnight: "Midnight",
+  spruce: "Spruce",
 };
 
-const STYLE_STRING: Record<DoorStyle, string> = {
-  paper: "stylePaper",
-  midnight: "styleMidnight",
-  spruce: "styleSpruce",
+const STICKER_TEXT: Record<Sticker, string> = {
+  star: "Star",
+  heart: "Heart",
+  snow: "Snowflake",
+  candle: "Candle",
+  spruce: "Spruce sprig",
+  mug: "Mug",
 };
 
-/** One small sticker, drawn here rather than loaded: a shape on a door. */
-function StickerGlyph({ kind }: { kind: Sticker }) {
-  const common = { fill: "currentColor" } as const;
-  return (
-    <svg className="sticker" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      {kind === "star" && (
-        <path d="M12 2.4l2.9 6.1 6.7.9-4.9 4.7 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6-4.9-4.7 6.7-.9z" {...common} />
-      )}
-      {kind === "heart" && (
-        <path d="M12 21s-7.6-4.7-9.3-9.1C1.4 8.2 3.6 4.6 7.1 4.6c2 0 3.6 1.1 4.9 2.9 1.3-1.8 2.9-2.9 4.9-2.9 3.5 0 5.7 3.6 4.4 7.3C19.6 16.3 12 21 12 21z" {...common} />
-      )}
-      {kind === "snow" && (
-        <path d="M11 2h2v4.2l2.6-1.9 1.1 1.7L13 8.6v2.3l2-1.2 1.6-3.6 1.8.8-1.1 2.5 3.6-1 .5 1.9-3.6 1 2.4 1.5-1 1.7-3.2-1.9-2 1.2 2 1.2 3.2-1.9 1 1.7-2.4 1.5 3.6 1-.5 1.9-3.6-1 1.1 2.5-1.8.8-1.6-3.6-2-1.2v2.3l3.7 2.6-1.1 1.7L13 17.8V22h-2v-4.2l-2.6 1.9-1.1-1.7L11 15.4v-2.3l-2 1.2-1.6 3.6-1.8-.8 1.1-2.5-3.6 1-.5-1.9 3.6-1L3.8 11l1-1.7 3.2 1.9 2-1.2-2-1.2L4.8 10l-1-1.7L6.2 6.8l-3.6-1 .5-1.9 3.6 1L5.6 2.4l1.8-.8 1.6 3.6 2 1.2V4.1z" {...common} />
-      )}
-      {kind === "candle" && (
-        <>
-          <rect x="7" y="10" width="10" height="12" rx="1.4" {...common} />
-          <path d="M12 2c1.6 2.2 2.6 3.9 2.6 5.2A2.6 2.6 0 0112 9.8a2.6 2.6 0 01-2.6-2.6C9.4 5.9 10.4 4.2 12 2z" {...common} />
-        </>
-      )}
-      {kind === "spruce" && (
-        <path d="M12 2l3.4 5h-2.1l3.6 5h-2.7l4.3 5.6H15V22h-2v-4.4H5.5L9.8 12H7.1l3.6-5H8.6z" {...common} />
-      )}
-      {kind === "mug" && (
-        <>
-          <path d="M3 7h13v9a4 4 0 01-4 4H7a4 4 0 01-4-4z" {...common} />
-          <path d="M17.5 8H20a3 3 0 010 6h-2.5v-2H20a1 1 0 000-2h-2.5z" {...common} />
-        </>
-      )}
-    </svg>
-  );
-}
+const SEAL_MESSAGE: Record<SealProblem, string> = {
+  "": "",
+  door: "Pick a door between 1 and 24",
+  empty: "Write a note before you seal the door",
+  long: `A note can be ${NOTE_LIMIT} characters at most`,
+  seal: "This browser could not seal the note. Try again.",
+};
+
+const EXAMPLE = {
+  name: "The Harper Street lot",
+  style: "paper" as DoorStyle,
+  sentences: "We met at the climbing gym in 2019 and you still hold my rope.",
+  door: "7",
+  sticker: "star" as Sticker,
+  note: "You held the rope the day I fell, so door 7 is yours. Coffee at nine, before the market opens.",
+};
 
 function readStored(): Calendar | null {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    return parseCalendarFile(raw);
+    return readCalendarText(raw);
   } catch {
     return null;
   }
 }
 
-async function writeStored(calendar: Calendar | null): Promise<void> {
+function writeStored(calendar: Calendar | null): void {
   try {
     if (!calendar) window.localStorage.removeItem(STORAGE_KEY);
     else window.localStorage.setItem(STORAGE_KEY, calendarFile(calendar));
@@ -101,151 +88,193 @@ async function writeStored(calendar: Calendar | null): Promise<void> {
   }
 }
 
-export function AdventToolkit({ strings }: { strings: Strings }) {
+/** A calendar file this site saved, including the small first-year {name, doors}. */
+function readCalendarText(text: string): Calendar | null {
+  const parsed = parseCalendarFile(text);
+  if (parsed) return parsed;
+  try {
+    const raw = JSON.parse(text) as { name?: unknown; style?: unknown; doors?: unknown };
+    if (!raw || typeof raw.name !== "string" || !raw.name.trim()) return null;
+    const style: DoorStyle = raw.style === "midnight" || raw.style === "spruce" ? raw.style : "paper";
+    const doors: Calendar["doors"] = {};
+    if (Array.isArray(raw.doors)) {
+      raw.doors.forEach((item, index) => {
+        const entry = item as { note?: unknown; sticker?: unknown } | null;
+        if (entry && typeof entry.note === "string" && entry.note.trim()) {
+          doors[String(index + 1)] = {
+            note: entry.note.trim().slice(0, NOTE_LIMIT),
+            sticker: isSticker(entry.sticker) ? entry.sticker : "star",
+            sealedAt: new Date().toISOString(),
+          };
+        }
+      });
+    } else if (raw.doors && typeof raw.doors === "object") {
+      Object.assign(doors, raw.doors as Calendar["doors"]);
+    }
+    const name = raw.name.trim().slice(0, NAME_LIMIT);
+    return { name, style, code: calendarCode(name, style), doors };
+  } catch {
+    return null;
+  }
+}
+
+export function AdventToolkit({ strings }: { strings?: Strings }) {
+  const S = useCallback((key: string, fallback: string) => strings?.[key] || fallback, [strings]);
+
   const [origin, setOrigin] = useState("");
+  const [today, setToday] = useState<Date | null>(null);
   const [name, setName] = useState("");
   const [style, setStyle] = useState<DoorStyle>("paper");
   const [calendar, setCalendar] = useState<Calendar | null>(null);
   const [built, setBuilt] = useState(false);
-  const [building, setBuilding] = useState(false);
-  const [nameError, setNameError] = useState(false);
+  const [nameError, setNameError] = useState("");
+  const [keys, setKeys] = useState<Owner | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [copied, setCopied] = useState<"none" | "ok" | "fail">("none");
-  const nameRef = useRef<HTMLInputElement>(null);
+  const [fileName, setFileName] = useState("");
+  const [openError, setOpenError] = useState("");
+  const [pendingToken, setPendingToken] = useState("");
+  const [replyNotice, setReplyNotice] = useState("");
 
   const [doorInput, setDoorInput] = useState("");
   const [note, setNote] = useState("");
   const [sticker, setSticker] = useState<Sticker>("star");
-  const [sealError, setSealError] = useState<"" | "door" | "empty" | "long">("");
-  const [sealReply, setSealReply] = useState("");
+  const [sealProblem, setSealProblem] = useState<SealProblem>("");
+  const [replyLink, setReplyLink] = useState("");
+  const [sealing, setSealing] = useState(false);
 
   const [sentences, setSentences] = useState("");
   const [helperNote, setHelperNote] = useState("");
-  const [helperBusy, setHelperBusy] = useState(false);
   const [helperMessage, setHelperMessage] = useState("");
-  const [helperGate, setHelperGate] = useState(false);
-  const [helperOut, setHelperOut] = useState(false);
-  const [balance, setBalance] = useState<number | null>(null);
-  const [signedIn, setSignedIn] = useState<boolean | null>(null);
-  const [incoming, setIncoming] = useState<Reply | null>(null);
-
-  const [fileName, setFileName] = useState("");
-  const [openError, setOpenError] = useState("");
-  const [today, setToday] = useState<Date | null>(null);
+  const [helperBusy, setHelperBusy] = useState(false);
+  const [helperFailed, setHelperFailed] = useState(false);
+  const [connected, setConnected] = useState<boolean | null>(null);
 
   useEffect(() => {
     setOrigin(window.location.origin);
     setToday(new Date());
     const stored = readStored();
-    const hash = window.location.hash.replace(/^#/, "");
-    const params = new URLSearchParams(hash);
-    const identityPayload = params.get("c");
-    const replyPayload = params.get("r");
-    if (identityPayload) {
-      const identity = decodeIdentity(identityPayload);
-      if (identity) {
-        setCalendar({
-          ...identity,
-          doors: stored && stored.code === identity.code ? stored.doors : {},
-        });
-        setName(identity.name);
-        setStyle(identity.style);
-        setBuilt(true);
-        return;
-      }
-    }
-    if (replyPayload) {
-      const reply = decodeReply(replyPayload);
-      if (reply) {
-        setIncoming(reply);
-        const base: Calendar =
-          stored ?? { name: "", style: "paper", code: reply.code, doors: {} };
-        const next: Calendar = {
-          ...base,
-          doors: {
-            ...base.doors,
-            [reply.door]: {
-              note: reply.note,
-              sticker: reply.sticker,
-              sealedAt: new Date().toISOString(),
-              from: reply.from,
-            },
-          },
-        };
-        if (next.name) {
-          setCalendar(next);
-          setName(next.name);
-          setStyle(next.style);
-          setBuilt(true);
-        } else {
-          setCalendar(next);
-        }
-        setSelected(reply.door);
-        return;
-      }
-    }
     if (stored) {
       setCalendar(stored);
       setName(stored.name);
       setStyle(stored.style);
       setBuilt(true);
     }
+    const hash = window.location.hash.replace(/^#/, "");
+    const token = new URLSearchParams(hash).get("r");
+    if (!token) return;
+    const priv = stored?.owner?.privateKey;
+    if (!priv) {
+      setPendingToken(token);
+      setReplyNotice(
+        "This note is sealed to the calendar's owner. Open the calendar file you saved and it appears behind its door.",
+      );
+      return;
+    }
+    void unsealReply(priv, token).then((fields) => {
+      if (!fields) {
+        setReplyNotice("This reply was not sealed to the calendar on this device.");
+        return;
+      }
+      setReplyNotice("");
+      setSelected(fields.door);
+      setCalendar((previous) => {
+        const base: Calendar =
+          previous ?? stored ?? { name: "Your calendar", style: "paper", code: fields.code, doors: {} };
+        return {
+          ...base,
+          doors: {
+            ...base.doors,
+            [String(fields.door)]: {
+              note: fields.note,
+              sticker: isSticker(fields.sticker) ? fields.sticker : "star",
+              sealedAt: new Date().toISOString(),
+              ...(fields.from ? { from: fields.from } : {}),
+            },
+          },
+        };
+      });
+    });
+  }, []);
+
+  useEffect(() => {
+    void generateOwnerKeys()
+      .then((pair) => setKeys(pair))
+      .catch(() => undefined);
   }, []);
 
   useEffect(() => {
     void fetch("/api/tools/note-prompt/status", { headers: { accept: "application/json" } })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { prompts_remaining?: number; signed_in?: boolean } | null) => {
-        if (data && typeof data.prompts_remaining === "number") setBalance(data.prompts_remaining);
-        if (data && typeof data.signed_in === "boolean") setSignedIn(data.signed_in);
-        setHelperGate(!(data && data.signed_in === true));
+      .then((data: { connected?: boolean } | null) => {
+        if (data && typeof data.connected === "boolean") setConnected(data.connected);
       })
       .catch(() => undefined);
   }, []);
 
+  useEffect(() => {
+    if (calendar && built) writeStored(calendar);
+  }, [calendar, built]);
+
   const identity = calendar ? identityOf(calendar) : null;
-  const share = useMemo(
-    () => (identity && origin ? shareUrl(origin, identity) : ""),
-    [identity, origin],
-  );
+  const share = useMemo(() => (identity && origin ? shareUrl(origin, identity) : ""), [identity, origin]);
   const door = Number(doorInput);
   const doorSafe = Number.isInteger(door) && door >= 1 && door <= DOOR_COUNT;
+  const now = today ?? new Date();
+  const selectedNote = selected != null ? calendar?.doors[String(selected)] : undefined;
+  const selectedOpen = selected != null && doorIsOpen(selected, now);
 
-  const build = useCallback(() => {
-    const trimmed = name.trim();
-    if (!trimmed) {
-      setNameError(true);
-      nameRef.current?.focus();
-      return;
+  const ownerOf = useCallback(async (): Promise<Owner | null> => {
+    if (calendar?.owner?.publicKey && calendar.owner.privateKey) return calendar.owner;
+    if (keys) return keys;
+    try {
+      const pair = await generateOwnerKeys();
+      setKeys(pair);
+      return pair;
+    } catch {
+      return null;
     }
-    setNameError(false);
-    setBuilding(true);
-    const id = identityOf({ name: trimmed, style });
-    const kept = calendar && calendar.code === id.code ? calendar.doors : {};
-    const doors = incoming && incoming.code === id.code
-      ? {
-          ...kept,
-          [incoming.door]: {
-            note: incoming.note,
-            sticker: incoming.sticker,
-            sealedAt: new Date().toISOString(),
-            from: incoming.from,
-          },
-        }
-      : kept;
-    setCalendar({ name: id.name, style: id.style, code: id.code, doors });
-    setBuilt(true);
-    if (incoming && incoming.code === id.code) {
-      setSelected(incoming.door);
-      setIncoming(null);
-    }
-    void writeStored({ name: id.name, style: id.style, code: id.code, doors });
-    window.setTimeout(() => setBuilding(false), 480);
-  }, [calendar, incoming, name, style]);
+  }, [calendar, keys]);
 
-  useEffect(() => {
-    if (calendar && built) void writeStored(calendar);
-  }, [calendar, built]);
+  const build = useCallback(
+    async (givenName?: string, givenStyle?: DoorStyle) => {
+      const trimmed = (givenName ?? name).trim();
+      const chosen = givenStyle ?? style;
+      if (!trimmed) {
+        setNameError("Add a name for your calendar");
+        return;
+      }
+      setNameError("");
+      const owner = await ownerOf();
+      const code = calendarCode(trimmed, chosen);
+      const doors = calendar && calendar.code === code ? calendar.doors : {};
+      const next: Calendar = {
+        name: trimmed.slice(0, NAME_LIMIT),
+        style: chosen,
+        code,
+        doors,
+        ...(owner ? { owner } : {}),
+      };
+      setCalendar(next);
+      setBuilt(true);
+      writeStored(next);
+    },
+    [calendar, name, ownerOf, style],
+  );
+
+  const useExample = useCallback(() => {
+    setName(EXAMPLE.name);
+    setStyle(EXAMPLE.style);
+    setSentences(EXAMPLE.sentences);
+    setDoorInput(EXAMPLE.door);
+    setSticker(EXAMPLE.sticker);
+    setNote(EXAMPLE.note);
+    setHelperNote("");
+    setHelperMessage("");
+    setHelperFailed(false);
+    setNameError("");
+    void build(EXAMPLE.name, EXAMPLE.style);
+  }, [build]);
 
   const copy = useCallback(async () => {
     if (!share) return;
@@ -259,12 +288,12 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
   }, [share]);
 
   const save = useCallback(() => {
-    const source: Calendar = calendar ?? {
-      name: strings.calendarUntitled,
-      style,
-      code: calendarCode(strings.calendarUntitled, style),
-      doors: {},
-    };
+    const source: Calendar =
+      calendar ??
+      (() => {
+        const label = name.trim() || "Your calendar";
+        return { name: label, style, code: calendarCode(label, style), doors: {} };
+      })();
     const blob = new Blob([calendarFile(source)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -274,22 +303,25 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }, [calendar, style, strings.calendarUntitled]);
+  }, [calendar, name, style]);
 
-  const openSaved = useCallback(
-    async (file: File) => {
+  const onFileChange = useCallback(
+    async (event: ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+      event.target.value = "";
+      if (!file) return;
       setOpenError("");
       setFileName(file.name);
       let text = "";
       try {
         text = await file.text();
       } catch {
-        setOpenError(strings.errFile);
+        setOpenError("That file could not be read. Choose the .json file this site saved.");
         return;
       }
-      const parsed = parseCalendarFile(text);
+      const parsed = readCalendarText(text);
       if (!parsed) {
-        setOpenError(strings.errFile);
+        setOpenError("That is not a calendar file from this site. Choose the .json file it saved.");
         return;
       }
       setCalendar(parsed);
@@ -297,360 +329,346 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
       setStyle(parsed.style);
       setBuilt(true);
       setSelected(null);
-      setSealReply("");
+      setReplyLink("");
+      writeStored(parsed);
+      const priv = parsed.owner?.privateKey;
+      if (!priv || !pendingToken) return;
+      const fields = await unsealReply(priv, pendingToken);
+      if (!fields) return;
+      setPendingToken("");
+      setReplyNotice("");
+      setSelected(fields.door);
+      setCalendar((previous) => {
+        const base = previous ?? parsed;
+        return {
+          ...base,
+          doors: {
+            ...base.doors,
+            [String(fields.door)]: {
+              note: fields.note,
+              sticker: isSticker(fields.sticker) ? fields.sticker : "star",
+              sealedAt: new Date().toISOString(),
+              ...(fields.from ? { from: fields.from } : {}),
+            },
+          },
+        };
+      });
     },
-    [strings.errFile],
+    [pendingToken],
   );
 
-  const seal = useCallback(() => {
-    if (!doorSafe) {
-      setSealError("door");
-      return;
-    }
-    const text = note.trim();
-    if (!text) {
-      setSealError("empty");
-      return;
-    }
-    if (text.length > NOTE_LIMIT) {
-      setSealError("long");
-      return;
-    }
-    setSealError("");
-    const reply: Reply = {
-      door,
-      note: text,
-      sticker,
-      code: calendar?.code ?? calendarCode("", "paper"),
-    };
-    setSealReply(origin ? replyUrl(origin, reply) : "");
-    setCalendar((previous) => {
-      const base = previous ?? {
-        name: name.trim() || strings.calendarUntitled,
-        style,
-        code: reply.code,
-        doors: {},
-      };
-      return {
-        ...base,
-        doors: {
-          ...base.doors,
-          [door]: { note: text, sticker, sealedAt: new Date().toISOString() },
-        },
-      };
-    });
-    setSelected(door);
-  }, [calendar?.code, door, doorSafe, name, note, origin, sticker, strings.calendarUntitled, style]);
-
-  const runHelper = useCallback(async () => {
-    if (sentences.trim().split(/\s+/).filter(Boolean).length < 6) {
-      setHelperGate(true);
-      setHelperMessage(strings.helperNotReady);
-      setHelperOut(false);
-      setHelperNote("");
-      return;
-    }
-    if (signedIn === false) {
-      setHelperGate(true);
-      setHelperMessage(strings.helperNoPrompts);
-      setHelperOut(false);
-      setHelperNote("");
-      return;
-    }
-    setHelperBusy(true);
-    setHelperMessage("");
-    setHelperOut(false);
-    setHelperNote("");
-    try {
-      const res = await fetch("/api/tools/note-prompt", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ sentences }),
+  const seal = useCallback(
+    async (event?: FormEvent) => {
+      event?.preventDefault();
+      const target = Number(doorInput);
+      if (!Number.isInteger(target) || target < 1 || target > DOOR_COUNT) {
+        setReplyLink("");
+        setSealProblem("door");
+        return;
+      }
+      const text = note.trim();
+      if (!text) {
+        setReplyLink("");
+        setSealProblem("empty");
+        return;
+      }
+      if (text.length > NOTE_LIMIT) {
+        setReplyLink("");
+        setSealProblem("long");
+        return;
+      }
+      setSealProblem("");
+      setSealing(true);
+      const owner = await ownerOf();
+      if (!owner) {
+        setSealing(false);
+        setSealProblem("seal");
+        return;
+      }
+      const label = (calendar?.name ?? name.trim()) || "Your calendar";
+      const code = calendar?.code ?? calendarCode(label, style);
+      try {
+        const token = await sealToOwner(owner.publicKey, { door: target, code, note: text, sticker });
+        setReplyLink(origin ? replyUrl(origin, token) : token);
+      } catch {
+        setSealing(false);
+        setSealProblem("seal");
+        return;
+      }
+      setCalendar((previous) => {
+        const base: Calendar = previous ?? { name: label, style, code, doors: {}, owner };
+        return {
+          ...base,
+          owner: base.owner ?? owner,
+          doors: {
+            ...base.doors,
+            [String(target)]: { note: text, sticker, sealedAt: new Date().toISOString() },
+          },
+        };
       });
-      const data = (await res.json().catch(() => ({}))) as {
-        note?: string;
-        prompts_remaining?: number;
-        error?: string;
-      };
-      if (res.status === 503) setHelperMessage(strings.helperNotConnected);
-      else if (res.status === 401) setHelperMessage(strings.helperNoPrompts);
-      else if (res.status === 402) {
-        setHelperGate(true);
-        setHelperMessage(strings.helperOut);
-        setHelperOut(true);
-      } else if (!res.ok || !data.note) setHelperMessage(strings.helperFailed);
-      else {
-        setHelperGate(false);
-        setHelperNote(data.note);
-        if (typeof data.prompts_remaining === "number") {
-          setBalance(data.prompts_remaining);
-          setHelperMessage(
-            formatMessage(strings.helperBalance, { count: data.prompts_remaining }),
-          );
+      setSelected(target);
+      setSealing(false);
+    },
+    [calendar, doorInput, name, note, origin, ownerOf, sticker, style],
+  );
+
+  const runHelper = useCallback(
+    async (event?: FormEvent) => {
+      event?.preventDefault();
+      const text = sentences.trim();
+      if (wordCount(text) < 6) {
+        setHelperNote("");
+        setHelperFailed(true);
+        setHelperMessage("Write a sentence or two first — the helper works from your own words.");
+        return;
+      }
+      setHelperBusy(true);
+      setHelperFailed(false);
+      setHelperMessage("");
+      setHelperNote("");
+      let written = "";
+      let notice = "";
+      if (connected !== false) {
+        try {
+          const res = await fetch("/api/tools/note-prompt", {
+            method: "POST",
+            headers: { "content-type": "application/json", accept: "application/json" },
+            body: JSON.stringify({ sentences: text }),
+          });
+          if (res.ok) {
+            const data = (await res.json()) as { note?: unknown };
+            if (typeof data.note === "string" && data.note.trim()) written = data.note.trim().slice(0, NOTE_LIMIT);
+          }
+        } catch {
+          written = "";
         }
       }
-    } catch {
-      setHelperGate(true);
-      setHelperMessage(strings.helperFailed);
-    } finally {
+      if (!written) {
+        written = composeNoteFromSentences(text);
+        notice = "Written on this device from your own words — the model helper is not connected yet.";
+      }
+      setHelperNote(written);
+      setHelperMessage(notice);
       setHelperBusy(false);
-    }
-  }, [sentences, signedIn, strings]);
+    },
+    [connected, sentences],
+  );
 
-  const selectedNote = selected !== null ? calendar?.doors[selected] : undefined;
-  const selectedOpen = selected !== null && today !== null && doorIsOpen(selected, today);
-
-  const doorList = Array.from({ length: DOOR_COUNT }, (_, index) => index + 1);
   return (
-    <div className="toolkit" data-built={built ? "true" : "false"}>
-      <div
-        className="tk"
-        data-capability="calendar-builder"
-        data-operation="build"
-        data-tool="calendar-builder"
-       data-state={nameError ? "error" : built ? "success" : "idle"}>
-        <div className="tk__grid">
-          {/* The start: the calendar's name, its paper, and the one button. */}
-          <div className="tk__start">
-            {incoming ? (
-              <div className="incoming" data-incoming-reply role="group" aria-label={strings.incomingLabel}>
-                <p className="incoming__title">{formatMessage(strings.sealedIn, { door: incoming.door })}</p>
-                <p className="incoming__note">{incoming.note}</p>
-                {incoming.from ? (
-                  <p className="incoming__from">{formatMessage(strings.incomingFrom, { name: incoming.from })}</p>
-                ) : null}
-                <p className="incoming__hint">
-                  {built ? formatMessage(strings.incomingKept, { door: incoming.door }) : strings.incomingHint}
-                </p>
-              </div>
-            ) : null}
-            <div className="tk__fields">
+    <section className="fab" data-built={built ? "true" : "false"} aria-label="Friends Advent Calendar">
+      <div className="fab__grid">
+        {/* The start: a name, a style, one Build control. */}
+        <div className="fab__col fab__col--start">
+          <div
+            className="capability fab__start"
+            data-capability="calendar-builder"
+            data-operation="tool-spec"
+            data-state={nameError ? "error" : built ? "success" : "idle"}
+          >
             <div className="field-group">
               <label className="field-label" htmlFor="calendar-name">
-                {strings.nameLabel}
+                {S("nameLabel", "Your name")}
               </label>
               <input
-                id="calendar-name" data-tool-input="name"
+                id="calendar-name"
                 name="name"
+                data-tool-input="name"
                 className="field"
                 type="text"
-                autoComplete="given-name"
-                maxLength={NAME_LIMIT}
-                placeholder={strings.namePlaceholder}
+                autoComplete="off"
+                placeholder="Your name or your group's"
                 value={name}
                 onChange={(event) => {
                   setName(event.target.value);
-                  if (nameError) setNameError(false);
+                  if (nameError) setNameError("");
                 }}
-                ref={nameRef}
-                aria-invalid={nameError || undefined}
-                aria-describedby={nameError ? "calendar-name-error" : undefined}
               />
-              <p className="field-error" id="calendar-name-error" role="alert">
-                {nameError ? strings.buildMissingName : ""}
-              </p>
             </div>
-
             <div className="field-group">
-              <label className="field-label" htmlFor="door-style">
-                {strings.doorStyleLabel}
+              <label className="field-label" htmlFor="calendar-style">
+                {S("styleLabel", "Door style")}
               </label>
               <div className="select-wrap">
                 <select
-                  id="door-style" data-tool-input="doorstyle"
+                  id="calendar-style"
                   name="doorstyle"
+                  data-tool-input="doorstyle"
                   className="field field--select"
                   value={style}
                   onChange={(event) => setStyle(event.target.value as DoorStyle)}
                 >
-                  {DOOR_STYLES.map((option) => (
-                    <option key={option} value={option}>
-                      {strings[STYLE_STRING[option]]}
+                  {DOOR_STYLES.map((value) => (
+                    <option key={value} value={value}>
+                      {STYLE_TEXT[value]}
                     </option>
                   ))}
                 </select>
-                <span className="select-arrow" aria-hidden="true" />
-              </div>
-            </div>
-            </div>
-
-            <button data-jtbd-action
-              type="button"
-              className="btn btn-primary build"
-              data-tool-primary
-              data-ready={name.trim() ? "true" : "false"}
-              aria-busy={building || undefined}
-              onClick={build}
-            >
-              {building
-                ? strings.building
-                : name.trim()
-                  ? strings.buildAction
-                  : strings.buildMissingName}
-            </button>
-            <p className="field-hint tk__hint">{strings.saveHint}</p>
-            {!built ? (
-              <p className="tk__example">
-                <button
-                  type="button"
-                  className="link-quiet"
-                  data-shipsite-example
-                  onClick={() => {
-                    setName("The Halloway family");
-                    setStyle("paper");
-                    setNameError(false);
-                  }}
-                >
-                  {strings.exampleTry}
-                </button>
-                <span className="tk__credit" data-shipsite-example-credit>
-                  {strings.exampleCreditName}
+                <span className="select-arrow" aria-hidden="true">
+                  ▾
                 </span>
-              </p>
-            ) : null}
-
-            {built && calendar ? (
-              <div className="share" data-tool-output>
-                <p className="share__meta">
-                  <strong>{calendar?.name}</strong> · {strings.doorCountLabel} · {strings.codeLabel}:{" "}
-                  <strong>{calendar?.code}</strong>
-                </p>
-                <label className="share__label" htmlFor="share-link">
-                  {strings.shareLabel}
-                </label>
-                <div className="share__row">
-                  <input
-                    id="share-link"
-                    className="share__input"
-                    type="text"
-                    readOnly
-                    value={share}
-                    onFocus={(event) => event.currentTarget.select()}
-                  />
-                  <button type="button" className="btn btn-quiet" onClick={copy}>
-                    {copied === "ok" ? strings.copied : strings.copyLink}
-                  </button>
-                </div>
-                <p className="share__hint">{strings.shareHint}</p>
-                <p className="share__hint">{strings.saveHint}</p>
               </div>
-            ) : null}
-          </div>
-
-          {/* The result: the 24 doors, and the note behind the one you open. */}
-          {built && calendar ? (
-          <div
-            className="tk__wall"
-            data-capability="door-open"
-            data-operation="open"
-            data-tool="door-open"
-            data-state={openError && selected === null ? "error" : calendar || selected !== null ? "success" : "idle"}
-          >
-            <div className="wall__head" data-tool-output>
-              <h2 className="wall__name" data-empty={calendar ? "false" : "true"}>
-                {calendar && calendar.name ? calendar.name : strings.calendarUntitled}
-              </h2>
-              <p className="wall__meta">
-                {strings.doorCountLabel} · {strings.monthName} 1–24
-              </p>
             </div>
-            <div className="doors">
-              {doorList.map((day) => {
-                const entry = calendar?.doors[day];
-                return (
-                  <button
-                    key={day}
-                    type="button"
-                    className="door"
-                    data-door={day}
-                    data-sealed={entry ? "true" : "false"}
-                    data-selected={selected === day ? "true" : "false"}
-                    aria-pressed={selected === day}
-                    aria-label={formatMessage(strings.doorAria, { door: day })}
-                    onClick={() => {
-                      setOpenError("");
-                      setSelected(selected === day ? null : day);
-                    }}
-                  >
-                    <span className="door__num">{day}</span>
-                  </button>
-                );
-              })}
-            </div>
-            <div className="door-panel" data-door-panel>
-              {selected === null ? (
-                <p className="hint">{strings.wallsLabel}</p>
-              ) : (
-                <>
-                  <p className="door-panel__title">
-                    {strings.monthName} {selected}
-                  </p>
-                  {selectedOpen && selectedNote ? (
-                    <>
-                      <p className="door-panel__sticker"><StickerGlyph kind={selectedNote.sticker} /></p>
-                      <p className="door-panel__note">{selectedNote.note}</p>
-                      {selectedNote.from ? (
-                        <p className="door-panel__from">{selectedNote.from}</p>
-                      ) : null}
-                    </>
-                  ) : null}
-                  {selectedOpen && !selectedNote ? <p className="hint">{strings.doorEmpty}</p> : null}
-                  {!selectedOpen ? (
-                    <p className="hint">{formatMessage(strings.doorLocked, { door: selected })}</p>
-                  ) : null}
-                  <button type="button" className="btn btn-quiet" onClick={() => setSelected(null)}>
-                    {strings.closeDoor}
-                  </button>
-                </>
-              )}
-            </div>
-            <div className="wall__foot">
-              <div className="wall__row">
-                <button type="button" className="btn btn-quiet wall__save" data-jtbd-action onClick={save}>
-                  {strings.saveFile}
-                </button>
-              </div>
-              <details className="fold fold--slim" data-fold="open">
-                <summary className="fold__summary">{strings.openTitle}</summary>
-              <div className="wall__row">
-                <label className="btn btn-quiet file-btn" htmlFor="open-file">
-                  {strings.chooseFile}
-                </label>
-                <input
-                  id="open-file"
-                  className="file-input"
-                  type="file"
-                  accept="application/json,.json"
-                  data-tool-input="calendar"
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    if (file) void openSaved(file);
-                  }}
-                />
-              </div>
-              <p className="field-hint">{fileName || strings.openHint}</p>
-              </details>
-              {openError ? (
-                <p className="field-error" role="alert" data-tool-error>
-                  {openError}
+            <button type="button" className="btn btn-primary fab__build" data-jtbd-action="build" onClick={() => void build()}>
+              {S("buildAction", "Build my 24 doors")}
+            </button>
+            <button type="button" className="link-quiet fab__example" onClick={useExample}>
+              {S("exampleLabel", "Use an example")}
+            </button>
+            <p className="field-error" role="alert" data-tool-error>
+              {nameError}
+            </p>
+            <div className="capability-output fab__summary" data-tool-output>
+              {built && calendar ? (
+                <p>
+                  {calendar.name} · {DOOR_COUNT} doors · Ten-character code {calendar.code} · Share link ready
                 </p>
               ) : null}
             </div>
+            {replyNotice ? <p className="field-hint fab__reply-notice">{replyNotice}</p> : null}
           </div>
-          ) : null}
+        </div>
 
-          {/* A friend fills one door: the note, its sticker, and the reply link. */}
-          <div className="tk__seal" data-capability="note-seal" data-operation="seal" data-tool="note-seal" data-state={sealError ? "error" : sealReply ? "success" : "idle"}>
-            <h2 className="tk__title">{strings.sealTitle}</h2>
+        {/* The doors: the result, its share link, its file and the save control. */}
+        <div className="fab__col fab__col--wall">
+          <div
+            className="capability wall"
+            data-capability="door-open"
+            data-operation="tool-spec"
+            data-state={built ? "success" : "idle"}
+          >
+            <div className="wall__body" data-tool-output>
+              <div className="wall__head">
+                <p className="wall__name">{calendar ? calendar.name : "Your 24 doors"}</p>
+                <p className="wall__meta">{built ? "December 1–24" : "Not built yet"}</p>
+                <label className="file-btn wall__open">
+                  <input
+                    className="file-input"
+                    type="file"
+                    data-tool-input="calendar"
+                    accept="application/json,.json"
+                    onChange={(event) => void onFileChange(event)}
+                  />
+                  {fileName || "Open a calendar you saved"}
+                </label>
+              </div>
+              {openError ? (
+                <p className="field-error" role="alert">
+                  {openError}
+                </p>
+              ) : null}
+              <div className="doors" role="group" aria-label="The 24 doors">
+                {Array.from({ length: DOOR_COUNT }, (_, index) => index + 1).map((n) => {
+                  const entry = calendar?.doors[String(n)];
+                  const open = doorIsOpen(n, now);
+                  return (
+                    <button
+                      key={n}
+                      type="button"
+                      className={
+                        `door${open ? " door--open" : ""}${entry ? " door--filled" : ""}` +
+                        `${selected === n ? " door--selected" : ""}`
+                      }
+                      data-door={n}
+                      aria-pressed={selected === n}
+                      aria-label={`Door ${n}, ${doorLabel(n)}${entry ? ", has a note" : ""}${open ? "" : ", sealed"}`}
+                      onClick={() => setSelected(n)}
+                    >
+                      <span className="door__num">{n}</span>
+                      {entry ? <span className="door__sticker">{STICKER_TEXT[entry.sticker]}</span> : null}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="door-panel" data-door-panel>
+                {selected == null ? (
+                  <p className="door-panel__hint">
+                    Pick a door to see what is behind it. {doorLabel(1)} is the first.
+                  </p>
+                ) : (
+                  <>
+                    <p className="door-panel__title">{doorLabel(selected)}</p>
+                    {selectedOpen ? (
+                      selectedNote ? (
+                        <>
+                          <p className="door-panel__sticker">{STICKER_TEXT[selectedNote.sticker]}</p>
+                          <p className="door-panel__note">{selectedNote.note}</p>
+                          {selectedNote.from ? <p className="door-panel__from">From {selectedNote.from}</p> : null}
+                        </>
+                      ) : (
+                        <p className="door-panel__note">Nothing behind this door yet. Write one in the seal form.</p>
+                      )
+                    ) : (
+                      <p className="door-panel__note">
+                        {selectedNote ? "A note is waiting here" : "Nothing here yet"} — sealed until{" "}
+                        {doorLabel(selected)}.
+                      </p>
+                    )}
+                  </>
+                )}
+              </div>
+              <div className="share">
+                <div className="share__fields">
+                  <div className="field-group share__link">
+                    <label className="field-label" htmlFor="share-link">
+                      Share link
+                    </label>
+                    <input
+                      id="share-link"
+                      className="field field--share"
+                      type="text"
+                      readOnly
+                      value={share}
+                      placeholder="Build the calendar first"
+                      onFocus={(event) => event.currentTarget.select()}
+                    />
+                  </div>
+                  <div className="field-group share__code">
+                    <label className="field-label" htmlFor="share-code">
+                      Ten-character code
+                    </label>
+                    <input
+                      id="share-code"
+                      className="field field--code"
+                      type="text"
+                      readOnly
+                      value={calendar?.code ?? ""}
+                      placeholder="—"
+                      onFocus={(event) => event.currentTarget.select()}
+                    />
+                  </div>
+                </div>
+                <div className="share__actions">
+                  <button type="button" className="btn btn-quiet" onClick={() => void copy()}>
+                    {copied === "ok" ? "Link copied" : copied === "fail" ? "Select the link to copy" : "Copy link"}
+                  </button>
+                  <button type="button" className="btn btn-quiet share__save" onClick={save}>
+                    Save the calendar file
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
+        {/* The note: seal one behind a door, or write one from your own sentences. */}
+        <div className="fab__col fab__col--seal">
+          <form
+            className="capability seal"
+            data-capability="note-seal"
+            data-operation="tool-spec"
+            data-state={sealProblem ? "error" : replyLink ? "success" : "idle"}
+            onSubmit={(event) => void seal(event)}
+          >
+            <p className="fab__col-title">{S("sealTitle", "Seal a note behind a door")}</p>
             <div className="seal__row">
-              <div className="field-group field-group--door">
+              <div className="field-group seal__door">
                 <label className="field-label" htmlFor="seal-door">
-                  {strings.doorLabel}
+                  {S("doorInputLabel", "Which door")}
                 </label>
                 <input
-                  id="seal-door" data-tool-input="door"
+                  id="seal-door"
                   name="door"
+                  data-tool-input="door"
                   className="field"
                   type="number"
                   inputMode="numeric"
@@ -658,174 +676,138 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
                   max={DOOR_COUNT}
                   placeholder="1 to 24"
                   value={doorInput}
-                  onChange={(event) => setDoorInput(event.target.value)}
+                  onChange={(event) => {
+                    setDoorInput(event.target.value);
+                    if (sealProblem) setSealProblem("");
+                  }}
                 />
               </div>
-              <div className="field-group">
+              <div className="field-group seal__sticker">
                 <label className="field-label" htmlFor="seal-sticker">
-                  {strings.stickerLabel}
+                  {S("stickerLabel", "One sticker")}
                 </label>
                 <div className="select-wrap">
                   <select
-                    id="seal-sticker" data-tool-input="sticker"
+                    id="seal-sticker"
                     name="sticker"
+                    data-tool-input="sticker"
                     className="field field--select"
                     value={sticker}
                     onChange={(event) => setSticker(event.target.value as Sticker)}
                   >
-                    {STICKERS.map((option) => (
-                      <option key={option} value={option}>
-                        {strings[STICKER_STRING[option]]}
+                    {STICKERS.map((value) => (
+                      <option key={value} value={value}>
+                        {STICKER_TEXT[value]}
                       </option>
                     ))}
                   </select>
-                  <span className="select-arrow" aria-hidden="true" />
+                  <span className="select-arrow" aria-hidden="true">
+                    ▾
+                  </span>
                 </div>
               </div>
             </div>
-
             <div className="field-group">
               <label className="field-label" htmlFor="seal-note">
-                {strings.noteLabel}
+                {S("noteLabel", "Your note")}
               </label>
               <textarea
-                id="seal-note" data-tool-input="note"
+                id="seal-note"
                 name="note"
+                data-tool-input="note"
                 className="field field--area"
                 rows={3}
-                placeholder={strings.notePlaceholder}
+                maxLength={NOTE_LIMIT}
+                placeholder="Up to 600 characters, sealed until its December date"
                 value={note}
-                onChange={(event) => setNote(event.target.value)}
-              />
-              <p className="field-hint">{formatMessage(strings.noteCount, { count: note.trim().length })}</p>
-            </div>
-
-            <p className="tk__example">
-              <button
-                type="button"
-                className="link-quiet"
-                data-shipsite-example
-                onClick={() => {
-                  setDoorInput("12");
-                  setSticker("star");
-                  setNote("Coffee at nine, before the market opens. Bring the blue scarf and the tin of biscuits.");
-                  setSealError("");
+                onChange={(event) => {
+                  setNote(event.target.value);
+                  if (sealProblem) setSealProblem("");
                 }}
-              >
-                {strings.exampleTry}
-              </button>
-              <span className="tk__credit" data-shipsite-example-credit>
-                {strings.exampleCreditNote}
-              </span>
-            </p>
-            <button data-jtbd-action type="button" className="btn btn-primary" onClick={seal}>
-              {formatMessage(strings.sealAction, { door: doorSafe ? door : "—" })}
+              />
+            </div>
+            <button type="submit" className="btn btn-primary seal__btn" aria-busy={sealing || undefined}>
+              {sealing ? S("sealing", "Sealing…") : doorSafe ? `Seal door ${door}` : S("sealAction", "Seal the door")}
             </button>
-            <p className="field-error" role="alert">
-              {sealError === "door"
-                ? strings.errDoor
-                : sealError === "long"
-                  ? strings.errNoteLong
-                  : sealError === "empty"
-                    ? strings.errNoteEmpty
-                    : ""}
+            <p className="field-error" role="alert" data-tool-error>
+              {SEAL_MESSAGE[sealProblem]}
             </p>
+            <div className="capability-output seal__out" data-tool-output>
+              {replyLink ? (
+                <>
+                  <p className="seal__title">Door {door} is sealed</p>
+                  <label className="field-label" htmlFor="reply-link">
+                    {S("replyLabel", "Reply link to send your friend")}
+                  </label>
+                  <input
+                    id="reply-link"
+                    name="reply"
+                    className="field field--share"
+                    type="text"
+                    readOnly
+                    value={replyLink}
+                    onFocus={(event) => event.currentTarget.select()}
+                  />
+                  <p className="field-hint">
+                    Only the calendar file you saved opens this note: the link carries it sealed, never the words.
+                  </p>
+                </>
+              ) : null}
+            </div>
+          </form>
 
-            {sealReply ? (
-              <div className="reply" data-tool-output>
-                <p className="reply__title">{formatMessage(strings.sealedIn, { door })}</p>
-                <label className="field-label" htmlFor="reply-link">
-                  {strings.replyLabel}
-                </label>
-                <input
-                  id="reply-link"
-                  name="reply"
-                  className="field field--share"
-                  type="text"
-                  readOnly
-                  value={sealReply}
-                  onFocus={(event) => event.currentTarget.select()}
-                />
-                <p className="field-hint">{formatMessage(strings.replyHint, { door })}</p>
-              </div>
-            ) : null}
-
-            {/* The helper writes the note from sentences the visitor already wrote. */}
-            <div
-              className="helper"
-              data-capability="note-prompt"
-              data-operation="write"
-              data-tool="note-prompt"
-             data-state={helperNote ? "success" : helperMessage ? "error" : "idle"}
-            data-tool-blocker={helperGate && !helperNote ? "payments_not_ready" : undefined}>
-              <p className="helper__lead">{strings.promptsHint}</p>
-              <div className="field-group">
-                <label className="field-label" htmlFor="helper-sentences">
-                  {strings.helperLabel}
-                </label>
-                <textarea
-                  id="helper-sentences" data-tool-input="sentences"
-                  name="sentences"
-                  className="field field--area"
-                  rows={2}
-                  placeholder={strings.helperPlaceholder}
-                  value={sentences}
-                  onChange={(event) => setSentences(event.target.value)}
-                />
-              </div>
-              <p className="tk__example">
-                <button
-                  type="button"
-                  className="link-quiet"
-                  data-shipsite-example
-                  onClick={() => {
-                    setSentences(
-                      "We met at the climbing gym in 2019 and you still hold my rope. You bring the good coffee and the worse jokes.",
-                    );
-                    setHelperMessage("");
-                    setHelperNote("");
-                  }}
-                >
-                  {strings.exampleTry}
-                </button>
-                <span className="tk__credit" data-shipsite-example-credit>
-                  {strings.exampleCreditSentences}
-                </span>
-              </p>
-              <button data-jtbd-action
-                type="button"
-                className="btn btn-quiet"
-                onClick={runHelper}
-                aria-busy={helperBusy || undefined}
-              >
-                {helperBusy ? strings.helperWorking : strings.helperAction}
-              </button>
-              <p className="field-error" role="status">
+          <form
+            className="capability helper"
+            data-capability="note-prompt"
+            data-operation="tool-spec"
+            data-state={helperFailed ? "error" : helperNote ? "success" : "idle"}
+            onSubmit={(event) => void runHelper(event)}
+          >
+            <p className="fab__col-title">{S("helperTitle", "Need a hand writing?")}</p>
+            <div className="field-group">
+              <label className="field-label" htmlFor="helper-sentences">
+                {S("helperLabel", "The sentences you already wrote")}
+              </label>
+              <textarea
+                id="helper-sentences"
+                name="sentences"
+                data-tool-input="sentences"
+                className="field field--area"
+                rows={2}
+                placeholder={S("helperPlaceholder", "One to three sentences, in your own words")}
+                value={sentences}
+                onChange={(event) => setSentences(event.target.value)}
+              />
+            </div>
+            <button type="submit" className="btn btn-quiet helper__btn" aria-busy={helperBusy || undefined}>
+              {helperBusy ? S("helperWorking", "Writing your note…") : S("helperAction", "Write a note from my sentences")}
+            </button>
+            <div className="capability-output helper__out" data-tool-output>
+              {helperNote ? (
+                <>
+                  <p className="helper__title">One note</p>
+                  <p className="helper__text">{helperNote}</p>
+                  <button
+                    type="button"
+                    className="link-quiet"
+                    onClick={() => {
+                      setNote(helperNote);
+                      setSealProblem("");
+                    }}
+                  >
+                    {S("helperUse", "Use this note in the door")}
+                  </button>
+                </>
+              ) : null}
+              <p className="field-hint" role="status">
                 {helperMessage}
               </p>
-              {helperNote ? (
-                <div className="helper__note">
-                  <p className="helper__title">{strings.helperResultTitle}</p>
-                  <p className="helper__text">{helperNote}</p>
-                  <button type="button" className="btn btn-quiet" onClick={() => setNote(helperNote)}>
-                    {strings.helperUse}
-                  </button>
-                </div>
-              ) : null}
-              {helperOut ? (
-                <a className="inline-link" href="/pricing/">
-                  {strings.helperPlan}
-                </a>
-              ) : null}
-              {balance !== null && signedIn === true ? (
-                <p className="field-hint">{formatMessage(strings.helperBalance, { count: balance })}</p>
-              ) : null}
             </div>
-          </div>
+          </form>
         </div>
-
-        {/* A calendar kept from last year reopens from its own file. */}
       </div>
-    </div>
+    </section>
   );
 }
+
+export default AdventToolkit;

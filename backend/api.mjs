@@ -248,24 +248,38 @@ function decodeJwt(token) {
 // prompts in their balance.
 async function handleNotePrompt(request, env, url) {
   if (url.pathname === "/api/tools/note-prompt/status") {
-    const user = await currentUser(request, env);
+    // Probe-safe: the page reads this before a press, with no account and with
+    // sign-in still switched off, so it says whether the key is connected and
+    // what a signed-in buyer has left. It never throws and never needs auth.
+    let user = null;
+    let remaining = 0;
+    try {
+      user = await currentUser(request, env);
+      remaining = await promptsRemaining(env, user);
+    } catch {
+      user = null;
+      remaining = 0;
+    }
     return json({
       connected: Boolean(env.LLM_API_KEY),
       sign_in_ready: signInReady(env),
       signed_in: Boolean(user),
-      prompts_remaining: await promptsRemaining(env, user),
+      prompts_remaining: remaining,
     });
   }
 
   if (url.pathname === "/api/tools/note-prompt" && request.method === "POST") {
-    const user = await currentUser(request, env);
-    if (!user) return json({ error: "sign_in_required" }, 401);
+    // The key is checked before the account: with no key the helper cannot run
+    // for anyone, so the visitor gets the site's not-connected answer instead
+    // of a sign-in wall, and nothing is spent.
     if (!env.LLM_API_KEY) {
       return json({
         error: "api_key_missing",
-        detail: "The owner has not added the site's model key yet, so the note prompt helper cannot write a note. Nothing was charged to the balance.",
+        detail: "Note prompt helper is not connected yet: the owner has not added the site's model key, so nothing was sent and nothing was charged.",
       }, 503);
     }
+    const user = await currentUser(request, env);
+    if (!user) return json({ error: "sign_in_required" }, 401);
     const data = await body(request);
     const sentences = String(data.sentences ?? "").trim().slice(0, 1200);
     const from = String(data.from ?? "").trim().slice(0, 80);
