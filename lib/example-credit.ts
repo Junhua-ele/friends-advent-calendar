@@ -27,14 +27,14 @@ export const EXAMPLE_CREDITS = {
     rights: EXAMPLE_LICENCE.rights,
     source: "this page",
   },
-  // The same calendar offered a second time, on the door wall. It keeps the
-  // title, maker, licence and source, in its own words: two credits with the
-  // same sentences in one block read as a repeated paragraph, so the wall says
-  // in a line what its sample is and who made it.
+  // The same calendar offered a second time, on the door wall. One work, one
+  // credit: this line says what the wall's own control demonstrates and where
+  // the work comes from, and leaves the maker, the rights and the source to the
+  // credit above it, so the page does not state the same facts twice.
   openedCalendar: {
     title: "The Harper Street lot",
-    blurb: `the same demo calendar ${EXAMPLE_MAKER} made, opened here on the wall.`,
-    rights: "reuse it, adapt it and sell what you make from it",
+    blurb: `the calendar from the builder’s sample above, opened here so a click on any door shows what a family would find.`,
+    rights: "",
     source: "the builder sample above",
   },
   note: {

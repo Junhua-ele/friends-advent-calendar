@@ -13,8 +13,8 @@ export function ExampleCredit({ sample }: { sample: ExampleKey }) {
       “{credit.title}” — {credit.blurb} Licence:{" "}
       <a href={EXAMPLE_LICENCE.url} rel="license noopener noreferrer" target="_blank">
         {EXAMPLE_LICENCE.name}
-      </a>{" "}
-      — {credit.rights}. Source:{" "}
+      </a>
+      {credit.rights ? <> — {credit.rights}</> : null}. Source:{" "}
       <a href="/">{credit.source}</a>.
     </p>
   );
