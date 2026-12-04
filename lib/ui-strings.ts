@@ -18,7 +18,6 @@ const primary = {
   mainNav: "Main",
   openMenu: "Open menu",
   closeMenu: "Close menu",
-  signIn: "Sign in",
   brandHome: "Friends Advent Calendar home",
   footerGroupsLabel: "Site links",
   // Calendar builder
@@ -99,7 +98,6 @@ const primary = {
   helperBalance: "{count} prompts left in your balance.",
   helperFailed: "The helper could not write a note just now. Write it by hand below, or try again.",
   helperPlan: "20 note prompts for $4.99, paid once.",
-  helperBuy: "Buy 20 prompts",
   // Opening a saved calendar
   openTitle: "Open a calendar you saved",
   openIntro: "Choose the .json file this site saved for you. Nothing is uploaded.",

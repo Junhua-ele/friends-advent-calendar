@@ -3,16 +3,6 @@
   "description": "Friends Advent Calendar pricing: turn three sentences a friend already typed into one note of up to 600 characters. Packs of 20, 45 and 100 prompts, one payment each.",
   "h1": "Note Prompt Packs and Pricing",
   "heroText": "These packs are for the person who stares at an empty door and has the words but cannot shape them. Each prompt turns the one to three sentences a friend typed into one note of at most 600 characters, and every prompt is a one-time purchase that never expires. Everything else on the calendar stays free.",
-  "ctas": [
-    {
-      "label": "Buy 20 prompts for $4.99",
-      "href": "/",
-      "primary": true,
-      "action": "checkout",
-      "product": "prompts-20",
-      "provider": "stripe"
-    }
-  ],
   "sections": [
     {
       "id": "plans",
