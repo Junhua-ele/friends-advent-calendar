@@ -219,7 +219,7 @@ async function handleAuth(request, env, url) {
     return new Response(null, { status: 302, headers });
   }
 
-  if (path === "/api/auth/signout" && request.method === "POST") {
+  if ((path === "/api/auth/signout" || path === "/api/auth/logout") && request.method === "POST") {
     const token = readCookie(request, "fadc_session");
     if (token && env.DB) {
       await env.DB.prepare("DELETE FROM shipsite_sessions WHERE id = ?").bind(await sha256Hex(token)).run();
@@ -444,9 +444,15 @@ async function handleSite(request, env, url) {
     }
     if (!env.DB) return new Response(null, { status: 204 });
     const props = data.props && typeof data.props === "object" ? JSON.stringify(data.props).slice(0, 2000) : null;
-    await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(randomId("evt_"), name, String(data.path ?? "").slice(0, 200), props, new Date().toISOString(), String(data.sid ?? "").slice(0, 40) || null)
-      .run();
+    try {
+      await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
+        .bind(randomId("evt_"), name, String(data.path ?? "").slice(0, 200), props, new Date().toISOString(), String(data.sid ?? "").slice(0, 40) || null)
+        .run();
+    } catch (error) {
+      // A count the page sends is best-effort: a visitor's page never fails
+      // because the events table is unreadable. The error stays in the log.
+      console.error("events-insert", error?.message ?? error);
+    }
     return new Response(null, { status: 204 });
   }
 

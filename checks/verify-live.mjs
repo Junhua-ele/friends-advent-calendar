@@ -20,10 +20,25 @@ const overflow = [];
 const consoleErrors = [];
 const failedRequests = [];
 
+let realSince = 0;
+
 function record(list, name, ok, detail) {
+  if (list === realInput) {
+    const seconds = realSince ? Math.round((Date.now() - realSince) / 1000) : 0;
+    realInput.push({ tool: name, fixtures: REAL_FIXTURES[name] ?? [], ok, finished: true, seconds, detail: String(detail ?? "").slice(0, 200) });
+    if (!ok) console.error(`FAIL realInput ${name}: ${detail}`);
+    return;
+  }
   list.push({ name, ok, detail: String(detail ?? "").slice(0, 200) });
   if (!ok) console.error(`FAIL ${name}: ${detail}`);
 }
+
+const REAL_FIXTURES = {
+  "calendar-builder": ["text-gift-of-the-magi"],
+  "seal-note": ["text-gift-of-the-magi"],
+  "open-door": ["text-gift-of-the-magi"],
+  "note-prompt": ["text-gift-of-the-magi"],
+};
 
 async function loadManifest() {
   const dir = process.env.SHIPSITE_FIXTURES;
@@ -102,6 +117,7 @@ const run = async () => {
   if (manifest) {
     const entry = fixtureText(manifest, "calendar-builder", "name");
     if (entry) {
+      realSince = Date.now();
       const started = Date.now();
       let ok = false;
       let detail = "";
@@ -167,7 +183,7 @@ const run = async () => {
   let replyHref = "";
   try {
     await page.fill("#seal-door", "7");
-    await page.selectOption("#seal-sticker", "star");
+    await page.selectOption("#seal-sticker", "paper-star");
     await page.fill("#seal-note", "You held the rope the day I fell, so door 7 is yours. Coffee at nine.");
     await page.click("[data-jtbd-action='seal']");
     await page.waitForSelector("#reply-link", { timeout: 15000 });
@@ -297,6 +313,7 @@ const run = async () => {
     for (const table of fixtureTables) {
       const entry = fixtureText(manifest, table.tool, table.input);
       if (!entry) continue;
+      realSince = Date.now();
       const realPage = await newPage(context);
       let ok = false;
       let detail = "";
@@ -325,6 +342,7 @@ const run = async () => {
 
     const promptEntry = fixtureText(manifest, "note-prompt", "draft-sentences");
     if (promptEntry) {
+      realSince = Date.now();
       const realPage = await newPage(context);
       let ok = false;
       let detail = "";

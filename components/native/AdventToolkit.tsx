@@ -34,6 +34,7 @@ import { composeNoteFromSentences, wordCount } from "../../lib/note-writer";
 import { ExampleCredit } from "./ExampleCredit";
 import { generateOwnerKeys, sealReply as sealToOwner, unsealReply } from "../../lib/seal";
 import { trackExport, trackTaskComplete, trackTaskStart } from "../../lib/analytics-events";
+import { trackFirstPaidUse } from "../../lib/events";
 
 type Strings = Record<string, string>;
 type Owner = NonNullable<Calendar["owner"]>;
@@ -298,6 +299,12 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
     }
   }, [build, built]);
 
+  const useSplitExample = useCallback(() => {
+    setGroupSize("4");
+    setDeckExtra("riddle");
+    setDeckText("What has keys but opens no locks? A piano.");
+  }, []);
+
   const copy = useCallback(async () => {
     if (!share) return;
     try {
@@ -479,7 +486,10 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
           });
           if (res.ok) {
             const data = (await res.json()) as { note?: unknown };
-            if (typeof data.note === "string" && data.note.trim()) written = data.note.trim().slice(0, NOTE_LIMIT);
+            if (typeof data.note === "string" && data.note.trim()) {
+              written = data.note.trim().slice(0, NOTE_LIMIT);
+              trackFirstPaidUse();
+            }
           }
         } catch {
           written = "";
@@ -864,6 +874,10 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
             <button type="button" className="btn btn-quiet split__btn" data-jtbd-action="split">
               {S("splitAction", "Divide the doors")}
             </button>
+            <button type="button" className="link-quiet split__example" data-shipsite-example="door-split" onClick={useSplitExample}>
+              {S("splitExampleLabel", "Use an example split")}
+            </button>
+            <ExampleCredit sample="split" />
             <div className="capability-output split__out" data-tool-output>
               {splitProblem ? (
                 <p className="field-error" role="alert">

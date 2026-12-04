@@ -61,6 +61,13 @@ export const EXAMPLE_CREDITS = {
     rights: grant,
     source: "this page",
   },
+  split: {
+    title: "Four friends, one riddle each",
+    blurb: `a demo split made by ${EXAMPLE_MAKER} — 24 doors shared by four friends, a riddle behind every door`,
+    licence: true,
+    rights: grant,
+    source: "this page",
+  },
   sentences: {
     title: "You held the rope the day I fell",
     blurb: `demo sentences made by ${EXAMPLE_MAKER}`,

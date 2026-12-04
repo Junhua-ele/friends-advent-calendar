@@ -27,7 +27,7 @@ export type Account =
   | { status: "signed-out"; signInReady: boolean }
   | { status: "signed-in"; user: AccountUser; plan: string; subscription: boolean };
 
-const HINT_COOKIE = "shipsite_session_hint";
+const HINT_COOKIE = "fadc_session";
 
 let current: Account = { status: "loading" };
 let pending: Promise<void> | null = null;

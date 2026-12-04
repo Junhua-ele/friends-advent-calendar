@@ -64,6 +64,19 @@ function humanDate(value: string): string {
   return new Intl.DateTimeFormat("en-US", opts).format(parsed);
 }
 
+export function PageUpdated({ date, label }: { date?: string | null; label: string }) {
+  if (!date) return null;
+  const parsed = new Date(`${date}T12:00:00Z`);
+  const shown = Number.isNaN(parsed.getTime())
+    ? date
+    : parsed.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  return (
+    <p className="page-updated">
+      {label} <time dateTime={date}>{shown}</time>
+    </p>
+  );
+}
+
 export function DataTable({ table }: { table?: Loose }) {
   if (!table) return null;
   const t = uiStringsFor("en");

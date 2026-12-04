@@ -2932,3 +2932,26 @@ textarea.field,
     min-width: 520px;
   }
 }
+
+/* ---------- the header's account area ----------
+   Signed out it is one quiet "Sign in" control at the right end; on a phone it
+   moves into the menu, under the page links. */
+.site-head__account {
+  display: flex;
+  align-items: center;
+}
+
+.site-nav__account {
+  display: none;
+}
+
+@media (max-width: 820px) {
+  .site-head__account {
+    display: none;
+  }
+
+  .site-nav[data-open="true"] .site-nav__account {
+    display: block;
+    padding-block: 0.5rem 0.75rem;
+  }
+}

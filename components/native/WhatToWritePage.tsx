@@ -3,7 +3,7 @@
 // notes from reading alike — then a way back to the calendar and its packs.
 
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
-import { Faq, RichText, Sections, inlineNodes } from "./PageParts";
+import { Faq, RichText, Sections, inlineNodes, PageUpdated } from "./PageParts";
 import { uiStringsFor } from "../../lib/ui-strings";
 import type { SiteConfig } from "../../lib/site-config";
 
@@ -47,6 +47,8 @@ export function WhatToWritePage({ content, config }: { route?: unknown; content?
           <Sections sections={sections} />
 
           <Faq items={page.faq} title={t.faqTitle} />
+
+          <PageUpdated date={page.lastUpdated} label={t.pageUpdated} />
 
           <section className="close-band" id="build">
             <h2>{t.aboutCloseTitle}</h2>

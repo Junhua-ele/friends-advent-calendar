@@ -277,3 +277,12 @@ export function trackExport(format = "json"): void {
 export function trackUpgrade(): void {
   track("upgrade_clicked", {});
 }
+
+// The paid helper used for real: a model-written note, bought with a pack
+// prompt. Once per visit, so a second note is not a second first use.
+let paidUsed = false;
+export function trackFirstPaidUse(via = "note-prompt"): void {
+  if (paidUsed) return;
+  paidUsed = true;
+  track("first_paid_use", { via });
+}

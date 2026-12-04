@@ -6,7 +6,7 @@
 
 import type { ReactNode } from "react";
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
-import { DataTable, Faq, RichText, inlineNodes } from "./PageParts";
+import { DataTable, Faq, RichText, inlineNodes, PageUpdated } from "./PageParts";
 import { uiStringsFor } from "../../lib/ui-strings";
 import type { SiteConfig } from "../../lib/site-config";
 
@@ -115,6 +115,8 @@ export function PricingPage({ content, config }: { route?: unknown; content?: An
           ))}
 
           <Faq items={page.faq} title={t.faqTitle} id="pricing-questions" />
+
+          <PageUpdated date={page.lastUpdated} label={t.pageUpdated} />
 
           <section className="close-band" id="start">
             <h2>{t.pricingCloseTitle}</h2>

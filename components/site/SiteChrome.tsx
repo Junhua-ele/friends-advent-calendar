@@ -11,6 +11,8 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { SiteConfig } from "../../lib/site-config";
 import { uiStringsFor } from "../../lib/ui-strings";
+import { AccountArea } from "../AccountArea";
+import { installFunnel, track } from "../../lib/events";
 
 type NavLink = { label: string; href: string };
 type FooterGroup = { title: string; links: NavLink[] };
@@ -43,6 +45,15 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
     setOpen(false);
   }, [here]);
 
+  // The site's own analytics: one entrance event per visit, the selling
+  // funnel's delegate, and one price_view when a page shows prices.
+  useEffect(() => {
+    installFunnel();
+    track("page_view", { path: here });
+    const priced = document.querySelector("[data-shipsite-checkout], .price-figure");
+    if (priced) track("price_view", { path: here });
+  }, [here]);
+
   return (
     <header className="site-head">
       <a className="skip-link" href="#main">
@@ -67,7 +78,13 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
                 {item.label}
               </a>
             ))}
+            <div className="site-nav__account">
+              <AccountArea layout="list" />
+            </div>
           </nav>
+          <div className="site-head__account">
+            <AccountArea />
+          </div>
           <button
             type="button"
             className="menu-toggle"
