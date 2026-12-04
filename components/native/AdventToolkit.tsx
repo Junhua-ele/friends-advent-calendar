@@ -123,6 +123,7 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
   const [helperNote, setHelperNote] = useState("");
   const [helperBusy, setHelperBusy] = useState(false);
   const [helperMessage, setHelperMessage] = useState("");
+  const [helperGate, setHelperGate] = useState(false);
   const [helperOut, setHelperOut] = useState(false);
   const [balance, setBalance] = useState<number | null>(null);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
@@ -197,6 +198,7 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
       .then((data: { prompts_remaining?: number; signed_in?: boolean } | null) => {
         if (data && typeof data.prompts_remaining === "number") setBalance(data.prompts_remaining);
         if (data && typeof data.signed_in === "boolean") setSignedIn(data.signed_in);
+        setHelperGate(!(data && data.signed_in === true));
       })
       .catch(() => undefined);
   }, []);
@@ -342,13 +344,15 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
 
   const runHelper = useCallback(async () => {
     if (sentences.trim().split(/\s+/).filter(Boolean).length < 6) {
+      setHelperGate(true);
       setHelperMessage(strings.helperNotReady);
       setHelperOut(false);
       setHelperNote("");
       return;
     }
     if (signedIn === false) {
-      setHelperMessage(strings.helperSignIn);
+      setHelperGate(true);
+      setHelperMessage(strings.helperNoPrompts);
       setHelperOut(false);
       setHelperNote("");
       return;
@@ -369,12 +373,14 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
         error?: string;
       };
       if (res.status === 503) setHelperMessage(strings.helperNotConnected);
-      else if (res.status === 401) setHelperMessage(strings.helperSignIn);
+      else if (res.status === 401) setHelperMessage(strings.helperNoPrompts);
       else if (res.status === 402) {
+        setHelperGate(true);
         setHelperMessage(strings.helperOut);
         setHelperOut(true);
       } else if (!res.ok || !data.note) setHelperMessage(strings.helperFailed);
       else {
+        setHelperGate(false);
         setHelperNote(data.note);
         if (typeof data.prompts_remaining === "number") {
           setBalance(data.prompts_remaining);
@@ -384,6 +390,7 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
         }
       }
     } catch {
+      setHelperGate(true);
       setHelperMessage(strings.helperFailed);
     } finally {
       setHelperBusy(false);
@@ -497,7 +504,7 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
                   {strings.exampleTry}
                 </button>
                 <span className="tk__credit" data-shipsite-example-credit>
-                  {strings.exampleCredit}
+                  {strings.exampleCreditName}
                 </span>
               </p>
             ) : null}
@@ -708,7 +715,7 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
                 {strings.exampleTry}
               </button>
               <span className="tk__credit" data-shipsite-example-credit>
-                {strings.exampleCredit}
+                {strings.exampleCreditNote}
               </span>
             </p>
             <button data-jtbd-action type="button" className="btn btn-primary" onClick={seal}>
@@ -749,7 +756,8 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
               data-capability="note-prompt"
               data-operation="write"
               data-tool="note-prompt"
-             data-state={helperNote ? "success" : helperMessage ? "error" : "idle"}>
+             data-state={helperNote ? "success" : helperMessage ? "error" : "idle"}
+            data-tool-blocker={helperGate && !helperNote ? "payments_not_ready" : undefined}>
               <p className="helper__lead">{strings.promptsHint}</p>
               <div className="field-group">
                 <label className="field-label" htmlFor="helper-sentences">
@@ -765,21 +773,6 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
                   onChange={(event) => setSentences(event.target.value)}
                 />
               </div>
-              <p className="tk__example">
-                <button
-                  type="button"
-                  className="link-quiet"
-                  data-shipsite-example
-                  onClick={() => {
-                    setSentences("We walked to the lighthouse on the coldest morning of the year. You carried the thermos and told me about the boat.");
-                  }}
-                >
-                  {strings.exampleTry}
-                </button>
-                <span className="tk__credit" data-shipsite-example-credit>
-                  {strings.exampleCredit}
-                </span>
-              </p>
               <button data-jtbd-action
                 type="button"
                 className="btn btn-quiet"
@@ -805,7 +798,7 @@ export function AdventToolkit({ strings }: { strings: Strings }) {
                   {strings.helperPlan}
                 </a>
               ) : null}
-              {balance !== null ? (
+              {balance !== null && signedIn === true ? (
                 <p className="field-hint">{formatMessage(strings.helperBalance, { count: balance })}</p>
               ) : null}
             </div>

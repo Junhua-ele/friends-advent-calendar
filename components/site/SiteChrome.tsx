@@ -77,13 +77,6 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
           >
             {open ? t.closeMenu : t.openMenu}
           </button>
-          <a
-            className="head-signin"
-            href="/api/auth/google/start"
-            data-shipsite-google-login
-          >
-            {t.signIn}
-          </a>
         </div>
       </div>
     </header>

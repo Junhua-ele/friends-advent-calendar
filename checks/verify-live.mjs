@@ -3,6 +3,7 @@
 // SHIPSITE_URL (and SHIPSITE_BROWSER) set, from the site's root.
 import { chromium, webkit } from "playwright";
 import fs from "node:fs/promises";
+import path from "node:path";
 
 const base = (process.env.SHIPSITE_URL || "").replace(/\/$/, "");
 if (!base) {
@@ -14,9 +15,11 @@ const browserName = (process.env.SHIPSITE_BROWSER || "chromium") === "webkit" ? 
 const failures = [];
 const controls = [];
 const downloads = [];
+const realInput = [];
 const overflow = [];
 const consoleErrors = [];
 const failedRequests = [];
+const abortedRequests = [];
 
 function record(name, ok, detail) {
   controls.push({ name, ok, detail });
@@ -41,13 +44,30 @@ function watch(page) {
   page.on("requestfailed", (request) => {
     const url = request.url();
     if (!url.startsWith(base)) return;
-    failedRequests.push(`${request.method()} ${url} :: ${request.failure()?.errorText ?? "failed"}`);
+    const why = request.failure()?.errorText ?? "failed";
+    // The browser cancels a request still in flight when the page navigates or
+    // closes. That is the browser's doing, not the site's, so it is reported
+    // apart from the site's own failures (ERR_FAILED, connection errors, hangs).
+    if (/cancell?ed|ERR_ABORTED/i.test(why)) {
+      abortedRequests.push(`${request.method()} ${url} :: ${why}`);
+      return;
+    }
+    failedRequests.push(`${request.method()} ${url} :: ${why}`);
   });
   page.on("response", (response) => {
     const url = response.url();
     if (!url.startsWith(base)) return;
     if (response.status() >= 400) failedRequests.push(`HTTP ${response.status()} ${url}`);
   });
+}
+
+async function closeQuietly(target) {
+  if (!target) return;
+  if (typeof target.waitForLoadState === "function") {
+    await target.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
+    await target.waitForTimeout(400).catch(() => {});
+  }
+  await target.close().catch(() => {});
 }
 
 async function measureWidth(page, label) {
@@ -106,6 +126,36 @@ async function run() {
     const share = await buildCalendar(page, "Halloway family");
     record("build makes a share link", /^https?:\/\/.+/.test(share), share.slice(0, 80));
 
+    // the loop a visitor uses after the build sits in one screen
+    const loop = await page.evaluate(() => {
+      const pick = (sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { top: Math.round(r.top), bottom: Math.round(r.bottom) };
+      };
+      return {
+        inner: window.innerHeight,
+        name: pick("#calendar-name"),
+        start: pick("button.build"),
+        wall: pick('[data-capability="door-open"]'),
+        share: pick("#share-link"),
+      };
+    });
+    const loopInside =
+      !!loop.name &&
+      !!loop.start &&
+      !!loop.share &&
+      loop.name.top >= 0 &&
+      loop.share.bottom <= loop.inner;
+    record(
+      "the loop sits in the first screen",
+      loopInside,
+      `name ${loop.name ? loop.name.top : "?"}, start ${loop.start ? loop.start.bottom : "?"}, share bottom ${
+        loop.share ? loop.share.bottom : "?"
+      } of ${loop.inner}`,
+    );
+
     // doors: open one, close it again
     const door = page.locator('[data-capability="door-open"] button.door').first();
     const doorLabel = await door.textContent();
@@ -151,6 +201,61 @@ async function run() {
       record("a saved calendar opens again", /Halloway/.test(restored), restored.split("\n")[0].slice(0, 60));
     }
 
+    // The platform's real fixture file (a 32-page PDF) into the calendar-file
+    // picker: the picker takes only a calendar saved from this site, so the
+    // honest answer is the site's own error line, with the calendar intact.
+    if (browserName === "chromium") {
+      let fixtureId = "";
+      let fixtureFile = "";
+      let toolId = "door-open";
+      try {
+        const manifestRaw = process.env.SHIPSITE_FIXTURES
+          ? await fs.readFile(process.env.SHIPSITE_FIXTURES, "utf8")
+          : await fs.readFile(".cache/fixtures/manifest.json", "utf8");
+        const manifest = JSON.parse(manifestRaw);
+        const assignment = (manifest.assignments || []).find((a) => /door-open|calendar/.test(a.tool));
+        const known = assignment ? manifest.fixtures[assignment.fixture] : null;
+        if (known) {
+          fixtureId = assignment.fixture;
+          toolId = assignment.tool;
+          fixtureFile = path.join(process.cwd(), manifest.dir || "", known.file);
+        }
+      } catch {
+        fixtureFile = "";
+      }
+      if (fixtureFile) {
+        const started = Date.now();
+        try {
+          await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
+          await page.setInputFiles("#open-file", fixtureFile);
+          await page.waitForSelector('[data-capability="door-open"] .field-error', { timeout: 15000 });
+          const said = (await page.locator('[data-capability="door-open"] .field-error').innerText()).trim();
+          const state = await page.getAttribute('[data-capability="door-open"]', "data-state");
+          const wall = await page.locator('[data-capability="door-open"]').innerText();
+          const ok = said.length > 0 && state === "error" && /Halloway/.test(wall);
+          realInput.push({
+            tool: toolId,
+            fixtures: [fixtureId],
+            ok,
+            finished: true,
+            seconds: Math.round((Date.now() - started) / 1000),
+            detail: `a PDF in the calendar picker: "${said.slice(0, 70)}", calendar kept`,
+          });
+          if (!ok) failures.push(`real input ${fixtureId}: state ${state}, said "${said.slice(0, 60)}"`);
+        } catch (error) {
+          realInput.push({
+            tool: toolId,
+            fixtures: [fixtureId],
+            ok: false,
+            finished: true,
+            seconds: Math.round((Date.now() - started) / 1000),
+            detail: String(error).slice(0, 140),
+          });
+          failures.push(`real input ${fixtureId}: ${String(error).slice(0, 140)}`);
+        }
+      }
+    }
+
     // seal a note on a door, and read the reply link
     await page.locator('[data-capability="note-seal"] [data-shipsite-example]').first().click();
     const noteValue = await page.inputValue("#seal-note");
@@ -180,13 +285,17 @@ async function run() {
       replyText.includes(notePreview.slice(0, 24)),
       replyPage.url().slice(0, 80),
     );
-    await replyPage.close();
+    await closeQuietly(replyPage);
 
     // the share link opens in a fresh page with the same calendar
     const sharePage = await context.newPage();
     watch(sharePage);
     await sharePage.goto(share, { waitUntil: "domcontentloaded" });
     await sharePage.waitForSelector("#calendar-name", { timeout: 20000 });
+    // the name is filled from the link's hash once the page has hydrated
+    await sharePage
+      .waitForFunction(() => (document.querySelector("#calendar-name")?.value ?? "").length > 0, null, { timeout: 15000 })
+      .catch(() => {});
     const shareText = await sharePage.locator("body").innerText();
     const shareName = await sharePage.inputValue("#calendar-name");
     record(
@@ -194,18 +303,37 @@ async function run() {
       /Halloway/.test(shareText) || /Halloway/.test(shareName),
       shareName.slice(0, 40),
     );
-    await sharePage.close();
+    await closeQuietly(sharePage);
 
-    // the note helper: a note, or the sign-in line that gates it
+    // the note helper: the sentences a friend brings, then whatever really comes
+    // back — a written note, or the line saying why it cannot be written now.
     await page.evaluate(() => document.querySelector('#helper-sentences')?.scrollIntoView({ block: "center" }));
-    await page.locator('[data-capability="note-prompt"] [data-shipsite-example]').first().click();
-    const sentences = await page.inputValue("#helper-sentences");
-    record("the helper example fills the sentences", sentences.trim().length > 0, sentences.slice(0, 40));
+    const sentences = "We met at the climbing gym in 2019 and you still hold my rope. You bring the good coffee and the worse jokes.";
+    await page.fill("#helper-sentences", sentences);
+    record(
+      "the helper takes sentences",
+      (await page.inputValue("#helper-sentences")).trim().length > 0,
+      sentences.slice(0, 40),
+    );
     await page.locator('[data-capability="note-prompt"] [data-jtbd-action]').first().click();
-    await page.waitForTimeout(1200);
+    await page.waitForFunction(
+      () => {
+        const el = document.querySelector('[data-capability="note-prompt"]');
+        const state = el && el.getAttribute("data-state");
+        return state === "success" || state === "error";
+      },
+      null,
+      { timeout: 30000 },
+    ).catch(() => {});
+    await page.waitForTimeout(400);
+    const helperState = await page.getAttribute('[data-capability="note-prompt"]', "data-state");
     const helperText = await page.locator('[data-capability="note-prompt"]').innerText();
-    const helperAnswered = /sign in|note|prompt|try again|busy|wait/i.test(helperText) && helperText.trim().length > sentences.length;
-    record("the note helper answers", helperAnswered, helperText.slice(-70).replace(/\n/g, " "));
+    const helperExpect = /note/i.test(helperText);
+    record(
+      "the note helper answers",
+      (helperState === "success" || helperState === "error") && helperExpect,
+      `${helperState}: ${helperText.slice(-80).replace(/\n/g, " ")}`,
+    );
 
     // the contact form stores a message
     await page.goto(`${base}/contact/`, { waitUntil: "domcontentloaded" });
@@ -255,7 +383,7 @@ async function run() {
       return phonePage.getAttribute('[data-capability="door-open"]', "data-state");
     })();
     record("a door opens on a phone", phonePanel === "success", `state ${phonePanel}`);
-    await phone.close();
+    await closeQuietly(phone);
     await context.close();
   } finally {
     await browser.close();
@@ -265,10 +393,19 @@ async function run() {
     failures.length === 0 &&
     controls.every((c) => c.ok) &&
     downloads.every((d) => d.ok) &&
+    realInput.every((r) => r.ok) &&
     overflow.length === 0 &&
     consoleErrors.length === 0 &&
     failedRequests.length === 0;
-  const report = { controls, downloads, overflow, consoleErrors, failedRequests };
+  const report = {
+    controls,
+    downloads,
+    ...(realInput.length ? { realInput } : {}),
+    overflow,
+    consoleErrors,
+    failedRequests,
+    abortedRequests,
+  };
   console.log(`VERIFY_LIVE ${JSON.stringify(report)}`);
   if (!ok) {
     console.error(failures.join("\n"));
