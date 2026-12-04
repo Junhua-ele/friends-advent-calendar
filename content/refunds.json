@@ -1,0 +1,40 @@
+{
+  "title": "Refunds — Friends Advent Calendar",
+  "description": "How Friends Advent Calendar handles a note prompt order that went wrong, the unused prompts in a pack, and a request sent through the contact form.",
+  "h1": "Refunds",
+  "heroText": "Note prompt packs are charged once, and this page says what happens when a pack does not work out. There is no subscription to cancel, so a request is about one order.",
+  "ctas": [
+    {
+      "label": "Write to the site",
+      "href": "/contact/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "before-you-ask",
+      "title": "Before you ask",
+      "body": "A pack never expires, so credits wait until you need them. A cloud press that returns a note has been used; a press that returned nothing leaves the count where it was."
+    },
+    {
+      "id": "when-a-pack-is-refunded",
+      "title": "When a pack is refunded",
+      "body": "Write through the [contact form](/contact/) within 14 days of the order with the order date, the pack size and a sentence on what went wrong. A pack whose prompts are all unused is refunded in full, and a partly used pack is refunded for the prompts that are left; the prompts are removed when the money returns."
+    },
+    {
+      "id": "a-failed-cloud-note",
+      "title": "A failed cloud note",
+      "body": "When a press returns an error rather than a note, the prompt is put back to your balance. If the balance shows a press that produced nothing, say so in the message and that prompt is restored without a refund."
+    },
+    {
+      "id": "how-the-money-returns",
+      "title": "How the money returns",
+      "body": "A refund goes back to the card the payment was made with, through the same payment provider, and this site can see the same raw facts the buyer can: that it was issued, and nothing about the card. The bank's posting time is the bank's."
+    },
+    {
+      "id": "a-payment-you-do-not-recognise",
+      "title": "A payment you do not recognise",
+      "body": "Send the order date and the amount through the [contact form](/contact/) and the order is checked. If the card was not yours it has been used without permission, and it is worth telling your bank as well."
+    }
+  ]
+}

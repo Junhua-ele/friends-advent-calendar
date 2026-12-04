@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-04T00:00:12.847Z",
+  "assets": {
+    "/images/december-morning.png": {
+      "path": "/images/december-morning.png",
+      "width": 975,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [
+        "#6b6a6a",
+        "#575859",
+        "#989799",
+        "#7a7779",
+        "#393836"
+      ],
+      "contentDescription": "A snowy city view through a window, with blurred purple flowers, a green plant and a cup of coffee on the sill in the foreground.",
+      "subjectTags": [
+        "window",
+        "snow",
+        "city",
+        "flowers",
+        "coffee",
+        "foreground"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 82,
+      "suitableRoles": [
+        "atmospheric-background",
+        "section-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-04T00:00:12.847Z",
+      "sourceEtag": "e7ecef5759ee0f2bc4a8eb82750cdf86"
+    },
+    "/images/friends-fill-a-door.png": {
+      "path": "/images/friends-fill-a-door.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#685449",
+        "#534b48",
+        "#595654",
+        "#788588",
+        "#97abb9"
+      ],
+      "contentDescription": "A person's hands write on a white note at a set table, with a wine glass, folded orange napkin, envelopes and greeting cards nearby.",
+      "subjectTags": [
+        "hands",
+        "writing",
+        "table-setting",
+        "note",
+        "envelopes",
+        "wine-glass"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 88,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-04T00:00:12.847Z",
+      "sourceEtag": "3400fee1e71730f6dec82ff952290a1f"
+    },
+    "/images/friends-table.png": {
+      "path": "/images/friends-table.png",
+      "width": 877,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [
+        "#150907",
+        "#c7844c",
+        "#b9723c",
+        "#d59b6a",
+        "#c57648"
+      ],
+      "contentDescription": "People sit around a wooden dining table with plates, wine, candles and food; in the foreground, hands hold a plate of roasted vegetables.",
+      "subjectTags": [
+        "dining-table",
+        "people",
+        "food",
+        "wine",
+        "candles",
+        "hands"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 86,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-04T00:00:12.847Z",
+      "sourceEtag": "48b7af79b87ae990e4c15a9618bca05e"
+    },
+    "/images/note-and-sticker.png": {
+      "path": "/images/note-and-sticker.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#e5d9d4",
+        "#dacdc6",
+        "#c5c3c1",
+        "#cabbb4",
+        "#777979"
+      ],
+      "contentDescription": "A close-up of a hand using a black pen to write on a piece of torn, light brown paper.",
+      "subjectTags": [
+        "hand",
+        "pen",
+        "handwriting",
+        "paper",
+        "close-up"
+      ],
+      "composition": "isolated-subject",
+      "textDensity": "some",
+      "qualityScore": 90,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-04T00:00:12.847Z",
+      "sourceEtag": "05ee84ff88ccf7a36319c6448163fdcc"
+    },
+    "/images/twenty-four-doors.png": {
+      "path": "/images/twenty-four-doors.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#ebebec",
+        "#f3f4f5",
+        "#cab6ab",
+        "#a67c64",
+        "#ba9a86"
+      ],
+      "contentDescription": "Five plain brown cardboard boxes stacked in a pyramid shape on a wooden surface against a white painted brick wall. The boxes are sealed with strips of white tape.",
+      "subjectTags": [
+        "cardboard boxes",
+        "packaging",
+        "white brick wall",
+        "wooden shelf",
+        "stack",
+        "delivery"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 90,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-04T00:00:12.847Z",
+      "sourceEtag": "856424b4240d939b0341192671142b4f"
+    }
+  },
+  "vision": {
+    "lastVlmSuccessAt": "2026-12-04T00:00:12.847Z"
+  }
+}

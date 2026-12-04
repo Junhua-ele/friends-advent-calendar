@@ -1,0 +1,49 @@
+{
+  "title": "Terms of Use — Friends Advent Calendar",
+  "description": "The rules for a Friends Advent Calendar: how doors open, what a note prompt purchase includes, what is not allowed behind a door, and who is responsible for a note.",
+  "h1": "Terms of Use",
+  "heroText": "These terms cover your use of Friends Advent Calendar: the calendar you build, the notes friends seal, the share link and the code, and the note prompt packs sold on the [pricing page](/pricing/). Using the site means you accept them.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "building-and-sharing-a-calendar",
+      "title": "Building and sharing a calendar",
+      "body": "You choose the name and one of three door styles, and the site builds 24 doors numbered December 1 to December 24. You share them with the one share link or the ten-character code, and only people you send them to can fill an empty door."
+    },
+    {
+      "id": "notes-doors-and-keys",
+      "title": "Notes, doors and keys",
+      "body": "A friend writes a note of up to 600 characters, adds one sticker and picks a door. The note stays sealed until its date, because the door opens only on or after that December date, and it fills only when the calendar owner adds the friend's reply link."
+    },
+    {
+      "id": "what-you-may-not-put-behind-a-door",
+      "title": "What you may not put behind a door",
+      "body": "A note must not threaten or harass a person, expose someone's private information, advertise, or contain material you have no right to share. A note that breaks these rules can be removed and the calendar closed."
+    },
+    {
+      "id": "note-prompt-packs",
+      "title": "Note prompt packs",
+      "body": "[Note prompt packs](/pricing/) are charged once at checkout, with no renewal and nothing added later. One press uses one prompt, a pack never expires, and the balance belongs to the account that bought it."
+    },
+    {
+      "id": "your-calendar-your-words",
+      "title": "Your calendar, your words",
+      "body": "A calendar you build and the notes you write stay yours. The site claims no ownership of them and needs no licence to them beyond storing a cloud note long enough to return it to you."
+    },
+    {
+      "id": "independence",
+      "title": "Independence",
+      "body": "Friends Advent Calendar is an independent site run by its owner. It is not affiliated with, endorsed by or sponsored by any television show, toy line, book or brand, and it sells no calendar that carries another party's trademark."
+    },
+    {
+      "id": "limits-and-changes",
+      "title": "Limits and changes",
+      "body": "The site is offered as it is: a file kept only in your browser can be lost if you clear its storage, and no calendar can be recovered from this site alone. These terms may change, and the version on this page is the one that applies."
+    },
+    {
+      "id": "contact-and-related-pages",
+      "title": "Contact and related pages",
+      "body": "Questions about these terms go through the [contact form](/contact/). What the site keeps is set out in the [privacy policy](/privacy/), and refunds are explained on the [refunds page](/refunds/)."
+    }
+  ]
+}

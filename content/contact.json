@@ -1,0 +1,40 @@
+{
+  "title": "Contact Friends Advent Calendar",
+  "description": "Write to Friends Advent Calendar about a calendar or note that came out wrong, a note prompt order that failed, a deletion request, or a feature you miss.",
+  "h1": "Contact Friends Advent Calendar",
+  "heroText": "The form on this page reaches the person who runs Friends Advent Calendar. Say what you were doing and what you expected; a reply comes to the address you leave, usually within two working days.",
+  "ctas": [
+    {
+      "label": "Write through the form below",
+      "href": "/contact/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "a-calendar-or-note-that-came-out-wrong",
+      "title": "A calendar or note that came out wrong",
+      "body": "For a calendar, paste the share link of at most 300 characters, or type its ten-character code, and say which door and which date. The [about page](/about/) lists the limits built into a door, so it is worth a glance before writing."
+    },
+    {
+      "id": "a-note-prompt-order",
+      "title": "A note prompt order",
+      "body": "Say how many prompts you bought, when, and what went wrong at the press. Which pack sizes are sold and at what price is on the [pricing page](/pricing/), and a request to send money back is handled as the [refunds page](/refunds/) describes."
+    },
+    {
+      "id": "your-data",
+      "title": "Your data",
+      "body": "Ask to delete anything the site holds about you, including an order record and the note text a cloud press sent, and the request is carried out. The [privacy policy](/privacy/) lists what that covers. An order record stays until the money-back window on the [refunds page](/refunds/) has passed, because a request inside it is checked against that record."
+    },
+    {
+      "id": "what-this-page-cannot-help-with",
+      "title": "What this page cannot help with",
+      "body": "Nobody here can reopen a door early or read a sealed note: only the person who wrote it holds its recoverable key, and the date opens the door. A friend's private message belongs with the friend, not with this form."
+    },
+    {
+      "id": "who-answers",
+      "title": "Who answers",
+      "body": "Every message is read by the person who runs this site, and it is answered from the same form. Messages sent on a Friday or a holiday are dealt with after it, and an order question is checked against the order record before anything is changed."
+    }
+  ]
+}

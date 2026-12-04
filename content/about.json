@@ -1,0 +1,63 @@
+{
+  "title": "About Friends Advent Calendar",
+  "description": "Who runs Friends Advent Calendar, what the calendar tool reads and returns, where your words go, and what it leaves out by choice.",
+  "h1": "About Friends Advent Calendar",
+  "heroText": "Friends Advent Calendar is a December calendar with 24 doors, and the doors are filled by the friends whose name you type. It is one shared page and one saved file, and each friend who writes a note gets a link of their own rather than an account to create.",
+  "ctas": [
+    {
+      "label": "Build a calendar of your own",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "how-a-result-is-made",
+      "title": "How a calendar is made",
+      "body": "Three people touch a calendar: you build it, each friend picks the door they fill, and the notes wait until December. Each of them holds something the others do not.",
+      "steps": [
+        {
+          "title": "You name the calendar and pick a door style",
+          "body": "The tool takes the name you type and one of three door styles, then draws 24 doors numbered December 1 to December 24. Your browser does the drawing."
+        },
+        {
+          "title": "You pass on two links",
+          "body": "The finished calendar comes out as one share link of at most 300 characters and a ten-character code for the same calendar. Hand the link or the code to a friend and they land on the same 24 doors."
+        },
+        {
+          "title": "A friend seals a note and gets a key back",
+          "body": "Their note, up to 600 characters, plus one sticker, is locked behind the door they picked, and the tool hands them a recoverable key: a reply link of at most 2,000 characters that fills that door when you open it."
+        },
+        {
+          "title": "An empty door waits until its morning",
+          "body": "A door opens only on or after its December date. Before that it stays an empty door in your calendar, and only the person who sealed it holds the key."
+        }
+      ]
+    },
+    {
+      "id": "where-your-words-go",
+      "title": "Where your words go",
+      "body": "Making the calendar and opening it happen on your device: the free calendar is made there, that file is never uploaded, and it reopens offline with later doors still sealed. A cloud text generation is the other way round: it sends the visitor's input to the site's server and returns a note written from it."
+    },
+    {
+      "id": "what-it-does-not-do",
+      "title": "What it leaves out",
+      "body": "The calendar is text and one sticker per door, so a photo door, a story picture of a printed page or a share link that opens a whole gallery are not part of it. Nobody is asked to make a second login to seal a note.",
+      "items": [
+        {
+          "title": "No print edition",
+          "body": "There is no PDF or print layout to send to a printer."
+        },
+        {
+          "title": "No photo doors",
+          "body": "A door never shows an image or a name; it shows the note and the sticker."
+        }
+      ]
+    },
+    {
+      "id": "who-runs-it",
+      "title": "Who runs it",
+      "body": "Friends Advent Calendar is an independent site run by its owner, with no company behind it and no team list to publish. The free calendar is made on your device, and what the balance of note prompts pays for is the paid note press, which runs on the owner's key rather than on any visitor's device. It is not affiliated with, endorsed by or sponsored by any television show, toy line, book or brand whose name a visitor might search for, and no calendar sold here carries anyone's trademark."
+    }
+  ]
+}

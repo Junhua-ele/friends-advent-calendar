@@ -1,0 +1,39 @@
+{
+  "title": "Privacy Policy — Friends Advent Calendar",
+  "description": "What Friends Advent Calendar keeps, what stays in your browser and is never uploaded, how a note prompt order is recorded, and how to have your data deleted.",
+  "h1": "Privacy Policy",
+  "heroText": "This policy covers Friends Advent Calendar, an independent site that builds a December calendar of 24 doors. The calendar you make stays on your device, and the only data that travels is what a cloud note prompt sends and what a purchase records.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "what-stays-on-your-device",
+      "title": "What stays on your device",
+      "body": "Making the calendar, sealing a note and opening a door all run in your browser, with no account and no counter. The calendar file, the name you give it and the door styles are never uploaded. Nothing is kept on a server unless you buy note prompts or press the paid cloud note button."
+    },
+    {
+      "id": "what-a-cloud-note-prompt-sends",
+      "title": "What a cloud note prompt sends",
+      "body": "A cloud text generation is the paid side of the site and the only text its server reads. A press sends the one to three sentences a friend typed and returns one note of at most 600 characters; those sentences are used to write that note and are not kept as a profile of the writer."
+    },
+    {
+      "id": "payments-are-receipts",
+      "title": "Payments and receipts",
+      "body": "The payment provider holds your card details and billing details; this site receives a confirmation that an order was paid, with which pack and how many prompts. Nothing here can charge your card again on its own, because a pack is bought once."
+    },
+    {
+      "id": "cookies-and-tracking",
+      "title": "Cookies and tracking",
+      "body": "There are no advertising cookies on this site and no cross-site tracking script. The only cookie is the one that keeps a signed-in buyer signed in, and it holds nothing else."
+    },
+    {
+      "id": "your-choices",
+      "title": "Your choices",
+      "body": "Write through the [contact form](/contact/) to see what is held about you, to correct it or to have it deleted. Deleting an account and its order records ends the note prompt balance with it."
+    },
+    {
+      "id": "changes",
+      "title": "Changes",
+      "body": "When this policy changes, the new version replaces this page and states what changed. The calendar rules are in the [terms of use](/terms/), and how a purchase is refunded is on the [refunds](/refunds/) page."
+    }
+  ]
+}

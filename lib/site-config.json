@@ -1,0 +1,1841 @@
+{
+  "title": "Friends Advent Calendar: 24 Doors Your Friends Fill",
+  "description": "Make a free 24-door advent calendar your friends fill, drop one link in the group chat and open one note each morning from December 1 to 24.",
+  "brandName": "Friends Advent Calendar",
+  "domain": "friends-advent-calendar.shipsite-preview.dev",
+  "language": "en",
+  "locales": [],
+  "routes": [
+  {
+    "path": "/",
+    "contentKey": "home",
+    "title": "Friends Advent Calendar: 24 Doors Your Friends Fill",
+    "description": "Make a Friends Advent Calendar free in your browser: 24 doors your friends fill with a note and a sticker, one share link and a ten-character code. No sign-up.",
+    "index": true,
+    "canonical": "/",
+    "navLabel": "Calendar",
+    "role": "tool",
+    "routeArchetype": "home_tool",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "8450662fefb70bdc6c40552db2ee75a8ee36f31159667efd4432699ec1303d9d",
+    "requiredStates": [
+      "empty",
+      "selected_or_uploaded",
+      "processing",
+      "success",
+      "validation_error",
+      "runtime_error",
+      "reset"
+    ],
+    "requiredActions": [
+      "select_or_upload",
+      "preview_source",
+      "start_or_confirm_processing",
+      "preview_result",
+      "download",
+      "replace_or_reset"
+    ],
+    "copyContractRef": "copy:bd225f2375bc18f4b92041be8ddba6aec9ef0959d9b9b0cfc75812e025ddbf22",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-04"
+  },
+  {
+    "path": "/pricing/",
+    "contentKey": "pricing",
+    "title": "Friends advent calendar extras — Note Prompt Packs and Pricing",
+    "description": "Friends Advent Calendar pricing: turn three sentences a friend already typed into one note of up to 600 characters. Packs of 20, 45 and 100 prompts, one payment each.",
+    "index": true,
+    "canonical": "/pricing/",
+    "navLabel": "Pricing",
+    "role": "pricing",
+    "routeArchetype": "pricing",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/pricing/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "3c29b5afe3eaad02be03b52143eff8116d57ab4220426d0bf485315612d92354",
+    "requiredStates": [
+      "plans_ready",
+      "checkout_unavailable_or_removed"
+    ],
+    "requiredActions": [
+      "inspect_plan_limits",
+      "select_plan_or_contact"
+    ],
+    "copyContractRef": "copy:5b66a0169152d10b2dc80d486f99e928817e4264b560eefeb5edad59ac4b4e41",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-04"
+  },
+  {
+    "path": "/about/",
+    "contentKey": "about",
+    "title": "About Friends Advent Calendar",
+    "description": "Who runs Friends Advent Calendar, what the calendar tool reads and returns, where your words go, and what it leaves out by choice.",
+    "index": false,
+    "canonical": "/about/",
+    "navLabel": "About",
+    "role": "about",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/about/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "3da8111921b089e3adf3c33034f2f4489f06d483224a0ab1f0cef49d28d65937",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:663f1f8605e7627476d4771c56f6c8fb5c7d1b5fc022b4d24c9250ebd27276e0",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-04"
+  },
+  {
+    "path": "/contact/",
+    "contentKey": "contact",
+    "title": "Contact Friends Advent Calendar",
+    "description": "Write to Friends Advent Calendar about a calendar or note that came out wrong, a note prompt order that failed, a deletion request, or a feature you miss.",
+    "index": false,
+    "canonical": "/contact/",
+    "navLabel": "Contact",
+    "role": "contact",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/contact/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "07fdf6f3a2dd663f8fcff10f37b41502951c70da231493f989dfe63515089607",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:41c8c88e4810eecb68f6afd619d4600b35dd07bfdc6e2800f2a4f3c5e3eba9d5",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-04"
+  },
+  {
+    "path": "/privacy/",
+    "contentKey": "privacy",
+    "title": "Privacy Policy — Friends Advent Calendar",
+    "description": "What Friends Advent Calendar keeps, what stays in your browser and is never uploaded, how a note prompt order is recorded, and how to have your data deleted.",
+    "index": false,
+    "canonical": "/privacy/",
+    "navLabel": "Privacy",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/privacy/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "a9725522d21f46e475730c0a7bdbd0df57d6b9f531bc2bc61e24854141092cf3",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:3bd0a467150f7da19e3942fdb57c3b285bc9da49733d27b507d6bb074a395f08",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-04"
+  },
+  {
+    "path": "/terms/",
+    "contentKey": "terms",
+    "title": "Terms of Use — Friends Advent Calendar",
+    "description": "The rules for a Friends Advent Calendar: how doors open, what a note prompt purchase includes, what is not allowed behind a door, and who is responsible for a note.",
+    "index": false,
+    "canonical": "/terms/",
+    "navLabel": "Terms",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/terms/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "429127999c6c5f8ad4d5bfdceedd7886bfebab30e1c3cc0765eefb571946202d",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:317c99c885441483429ca468be7830cd56938abd1a12a628d24dc6ee74a30420",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-04"
+  },
+  {
+    "path": "/refunds/",
+    "contentKey": "refunds",
+    "title": "Refunds — Friends Advent Calendar",
+    "description": "How Friends Advent Calendar handles a note prompt order that went wrong, the unused prompts in a pack, and a request sent through the contact form.",
+    "index": false,
+    "canonical": "/refunds/",
+    "navLabel": "Refunds",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/refunds/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "75d70b6f8e3b79f8a5715174e6f73248a6ab10cb55b59a18696e53ceec8195d9",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:afff48ce5f891c3b7b81b2a3994d2353924f36841c90a78404c72f0dd712d8f8",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-04"
+  }
+],
+  "nav": [
+  {
+    "label": "Calendar",
+    "href": "/"
+  },
+  {
+    "label": "Pricing",
+    "href": "/pricing/"
+  }
+],
+  "navGroups": [],
+  "navMore": [],
+  "design": {
+  "background": "#0e3134",
+  "surface": "#16464a",
+  "text": "#f3ede0",
+  "accent": "#e9b44c",
+  "font": "Instrument Sans, system-ui, sans-serif"
+},
+  "visual": {
+  "layoutArchetype": "",
+  "navigationModel": "",
+  "heroComposition": "",
+  "radiusFamily": "",
+  "buttonGeometry": "",
+  "surfaceTreatment": "",
+  "backgroundTexture": "",
+  "dataDisplay": "",
+  "iconLanguage": "",
+  "sectionSequence": [],
+  "density": "comfortable",
+  "motion": "subtle",
+  "motionMotifs": [
+    "",
+    "",
+    ""
+  ],
+  "typeScale": 1.45,
+  "headingWeight": 600,
+  "headingCase": "none",
+  "contentMeasure": 68,
+  "maxWidth": 1200,
+  "colors": {
+    "background": "#0e3134",
+    "surface": "#16464a",
+    "text": "#f3ede0",
+    "accent": "#e9b44c",
+    "secondary": "#a9c6bd",
+    "gradient": {
+      "angle": 150,
+      "from": "#284137",
+      "to": "#50583b"
+    },
+    "font": "Instrument Sans, system-ui, sans-serif",
+    "headingFont": "Besley, Georgia, serif"
+  },
+  "variantDefaults": {
+    "hero": "",
+    "tool": "",
+    "media": "",
+    "table": "",
+    "faq": "",
+    "actions": "",
+    "cards": ""
+  },
+  "aestheticDirection": "",
+  "customDialect": {
+    "space": {
+      "related": 1,
+      "group": 1.05,
+      "section": 1.35
+    },
+    "displayFloorBoost": 1.05,
+    "textureOpacity": 0,
+    "motion": {
+      "duration": 0.9,
+      "distance": 0.7
+    }
+  },
+  "firstScreenBrief": "",
+  "brandVoice": {
+    "headline": "24 Doors Your Friends Fill",
+    "lede": "Name your calendar, send one link, and the mornings arrive one at a time."
+  },
+  "signatureObject": "",
+  "subjectInventory": []
+},
+  "composition": {
+  "root": {
+    "type": "shell",
+    "children": [
+      {
+        "type": "nav",
+        "variant": "页眉：左边折角纸门标识加文字标，右边四个成组的链接（Calendar / Pricing / About / Conta"
+      },
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "group",
+            "span": 12,
+            "children": [
+              {
+                "type": "hero",
+                "variant": "满栏两行大标题（Besley 600，clamp 34–52px）加一段 68 字符行长的说明加一个下划线文字进场链接；",
+                "source": "tool",
+                "emphasis": "lead"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "group",
+            "span": 12,
+            "children": [
+              {
+                "type": "tool",
+                "variant": "一张横跨整栏的卡（surface，无阴影）：左栏 360px 是名字输入、三扇迷你门做成的样式单选、唯一的金色主按钮与一",
+                "source": "tool",
+                "emphasis": "lead",
+                "collapse": "stack",
+                "mobilePresentation": "priority",
+                "capability": "calendar-builder",
+                "motion": "建成时二十四扇门从左上到右下以 20ms 级差落定，0.28s ease-out；减少动效时直接呈现"
+              },
+              {
+                "type": "tool",
+                "variant": "分享链接到达时的视图：挑一扇空门、写不超过 600 字、选一张贴纸，返回一条回链",
+                "source": "tool",
+                "emphasis": "normal",
+                "capability": "note-seal"
+              },
+              {
+                "type": "tool",
+                "variant": "主人回来时的视图：从保存的文件打开日历，只有到日期的门能开，未到日期的门写着它的十二月日期",
+                "source": "tool",
+                "emphasis": "normal",
+                "capability": "door-open"
+              },
+              {
+                "type": "tool",
+                "variant": "朋友的写字框旁边的一格：一句话输入、一次按压用掉一个点券、显示余额；没有点券时说明怎么买，不挡住手写",
+                "source": "tool",
+                "emphasis": "normal",
+                "capability": "note-prompt"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "group",
+            "span": 7,
+            "children": [
+              {
+                "type": "steps",
+                "variant": "四个真实步子竖排，序号用 Besley 的数字印在一扇小纸门的角上；每步一行标题加一句说明",
+                "source": "how-it-works",
+                "emphasis": "normal"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "span": 5,
+            "children": [
+              {
+                "type": "media",
+                "variant": "竖构图照片，14px 圆角，下缘与最后一步的基线对齐，压 8% 让它坐进暮色地面",
+                "source": "how-it-works",
+                "emphasis": "quiet"
+              },
+              {
+                "type": "gallery",
+                "variant": "第二帧横构图照片，紧贴在竖图之下但更窄，形成纸张叠放的关系，不加边框",
+                "source": "how-it-works",
+                "emphasis": "quiet"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "group",
+            "span": 7,
+            "children": [
+              {
+                "type": "table",
+                "variant": "真表格：左列是物件，另两列一句一句地对比；表头用雾绿小字，行距宽松，行与行之间不画线",
+                "source": "limits",
+                "emphasis": "normal",
+                "mobilePresentation": "cards"
+              },
+              {
+                "type": "cards",
+                "variant": "三条诚实的缺口，左对齐短列表，无图标、无卡片盒",
+                "source": "limits",
+                "emphasis": "quiet"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "span": 5,
+            "children": [
+              {
+                "type": "media",
+                "variant": "一张纸与一枚贴纸的近距离照片，切 14px 圆角，靠右，与表格首行顶端对齐",
+                "source": "limits",
+                "emphasis": "quiet"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "group",
+            "span": 12,
+            "children": [
+              {
+                "type": "actions",
+                "variant": "一句大字加一个按钮，按钮用工具自己的动词（Create my 24 doors），href 指回本页的 #tool；不指",
+                "source": "close",
+                "emphasis": "lead"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "group",
+            "span": 12,
+            "children": [
+              {
+                "type": "faq",
+                "variant": "五个真问题排成两栏、左列窄、问题比答案重；本页问答之后不再接任何区块",
+                "source": "close",
+                "emphasis": "normal"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "footer"
+      }
+    ]
+  }
+},
+  "routeCompositions": {
+  "/pricing/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 12,
+              "children": [
+                {
+                  "type": "hero",
+                  "variant": "短标题加一段说明加一个直接买最小包的按钮；不在标题旁列价格",
+                  "source": "plans",
+                  "emphasis": "lead"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 12,
+              "children": [
+                {
+                  "type": "cards",
+                  "variant": "四栏并排：Free 0 美元在最左且更安静，然后 20 / 45 / 100 三档买断包；每栏一个名字、一个大数字价、一",
+                  "source": "plans",
+                  "emphasis": "lead",
+                  "collapse": "stack"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 12,
+              "children": [
+                {
+                  "type": "table",
+                  "variant": "真对照表：特性 × 免费日历 / 付费包，行距宽松，无竖线",
+                  "source": "comparison",
+                  "emphasis": "normal",
+                  "mobilePresentation": "cards"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 12,
+              "children": [
+                {
+                  "type": "faq",
+                  "variant": "账单问答，单栏，问题比答案重；下方一行小字写安全结账与退款页链接",
+                  "source": "faq",
+                  "emphasis": "normal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/about/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 6,
+              "children": [
+                {
+                  "type": "hero",
+                  "variant": "标题加一句导语，左对齐，与右侧大图同高",
+                  "source": "how-a-result-is-made",
+                  "emphasis": "lead"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 6,
+              "children": [
+                {
+                  "type": "media",
+                  "variant": "页首大图：二十四扇纸门的场景，切 14px 圆角，右边出血到容器边",
+                  "source": "how-a-result-is-made",
+                  "emphasis": "normal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 8,
+              "children": [
+                {
+                  "type": "prose",
+                  "variant": "一条 68 字符的阅读栏；小节标题 Besley 30px",
+                  "source": "how-a-result-is-made",
+                  "emphasis": "normal"
+                },
+                {
+                  "type": "prose",
+                  "variant": "同上，与上一段之间留一个段落级间距而不是分隔线",
+                  "source": "where-your-words-go",
+                  "emphasis": "normal"
+                },
+                {
+                  "type": "prose",
+                  "variant": "同上",
+                  "source": "what-it-does-not-do",
+                  "emphasis": "normal"
+                },
+                {
+                  "type": "prose",
+                  "variant": "同上，句子里带联系页的链接",
+                  "source": "who-runs-it",
+                  "emphasis": "normal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 12,
+              "children": [
+                {
+                  "type": "actions",
+                  "variant": "一行安静的行动：去联系页，或者回首页做一本日历",
+                  "source": "who-runs-it",
+                  "emphasis": "quiet"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/contact/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 5,
+              "children": [
+                {
+                  "type": "hero",
+                  "variant": "标题加一句导语，写清该写什么、多久回",
+                  "source": "a-calendar-or-note-that-came-out-wrong",
+                  "emphasis": "lead"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "actions",
+                  "variant": "站点自己的联系表单（form data-shipsite-contact）连同它的状态行，放在第一屏，填完就在原地看到是",
+                  "source": "a-calendar-or-note-that-came-out-wrong",
+                  "emphasis": "lead"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 12,
+              "children": [
+                {
+                  "type": "prose",
+                  "variant": "常见事由各一段，左对齐短栏，两栏并排",
+                  "source": "a-note-prompt-order",
+                  "emphasis": "normal"
+                },
+                {
+                  "type": "prose",
+                  "variant": "同上",
+                  "source": "your-data",
+                  "emphasis": "normal"
+                },
+                {
+                  "type": "prose",
+                  "variant": "同上",
+                  "source": "what-this-page-cannot-help-with",
+                  "emphasis": "quiet"
+                },
+                {
+                  "type": "prose",
+                  "variant": "同上",
+                  "source": "who-answers",
+                  "emphasis": "normal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/privacy/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 4,
+              "children": [
+                {
+                  "type": "hero",
+                  "variant": "标题与小字日期，粘在左栏",
+                  "source": "what-stays-on-your-device",
+                  "emphasis": "lead"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 8,
+              "children": [
+                {
+                  "type": "prose",
+                  "variant": "68 字符阅读栏",
+                  "source": "what-stays-on-your-device",
+                  "emphasis": "normal"
+                },
+                {
+                  "type": "prose",
+                  "variant": "同上",
+                  "source": "what-a-cloud-note-prompt-sends",
+                  "emphasis": "normal"
+                },
+                {
+                  "type": "prose",
+                  "variant": "同上",
+                  "source": "payments-are-receipts",
+                  "emphasis": "normal"
+                },
+                {
+                  "type": "prose",
+                  "variant": "同上",
+                  "source": "cookies-and-tracking",
+                  "emphasis": "normal"
+                },
+                {
+                  "type": "prose",
+                  "variant": "同上",
+                  "source": "your-choices",
+                  "emphasis": "normal"
+                },
+                {
+                  "type": "prose",
+                  "variant": "同上",
+                  "source": "changes",
+                  "emphasis": "quiet"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/terms/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 4,
+              "children": [
+                {
+                  "type": "hero",
+                  "variant": "标题与小字日期，粘在左栏",
+                  "source": "building-and-sharing-a-calendar",
+                  "emphasis": "lead"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 8,
+              "children": [
+                {
+                  "type": "prose",
+                  "variant": "68 字符阅读栏",
+                  "source": "building-and-sharing-a-calendar",
+                  "emphasis": "normal"
+                },
+                {
+                  "type": "prose",
+                  "variant": "同上",
+                  "source": "notes-doors-and-keys",
+                  "emphasis": "normal"
+                },
+                {
+                  "type": "prose",
+                  "variant": "同上",
+                  "source": "what-you-may-not-put-behind-a-door",
+                  "emphasis": "normal"
+                },
+                {
+                  "type": "prose",
+                  "variant": "同上",
+                  "source": "note-prompt-packs",
+                  "emphasis": "normal"
+                },
+                {
+                  "type": "prose",
+                  "variant": "同上",
+                  "source": "your-calendar-your-words",
+                  "emphasis": "normal"
+                },
+                {
+                  "type": "prose",
+                  "variant": "同上；独立声明与页脚同一句",
+                  "source": "independence",
+                  "emphasis": "normal"
+                },
+                {
+                  "type": "prose",
+                  "variant": "同上",
+                  "source": "limits-and-changes",
+                  "emphasis": "normal"
+                },
+                {
+                  "type": "prose",
+                  "variant": "同上，句内连到联系页与退款页",
+                  "source": "contact-and-related-pages",
+                  "emphasis": "quiet"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/refunds/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 4,
+              "children": [
+                {
+                  "type": "hero",
+                  "variant": "标题与小字日期，粘在左栏",
+                  "source": "before-you-ask",
+                  "emphasis": "lead"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 8,
+              "children": [
+                {
+                  "type": "prose",
+                  "variant": "68 字符阅读栏",
+                  "source": "before-you-ask",
+                  "emphasis": "normal"
+                },
+                {
+                  "type": "prose",
+                  "variant": "同上",
+                  "source": "when-a-pack-is-refunded",
+                  "emphasis": "normal"
+                },
+                {
+                  "type": "prose",
+                  "variant": "同上",
+                  "source": "a-failed-cloud-note",
+                  "emphasis": "normal"
+                },
+                {
+                  "type": "prose",
+                  "variant": "同上",
+                  "source": "how-the-money-returns",
+                  "emphasis": "normal"
+                },
+                {
+                  "type": "prose",
+                  "variant": "同上，句内连到联系页",
+                  "source": "a-payment-you-do-not-recognise",
+                  "emphasis": "quiet"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav",
+          "variant": "页眉：左边折角纸门标识加文字标，右边四个成组的链接（Calendar / Pricing / About / Conta"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 12,
+              "children": [
+                {
+                  "type": "hero",
+                  "variant": "满栏两行大标题（Besley 600，clamp 34–52px）加一段 68 字符行长的说明加一个下划线文字进场链接；",
+                  "source": "tool",
+                  "emphasis": "lead"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 12,
+              "children": [
+                {
+                  "type": "tool",
+                  "variant": "一张横跨整栏的卡（surface，无阴影）：左栏 360px 是名字输入、三扇迷你门做成的样式单选、唯一的金色主按钮与一",
+                  "source": "tool",
+                  "emphasis": "lead",
+                  "collapse": "stack",
+                  "mobilePresentation": "priority",
+                  "capability": "calendar-builder",
+                  "motion": "建成时二十四扇门从左上到右下以 20ms 级差落定，0.28s ease-out；减少动效时直接呈现"
+                },
+                {
+                  "type": "tool",
+                  "variant": "分享链接到达时的视图：挑一扇空门、写不超过 600 字、选一张贴纸，返回一条回链",
+                  "source": "tool",
+                  "emphasis": "normal",
+                  "capability": "note-seal"
+                },
+                {
+                  "type": "tool",
+                  "variant": "主人回来时的视图：从保存的文件打开日历，只有到日期的门能开，未到日期的门写着它的十二月日期",
+                  "source": "tool",
+                  "emphasis": "normal",
+                  "capability": "door-open"
+                },
+                {
+                  "type": "tool",
+                  "variant": "朋友的写字框旁边的一格：一句话输入、一次按压用掉一个点券、显示余额；没有点券时说明怎么买，不挡住手写",
+                  "source": "tool",
+                  "emphasis": "normal",
+                  "capability": "note-prompt"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "steps",
+                  "variant": "四个真实步子竖排，序号用 Besley 的数字印在一扇小纸门的角上；每步一行标题加一句说明",
+                  "source": "how-it-works",
+                  "emphasis": "normal"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 5,
+              "children": [
+                {
+                  "type": "media",
+                  "variant": "竖构图照片，14px 圆角，下缘与最后一步的基线对齐，压 8% 让它坐进暮色地面",
+                  "source": "how-it-works",
+                  "emphasis": "quiet"
+                },
+                {
+                  "type": "gallery",
+                  "variant": "第二帧横构图照片，紧贴在竖图之下但更窄，形成纸张叠放的关系，不加边框",
+                  "source": "how-it-works",
+                  "emphasis": "quiet"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "table",
+                  "variant": "真表格：左列是物件，另两列一句一句地对比；表头用雾绿小字，行距宽松，行与行之间不画线",
+                  "source": "limits",
+                  "emphasis": "normal",
+                  "mobilePresentation": "cards"
+                },
+                {
+                  "type": "cards",
+                  "variant": "三条诚实的缺口，左对齐短列表，无图标、无卡片盒",
+                  "source": "limits",
+                  "emphasis": "quiet"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 5,
+              "children": [
+                {
+                  "type": "media",
+                  "variant": "一张纸与一枚贴纸的近距离照片，切 14px 圆角，靠右，与表格首行顶端对齐",
+                  "source": "limits",
+                  "emphasis": "quiet"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 12,
+              "children": [
+                {
+                  "type": "actions",
+                  "variant": "一句大字加一个按钮，按钮用工具自己的动词（Create my 24 doors），href 指回本页的 #tool；不指",
+                  "source": "close",
+                  "emphasis": "lead"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 12,
+              "children": [
+                {
+                  "type": "faq",
+                  "variant": "五个真问题排成两栏、左列窄、问题比答案重；本页问答之后不再接任何区块",
+                  "source": "close",
+                  "emphasis": "normal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  }
+},
+  "capabilities": [],
+  "toolSpecs": [
+  {
+    "id": "calendar-builder",
+    "title": "Build the 24-door calendar",
+    "jtbd": "Builds a 24-door December calendar from a typed name and one of three door styles, then shows one share link of at most 300 characters and a ten-character code for the same calendar.",
+    "inputs": [
+      {
+        "id": "name",
+        "kind": "text",
+        "label": "Your name",
+        "placeholder": "Your name or your group's",
+        "required": true
+      },
+      {
+        "id": "doorstyle",
+        "kind": "select",
+        "label": "Door style",
+        "required": true,
+        "options": [
+          {
+            "value": "paper",
+            "label": "Paper"
+          },
+          {
+            "value": "midnight",
+            "label": "Midnight"
+          },
+          {
+            "value": "spruce",
+            "label": "Spruce"
+          }
+        ]
+      }
+    ],
+    "output": {
+      "label": "Your calendar",
+      "description": "A 24-door December grid titled with the name, one share link of at most 300 characters, and a ten-character code for the same calendar; the calendar can be saved as one file."
+    },
+    "acceptance": [
+      {
+        "id": "builds-doors",
+        "given": {
+          "name": "The Harper Street lot",
+          "doorstyle": "paper"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "The Harper Street lot"
+          },
+          {
+            "kind": "contains",
+            "value": "24 doors"
+          },
+          {
+            "kind": "contains",
+            "value": "Ten-character code"
+          }
+        ]
+      },
+      {
+        "id": "builds-midnight-doors",
+        "given": {
+          "name": "Ana",
+          "doorstyle": "midnight"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "Ana"
+          },
+          {
+            "kind": "contains",
+            "value": "Share link"
+          }
+        ]
+      },
+      {
+        "id": "no-name",
+        "given": {
+          "name": "",
+          "doorstyle": "paper"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "Add a name for your calendar"
+          }
+        ],
+        "expectedState": "error"
+      }
+    ],
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "The calendar is built in the visitor's browser; the name and the door style never leave the device, and the calendar file is saved locally."
+  },
+  {
+    "id": "note-seal",
+    "title": "Seal a friend's note behind a door",
+    "jtbd": "Seals a friend's note of up to 600 characters behind the door they picked, adds one sticker, and returns a reply link of at most 2,000 characters that fills that door when the owner opens it.",
+    "inputs": [
+      {
+        "id": "door",
+        "kind": "number",
+        "label": "Which door",
+        "placeholder": "1 to 24",
+        "required": true
+      },
+      {
+        "id": "note",
+        "kind": "text",
+        "label": "Your note",
+        "placeholder": "Up to 600 characters, sealed until its December date",
+        "required": true,
+        "multiline": true
+      },
+      {
+        "id": "sticker",
+        "kind": "select",
+        "label": "One sticker",
+        "required": true,
+        "options": [
+          {
+            "value": "star",
+            "label": "Star"
+          },
+          {
+            "value": "heart",
+            "label": "Heart"
+          },
+          {
+            "value": "snow",
+            "label": "Snowflake"
+          },
+          {
+            "value": "candle",
+            "label": "Candle"
+          },
+          {
+            "value": "spruce",
+            "label": "Spruce sprig"
+          },
+          {
+            "value": "mug",
+            "label": "Mug"
+          }
+        ]
+      }
+    ],
+    "output": {
+      "label": "Your reply link",
+      "description": "One reply link of at most 2,000 characters that carries the sealed note and the sticker for that door; sending it back to the owner fills the door."
+    },
+    "acceptance": [
+      {
+        "id": "seals-a-note",
+        "given": {
+          "door": "7",
+          "note": "Thank you for the soup and the terrible jokes in March.",
+          "sticker": "star"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "Door 7"
+          },
+          {
+            "kind": "contains",
+            "value": "Reply link"
+          }
+        ]
+      },
+      {
+        "id": "door-out-of-range",
+        "given": {
+          "door": "25",
+          "note": "Merry Christmas from the top of the stairs.",
+          "sticker": "spruce"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "Pick a door between 1 and 24"
+          }
+        ],
+        "expectedState": "error"
+      },
+      {
+        "id": "empty-note",
+        "given": {
+          "door": "12",
+          "note": "",
+          "sticker": "mug"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "Write a note before you seal the door"
+          }
+        ],
+        "expectedState": "error"
+      }
+    ],
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "The note is sealed with the owner's public key in the friend's own browser; no copy of the words is sent to any server."
+  },
+  {
+    "id": "door-open",
+    "title": "Open a door on its date and save the calendar",
+    "jtbd": "Opens a door only on or after its December date, shows the note and sticker inside it, and saves the whole calendar to one file that reopens offline with later doors still sealed.",
+    "inputs": [
+      {
+        "id": "calendar",
+        "kind": "file",
+        "label": "Your calendar file",
+        "required": true,
+        "typical": {
+          "kind": "document",
+          "profile": "the small .json calendar file this site saves, a few KB"
+        }
+      }
+    ],
+    "output": {
+      "label": "The doors you can open today",
+      "description": "Every door whose December date has arrived opens to show its note and sticker; later doors stay sealed and name their date; the calendar saves to one file that reopens offline."
+    },
+    "acceptance": [
+      {
+        "id": "reopens-a-saved-calendar",
+        "given": {},
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "Ana"
+          },
+          {
+            "kind": "contains",
+            "value": "December 1"
+          }
+        ],
+        "files": {
+          "calendar": {
+            "name": "ana.json",
+            "mimeType": "application/json",
+            "base64": "eyJuYW1lIjoiQW5hIiwiZG9vcnMiOltdfQ=="
+          }
+        }
+      },
+      {
+        "id": "opens-only-on-its-date",
+        "given": {},
+        "expect": [],
+        "actions": [
+          {
+            "do": "click",
+            "target": "[data-door]"
+          },
+          {
+            "do": "assert-text",
+            "target": "[data-door-panel]",
+            "contains": "December 1"
+          }
+        ],
+        "setup": [
+          {
+            "toolId": "calendar-builder",
+            "acceptanceId": "builds-doors"
+          }
+        ]
+      },
+      {
+        "id": "saves-one-file",
+        "given": {},
+        "expect": [],
+        "actions": [
+          {
+            "do": "download",
+            "target": "Save the calendar file",
+            "minBytes": 200,
+            "type": "json"
+          }
+        ],
+        "setup": [
+          {
+            "toolId": "calendar-builder",
+            "acceptanceId": "builds-midnight-doors"
+          }
+        ]
+      }
+    ],
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "The calendar file is opened and saved on the visitor's own device; nothing about the calendar is uploaded, so a later door cannot be peeked at from anywhere."
+  },
+  {
+    "id": "note-prompt",
+    "title": "Write one note from your own sentences",
+    "jtbd": "Takes the one to three sentences a friend already typed and returns one note of at most 600 characters written from those words, spending one note prompt from the buyer's balance per press.",
+    "inputs": [
+      {
+        "id": "sentences",
+        "kind": "text",
+        "label": "The sentences you already wrote",
+        "placeholder": "One to three sentences, in your own words",
+        "required": true,
+        "multiline": true
+      }
+    ],
+    "output": {
+      "label": "One note",
+      "description": "One note of at most 600 characters written from the visitor's own sentences, shown in the door form, with the remaining balance of note prompts beside it."
+    },
+    "acceptance": [
+      {
+        "id": "writes-one-note",
+        "given": {
+          "sentences": "We met at the climbing gym in 2019 and you still hold my rope."
+        },
+        "expect": [
+          {
+            "kind": "non-empty"
+          },
+          {
+            "kind": "contains",
+            "value": "One note"
+          }
+        ]
+      },
+      {
+        "id": "nothing-to-work-from",
+        "given": {
+          "sentences": "hi"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "Write a sentence or two first"
+          }
+        ],
+        "expectedState": "error"
+      }
+    ],
+    "execution": "server",
+    "privacy": "upload-ephemeral",
+    "privacyNote": "The sentences are sent to the site's own server and on to its language-model provider to write the note, and are not stored after the note comes back; the balance is checked before the note is written"
+  }
+],
+  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["Builds a 24-door December calendar from a typed name and one of three door styles, then shows one share link of at most 300 characters and a ten-character code for the same calendar.","Seals a friend's note of up to 600 characters behind the door they picked, adds one sticker, and returns a reply link of at most 2,000 characters that fills that door when the owner opens it.","Opens a door only on or after its December date, shows the note and sticker inside it, and saves the whole calendar to one file that reopens offline with later doors still sealed.","Takes the one to three sentences a friend already typed and returns one note of at most 600 characters written from those words, spending one note prompt from the buyer's balance per press."],"requiresAuth":true,"requiresBilling":false},
+  "publicSalesAllowed": false,
+  "freeFirstLaunch": {"reason":"no_domain","deferred":["own_domain","google_sign_in"]},
+  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
+  "demandSelectionHash": "38b2eee24f89177e5ae3a34a2043951baba20228d74c8930f5c7913e1a6d87a7",
+  "assetPlan": [
+  {
+    "path": "/images/friends-fill-a-door.png",
+    "subject": "Three people at a kitchen table in November, one folding a small written card.",
+    "purpose": "",
+    "alt": "Three people at a kitchen table writing on small cards, cups of tea beside them.",
+    "source": "https://images.pexels.com/photos/5847732/pexels-photo-5847732.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sourcePage": "https://www.pexels.com/photo/person-writing-on-white-paper-5847732/",
+    "license": "pexels-license",
+    "attribution": "RDNE Stock project via Pexels",
+    "kind": "decorative",
+    "role": "section-media",
+    "route": "/",
+    "sectionId": "how-it-works",
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "",
+    "shape": "",
+    "caption": "Three people round a table with cards and pens, mid-sentence."
+  },
+  {
+    "path": "/images/friends-table.png",
+    "subject": "Friends around a table with small parcels and cups, December evening.",
+    "purpose": "",
+    "alt": "Cups and small parcels on a table with the hands and arms of several people around it.",
+    "source": "https://images.pexels.com/photos/5775057/pexels-photo-5775057.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sourcePage": "https://www.pexels.com/photo/person-holding-white-ceramic-plate-with-food-5775057/",
+    "license": "pexels-license",
+    "attribution": "Nicole Michalou via Pexels",
+    "kind": "decorative",
+    "role": "gallery-media",
+    "route": "/",
+    "sectionId": null,
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "",
+    "shape": "",
+    "caption": "Cups, plates and small parcels passed around one table."
+  },
+  {
+    "path": "/images/note-and-sticker.png",
+    "subject": "One folded paper note with a round sticker on it, close up on a dark table.",
+    "purpose": "",
+    "alt": "A pale paper note with writing on it and one round sticker, close up.",
+    "source": "https://images.pexels.com/photos/5425602/pexels-photo-5425602.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sourcePage": "https://www.pexels.com/photo/close-up-shot-of-a-person-writing-on-a-paper-5425602/",
+    "license": "pexels-license",
+    "attribution": "Anna Tarazevich via Pexels",
+    "kind": "decorative",
+    "role": "section-media",
+    "route": "/",
+    "sectionId": "limits",
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "",
+    "shape": "",
+    "caption": "A note and one sticker: everything a door can hold."
+  },
+  {
+    "path": "/images/december-morning.png",
+    "subject": "A December morning window with low light on a table.",
+    "purpose": "",
+    "alt": "A bright window with low winter light falling across a wooden table.",
+    "source": "https://images.pexels.com/photos/30788423/pexels-photo-30788423.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sourcePage": "https://www.pexels.com/photo/cozy-indoor-scene-with-coffee-and-snowy-view-30788423/",
+    "license": "pexels-license",
+    "attribution": "Tuğba Nur Özen via Pexels",
+    "kind": "decorative",
+    "role": "section-media",
+    "route": "/",
+    "sectionId": "close",
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "",
+    "shape": "",
+    "caption": "Low December light through a window onto a table."
+  },
+  {
+    "path": "/images/twenty-four-doors.png",
+    "subject": "Twenty-four small paper parcels arranged in a grid on a dark wall.",
+    "purpose": "",
+    "alt": "Twenty-four small pale paper parcels arranged in a grid on a dark wall.",
+    "source": "https://images.pexels.com/photos/12354555/pexels-photo-12354555.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sourcePage": "https://www.pexels.com/photo/photograph-of-brown-cardboard-boxes-12354555/",
+    "license": "pexels-license",
+    "attribution": "Ayrat via Pexels",
+    "kind": "decorative",
+    "role": "hero-subject",
+    "route": "/about/",
+    "sectionId": null,
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "",
+    "shape": "",
+    "caption": "Twenty-four parcels in a grid: the thing the site is a version of."
+  },
+  {
+    "path": "/images/entities/cmp-fillers.svg",
+    "subject": "Who fills the doors",
+    "purpose": "",
+    "alt": "Who fills the doors",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "cmp-fillers",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/cmp-format.svg",
+    "subject": "What it costs",
+    "purpose": "",
+    "alt": "What it costs",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "cmp-format",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/20-note-prompts.svg",
+    "subject": "20 note prompts",
+    "purpose": "",
+    "alt": "20 note prompts",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "20-note-prompts",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/45-note-prompts-best-value.svg",
+    "subject": "45 note prompts — Best value",
+    "purpose": "",
+    "alt": "45 note prompts — Best value",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "45-note-prompts-best-value",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/100-note-prompts.svg",
+    "subject": "100 note prompts",
+    "purpose": "",
+    "alt": "100 note prompts",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "100-note-prompts",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/cmp-doors.svg",
+    "subject": "24 doors with a share link and a ten-character code",
+    "purpose": "",
+    "alt": "24 doors with a share link and a ten-character code",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "cmp-doors",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/cmp-notes.svg",
+    "subject": "Friends write notes and add one sticker",
+    "purpose": "",
+    "alt": "Friends write notes and add one sticker",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "cmp-notes",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/cmp-open.svg",
+    "subject": "A door that opens only on its December date",
+    "purpose": "",
+    "alt": "A door that opens only on its December date",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "cmp-open",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/cmp-helper.svg",
+    "subject": "A note written from the sentences a friend typed",
+    "purpose": "",
+    "alt": "A note written from the sentences a friend typed",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "cmp-helper",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/cmp-where.svg",
+    "subject": "Where the note is written",
+    "purpose": "",
+    "alt": "Where the note is written",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "cmp-where",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  }
+],
+  "recipeCss": ":root{--background:#0e3134;--surface:#16464a;--surface-2:#1d565b;--text:#f3ede0;--muted:#a9c6bd;--accent:#e9b44c;--accent-hover:#f2c368;--accent-press:#d9a43c;--on-accent:#0e3134;--paper:#f3ede0;--ink:#0e3134;--edge:#58989d;--radius-card:14px;--radius-control:10px;--radius-door:3px;--space-related:.6rem;--space-group:1.25rem;--space-section:clamp(3.5rem,7vw,6rem);--width:1200px;--ease:cubic-bezier(.22,.61,.36,1);--font-head:\"Besley\",Georgia,\"Times New Roman\",serif;--font-body:\"Instrument Sans\",system-ui,-apple-system,\"Segoe UI\",sans-serif}\n*,*::before,*::after{box-sizing:border-box}\nhtml{background:var(--background);color-scheme:dark}\nbody{margin:0;background:var(--background);color:var(--text);font:400 17px/1.62 var(--font-body)}\n.wrap{max-width:var(--width);margin-inline:auto;padding-inline:clamp(16px,4vw,32px)}\nh1,h2,h3{font-family:var(--font-head);font-weight:600;letter-spacing:-.012em;margin:0;text-wrap:balance}\nh1{font-size:clamp(2rem,4.4vw,2.625rem);line-height:1.06}\nh2{font-size:clamp(1.375rem,1.9vw,1.5625rem);line-height:1.18}\nh3{font-size:1.25rem;line-height:1.3}\np,li{text-wrap:pretty}\np{margin:0 0 var(--space-group)}\n.lede{max-width:68ch;font-size:1rem;line-height:1.56}\n.small,.fine{font-size:.8125rem;line-height:1.5;color:var(--muted)}\na{color:var(--text);text-underline-offset:3px}\na:hover{color:var(--accent)}\n:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}\n.inline-link{display:inline-block;min-height:24px;color:var(--text);text-decoration:underline;text-underline-offset:3px}\n.inline-link:hover{color:var(--accent)}\n.site-head{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;max-width:var(--width);margin-inline:auto;padding:.75rem clamp(16px,4vw,32px) 1rem}\n.brand{display:inline-flex;align-items:center;gap:.625rem;text-decoration:none;color:var(--text)}\n.brand svg{width:30px;height:30px;display:block}\n.brand b{font:600 1rem/1.2 var(--font-head)}\n.site-nav{display:flex;gap:1.75rem}\n.site-nav a{display:inline-block;font-size:.9375rem;text-decoration:none;padding:.8125rem .25rem;color:var(--text)}\n.site-nav a[aria-current=\"page\"]{color:var(--accent)}\n.card{background:var(--surface);border-radius:var(--radius-card);padding:clamp(1.125rem,2.2vw,1.375rem);display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(1.25rem,3vw,2.25rem)}\nbutton,.btn{font:inherit;color:inherit;cursor:pointer}\n.btn-primary,.primary{display:block;width:100%;min-height:52px;margin-top:var(--space-group);border:0;border-radius:var(--radius-control);background:var(--accent);color:var(--on-accent);font:600 1.0625rem/1 var(--font-body);transition:background .18s var(--ease),transform .12s var(--ease)}\n.btn-primary:hover,.primary:hover{background:var(--accent-hover)}\n.btn-primary:active,.primary:active{background:var(--accent-press);transform:translateY(1px)}\n.btn-primary:focus-visible,.primary:focus-visible{outline:2px solid var(--text);outline-offset:3px}\n.btn[aria-disabled=\"true\"],.primary[aria-disabled=\"true\"]{background:#3f5f5c;color:#cfe0da}\n.btn:disabled,.primary:disabled{background:#3f5f5c;color:#cfe0da;cursor:not-allowed}\n.btn-secondary,.ghost{min-height:44px;padding:0 1rem;border:1.5px solid var(--edge);border-radius:var(--radius-control);background:transparent;color:var(--text);font:500 .9375rem/1 var(--font-body)}\n.btn-secondary:hover,.ghost:hover{background:var(--surface-2)}\n.btn-secondary:active,.ghost:active{background:#26696f}\n.btn-secondary:disabled,.ghost:disabled{color:#8fb0ab;border-color:#2f5f63;cursor:not-allowed}\ninput[type=\"text\"],input[type=\"search\"],input[type=\"number\"],textarea,.field{width:100%;min-height:48px;padding:.75rem .875rem;background:#0b2a2c;color:var(--text);border:1.5px solid var(--edge);border-radius:var(--radius-control);font:500 1rem/1.4 var(--font-body)}\n.field::placeholder{color:#8fb0ab}\n.field:hover{border-color:#7fb3b7}\n.field:focus{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:2px}\n.field:disabled{background:#123638;color:#8fb0ab;border-color:#2f5f63;cursor:not-allowed}\n.select-wrap{position:relative}\nselect,.select{appearance:none;-webkit-appearance:none;width:100%;min-height:48px;padding:.75rem 2.5rem .75rem .875rem;background:#0b2a2c;color:var(--text);border:1.5px solid var(--edge);border-radius:var(--radius-control);font:500 1rem/1.4 var(--font-body);cursor:pointer}\n.select-arrow{position:absolute;right:1rem;top:50%;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--muted);transform:translateY(-50%);pointer-events:none}\nselect:hover,.select:hover{border-color:#7fb3b7}\nselect:focus,.select:focus{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:2px}\nselect:disabled,.select:disabled{background:#123638;color:#8fb0ab;border-color:#2f5f63;cursor:not-allowed}\ninput[type=\"range\"],.range{width:100%;min-height:44px;accent-color:var(--accent);background:transparent}\ninput[type=\"range\"]:focus-visible,.range:focus-visible{outline:2px solid var(--accent);outline-offset:4px}\n.upload{display:grid;gap:.5rem;justify-items:start;padding:1rem;border:1.5px dashed var(--edge);border-radius:var(--radius-control);background:#0b2a2c}\n.upload:hover{border-color:#7fb3b7}\n.upload:focus-within{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:2px}\n.card__cal{display:flex;flex-direction:column;min-width:0}\n.doors{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.4375rem;align-content:start}\n.door{position:relative;overflow:hidden;display:grid;place-items:center;aspect-ratio:1/1.04;min-height:44px;border-radius:var(--radius-door);font:600 1.25rem/1 var(--font-head);font-variant-numeric:tabular-nums;transition:transform .18s var(--ease),background .18s var(--ease)}\n.door::after{content:\"\";position:absolute;top:0;right:0;width:0;height:0;border-top:11px solid rgba(0,0,0,.16);border-left:11px solid transparent}\n.doors[data-style=\"paper\"] .door{background:var(--paper);color:var(--ink)}\n.doors[data-style=\"midnight\"] .door{background:#2a6f74;color:var(--paper)}\n.doors[data-style=\"spruce\"] .door{background:#1f5b52;color:var(--paper)}\n.door:hover{transform:translateY(-2px) rotate(-1.5deg)}\n@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important}.door:hover{transform:none}}\n@media (max-width:680px){.card{grid-template-columns:1fr}.site-nav{gap:1rem}.brand b{display:none}.doors{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(6,minmax(46px,1fr))}.door{aspect-ratio:1/1.06}}",
+  "qualityContractVersion": "site-factory-v2.1@2.1.0",
+  "runtimeCapabilityTruth": {
+  "executableCapabilityIds": [
+    "calendar-builder",
+    "note-seal",
+    "door-open",
+    "note-prompt"
+  ],
+  "authE2E": false,
+  "billingE2E": false,
+  "backendMode": "WORKER_REQUIRED"
+},
+  "fontLinks": ["https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=Besley:wght@400;700&display=swap"],
+  "ogImage": "/images/twenty-four-doors.png",
+  "brandLogo": "/brand/logo.svg",
+  "footerGroups": [
+  {
+    "title": "The calendar",
+    "links": [
+      {
+        "label": "Calendar",
+        "href": "/"
+      },
+      {
+        "label": "Pricing",
+        "href": "/pricing/"
+      }
+    ]
+  },
+  {
+    "title": "The site",
+    "links": [
+      {
+        "label": "About",
+        "href": "/about/"
+      },
+      {
+        "label": "Contact",
+        "href": "/contact/"
+      }
+    ]
+  },
+  {
+    "title": "Small print",
+    "links": [
+      {
+        "label": "Privacy",
+        "href": "/privacy/"
+      },
+      {
+        "label": "Terms",
+        "href": "/terms/"
+      },
+      {
+        "label": "Refunds",
+        "href": "/refunds/"
+      }
+    ]
+  }
+],
+  "footerNote": "Friends Advent Calendar is an independent site, with no connection to any television series, studio or publisher. A note prompt pack is paid once and never renews."
+}

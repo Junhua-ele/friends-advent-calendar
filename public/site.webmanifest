@@ -1,0 +1,16 @@
+{
+  "name": "Friends Advent Calendar",
+  "short_name": "Friends Advent Calendar",
+  "description": "Make a free 24-door advent calendar your friends fill, drop one link in the group chat and open one note each morning from December 1 to 24.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#0e3134",
+  "theme_color": "#0e3134",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

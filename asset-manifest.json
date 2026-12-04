@@ -1,0 +1,21 @@
+{
+  "available": [
+    "/images/december-morning.png",
+    "/images/friends-fill-a-door.png",
+    "/images/friends-table.png",
+    "/images/note-and-sticker.png",
+    "/images/twenty-four-doors.png",
+    "/images/vision-manifest.json",
+    "/images/entities/cmp-fillers.svg",
+    "/images/entities/cmp-format.svg",
+    "/images/entities/20-note-prompts.svg",
+    "/images/entities/45-note-prompts-best-value.svg",
+    "/images/entities/100-note-prompts.svg",
+    "/images/entities/cmp-doors.svg",
+    "/images/entities/cmp-notes.svg",
+    "/images/entities/cmp-open.svg",
+    "/images/entities/cmp-helper.svg",
+    "/images/entities/cmp-where.svg"
+  ],
+  "missing": []
+}

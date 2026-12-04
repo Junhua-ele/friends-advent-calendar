@@ -1,0 +1,189 @@
+{
+  "title": "Friends Advent Calendar: 24 Doors Your Friends Fill",
+  "description": "Make a Friends Advent Calendar free in your browser: 24 doors your friends fill with a note and a sticker, one share link and a ten-character code. No sign-up.",
+  "h1": "Friends Advent Calendar: 24 Doors Your Friends Fill",
+  "heroText": "Build 24 doors, send one link, and your friends put a short note and a sticker behind a door of their choosing. Each door stays shut until its December date, so the mornings arrive one at a time. It runs in your browser with no account and no download, and the whole calendar saves to one file you can open offline.",
+  "ctas": [
+    {
+      "label": "Create my 24 doors",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See note prompts",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "tool",
+      "title": "What the calendar gives you",
+      "body": "The calendar is free and runs in your own browser, and the file you save is never uploaded.",
+      "items": [
+        {
+          "title": "Secret until morning",
+          "body": "A door shows what is inside only on or after its December date, so the note and sticker wait for the morning they belong to."
+        }
+      ]
+    },
+    {
+      "id": "how-it-works",
+      "title": "How it works",
+      "body": "Four steps from an empty calendar to a December of mornings with something inside.",
+      "steps": [
+        {
+          "title": "4. Open one door each morning",
+          "body": "Open the day's door with your morning coffee and send a thank-you reply so the writer knows it landed. Starting late works too: every door whose date has passed opens at once."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "What this calendar does not do",
+      "body": "Being plain about this saves you from a surprise in December.",
+      "items": [
+        {
+          "title": "No live view of who took which door",
+          "body": "Nothing is stored on a server for you, so you cannot watch doors fill up. A friend sends you the reply link once their note is sealed."
+        },
+        {
+          "title": "No photos or songs",
+          "body": "A door holds text and one sticker. Friends can put a photo in their own chat, and later doors stay sealed in the saved file either way."
+        },
+        {
+          "title": "No reading before the day",
+          "body": "You hold the calendar file. Notes arrive as reply links, so nobody sees words that were meant to stay hidden."
+        }
+      ],
+      "table": {
+        "caption": "Friends Advent Calendar beside a counted-down box from a shop",
+        "columns": [
+          "What you get",
+          "Friends Advent Calendar",
+          "A box bought in a shop"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Who fills the doors",
+              "Your friends, in their own words",
+              "Nobody; the contents are made in advance"
+            ],
+            "status": "working",
+            "recordKey": "cmp-fillers",
+            "evidenceRefs": [
+              "ev_048"
+            ],
+            "observedAt": "2026-12-03T13:28:56.336Z",
+            "sourceUrl": "https://adventforme.com/"
+          },
+          {
+            "cells": [
+              "What it costs",
+              "Free in a browser, no app, no sign-up",
+              "The price of the box, every December"
+            ],
+            "status": "working",
+            "recordKey": "cmp-format",
+            "evidenceRefs": [
+              "ev_048"
+            ],
+            "observedAt": "2026-12-03T13:33:18.976Z",
+            "sourceUrl": "https://adventforme.com/"
+          }
+        ],
+        "lastCheckedAt": "2026-12-03"
+      }
+    },
+    {
+      "id": "close",
+      "title": "Start your calendar now",
+      "body": "Your first door takes a minute to set up and stays sealed until its date."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is a Friends Advent Calendar free to make?",
+      "answer": "Yes. Building the 24 doors, sharing the link, having friends seal notes and opening each door are all free and need no account. Only the note-writing helper, which turns a friend's own sentences into a message, is sold in packs."
+    },
+    {
+      "question": "Do my friends need an account to fill a door?",
+      "answer": "No. They open the link in any browser, pick a free door, write a few lines and add one sticker. They do not install an app, sign up or give an email address to join in."
+    },
+    {
+      "question": "What if I start the calendar after December 1?",
+      "answer": "It still works. Every door whose date has already passed opens at once, and the doors still ahead stay sealed until their morning. A calendar made for this December stays useful through the 24th."
+    },
+    {
+      "question": "Can I change the name or style later?",
+      "answer": "Pick carefully when you build it: the name and style belong to the file you saved, so keep that file as your original. Rebuilding takes a minute if you want a different look this year."
+    },
+    {
+      "question": "Can I use the calendar with a group chat of several people?",
+      "answer": "Yes, and that is the usual way. One link in the chat reaches everyone; each person picks a door of their own, so no two friends fight over the same morning."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://site.example/#app",
+        "name": "Friends Advent Calendar",
+        "url": "https://site.example/",
+        "applicationCategory": "LifestyleApplication",
+        "operatingSystem": "Any modern browser",
+        "description": "Build a 24-door Advent calendar that friends fill with a note and a sticker, opened one door a day in December.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "description": "Creating the calendar, sharing it, and friends sealing notes and stickers"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Friends Advent Calendar"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://site.example/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is a Friends Advent Calendar free to make?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Building the 24 doors, sharing the link, having friends seal notes and opening each door are all free and need no account. Only the note-writing helper is sold in packs."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do my friends need an account to fill a door?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. They open the link in any browser, pick a free door, write a few lines and add one sticker."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if I start the calendar after December 1?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Every door whose date has already passed opens at once, and the doors still ahead stay sealed until their morning."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use the calendar with a group chat of several people?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. One link in the chat reaches everyone, and each person picks a door of their own."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
