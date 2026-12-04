@@ -1,63 +1,121 @@
 {
-  "title": "About Friends Advent Calendar",
-  "description": "Who runs Friends Advent Calendar, what the calendar tool reads and returns, where your words go, and what it leaves out by choice.",
+  "title": "About Friends Advent Calendar — a calendar your friends fill",
+  "description": "Who runs Friends Advent Calendar, what the tool reads and returns, where the work happens on your device, what it leaves out, and what the note prompt costs.",
   "h1": "About Friends Advent Calendar",
-  "heroText": "Friends Advent Calendar is a December calendar with 24 doors, and the doors are filled by the friends whose name you type. It is one shared page and one saved file, and each friend who writes a note gets a link of their own rather than an account to create.",
+  "heroText": "Friends Advent Calendar is a small independent site that builds a 24-door December calendar your friends fill. It is for people who want a Christmas countdown made of notes from the people they know, and it opens in a browser without an app to install.",
   "ctas": [
     {
-      "label": "Build a calendar of your own",
+      "label": "Build a calendar",
       "href": "/",
       "primary": true
     }
   ],
   "sections": [
     {
-      "id": "how-a-result-is-made",
-      "title": "How a calendar is made",
-      "body": "Three people touch a calendar: you build it, each friend picks the door they fill, and the notes wait until December. Each of them holds something the others do not.",
-      "steps": [
+      "id": "who",
+      "title": "Who runs it",
+      "body": "Friends Advent Calendar is an independent site run by its owner, a one-person operation with no team, company or brand behind it.",
+      "items": [
         {
-          "title": "You name the calendar and pick a door style",
-          "body": "The tool takes the name you type and one of three door styles, then draws 24 doors numbered December 1 to December 24. Your browser does the drawing."
+          "title": "Not tied to a brand",
+          "body": "It is not affiliated with, endorsed by or connected to any toy brand, television series or calendar publisher."
         },
         {
-          "title": "You pass on two links",
-          "body": "The finished calendar comes out as one share link of at most 300 characters and a ten-character code for the same calendar. Hand the link or the code to a friend and they land on the same 24 doors."
-        },
-        {
-          "title": "A friend seals a note and gets a key back",
-          "body": "Their note, up to 600 characters, plus one sticker, is locked behind the door they picked, and the tool hands them a recoverable key: a reply link of at most 2,000 characters that fills that door when you open it."
-        },
-        {
-          "title": "An empty door waits until its morning",
-          "body": "A door opens only on or after its December date. Before that it stays an empty door in your calendar, and only the person who sealed it holds the key."
+          "title": "Built for one job",
+          "body": "The site makes calendars for a group of friends and sells note prompts for writers who stall. Nothing else is added to it."
         }
       ]
     },
     {
-      "id": "where-your-words-go",
-      "title": "Where your words go",
-      "body": "Making the calendar and opening it happen on your device: the free calendar is made there, that file is never uploaded, and it reopens offline with later doors still sealed. A cloud text generation is the other way round: it sends the visitor's input to the site's server and returns a note written from it."
+      "id": "how-a-result-is-made",
+      "title": "How a result is made",
+      "body": "The free calendar is made in your browser from what you type: a name, one of three door styles and the group size that splits the doors.",
+      "items": [
+        {
+          "title": "What the free path returns",
+          "body": "A calendar of 24 doors, one share link of at most 300 characters, a ten-character code for the same calendar, and a file you save and reopen offline."
+        },
+        {
+          "title": "The owner key",
+          "body": "The calendar is opened with an owner key kept in your browser and in the saved file. Whoever holds that key can open the doors, so keep the file somewhere you will find it again in December."
+        },
+        {
+          "title": "A friend's side",
+          "body": "A friend opens the share link, picks an empty door, writes a note of up to 600 characters, adds one sticker and gets a reply link of at most 2,000 characters that fills that door when the owner opens it."
+        },
+        {
+          "title": "The one cloud step",
+          "body": "The note prompt is the only part that leaves your device. It sends the one to three sentences a writer typed to the site's server and returns one note of at most 600 characters, for one prompt from the buyer's balance."
+        },
+        {
+          "title": "The device it needs",
+          "body": "Any current browser on a phone, tablet or computer. A browser with scripting turned off, or one that blocks downloads, cannot save or reopen the calendar file."
+        }
+      ]
     },
     {
       "id": "what-it-does-not-do",
-      "title": "What it leaves out",
-      "body": "The calendar is text and one sticker per door, so a photo door, a story picture of a printed page or a share link that opens a whole gallery are not part of it. Nobody is asked to make a second login to seal a note.",
+      "title": "What it does not do",
+      "body": "Some things are left out by choice rather than missing by accident.",
       "items": [
         {
-          "title": "No print edition",
-          "body": "There is no PDF or print layout to send to a printer."
+          "title": "No printed calendar",
+          "body": "There is no print layout and no mailing service. The calendar is meant to be opened on a screen, one door a morning."
         },
         {
-          "title": "No photo doors",
-          "body": "A door never shows an image or a name; it shows the note and the sticker."
+          "title": "No public gallery",
+          "body": "Calendars are not listed anywhere on the site, and nobody can browse other people's calendars."
+        },
+        {
+          "title": "No feed or profile",
+          "body": "Notes, stickers and decks are not posted publicly, and there is no account to follow."
+        },
+        {
+          "title": "No free cloud text",
+          "body": "The note prompt is never given free as a trial, taste or credit, and the free calendar never asks anyone to sign in."
         }
       ]
     },
     {
-      "id": "who-runs-it",
-      "title": "Who runs it",
-      "body": "Friends Advent Calendar is an independent site run by its owner, with no company behind it and no team list to publish. The free calendar is made on your device, and what the balance of note prompts pays for is the paid note press, which runs on the owner's key rather than on any visitor's device. It is not affiliated with, endorsed by or sponsored by any television show, toy line, book or brand whose name a visitor might search for, and no calendar sold here carries anyone's trademark."
+      "id": "paid",
+      "title": "What the note prompt costs",
+      "body": "Cloud text generation is sold in three sets and never given free.",
+      "items": [
+        {
+          "title": "20 note prompts",
+          "body": "$4.99 once for 20 cloud text generations."
+        },
+        {
+          "title": "45 note prompts",
+          "body": "$9.99 once for 45 cloud text generations."
+        },
+        {
+          "title": "100 note prompts",
+          "body": "$19.99 once for 100 cloud text generations."
+        },
+        {
+          "title": "What a set is",
+          "body": "A one-time purchase, not a subscription. Nothing renews and nothing is charged again."
+        }
+      ]
+    },
+    {
+      "id": "reach-us",
+      "title": "How to reach the owner",
+      "body": "Questions, a result that looks wrong and privacy requests all go through the [contact page](/contact/), which carries a message form the owner reads. When a message is about one calendar, include its ten-character code; when it is about a note prompt, include the sentences you typed."
+    },
+    {
+      "id": "method",
+      "title": "How this page was written",
+      "body": "This page and the guide on [what to write in a friends advent calendar](/what-to-write/) were written by the owner from the tool as it works. Nothing on them is a review of another product, and no calendar shown is anyone else's."
     }
-  ]
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Friends Advent Calendar"
+    }
+  }
 }

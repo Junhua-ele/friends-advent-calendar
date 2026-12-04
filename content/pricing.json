@@ -1,247 +1,217 @@
 {
-  "title": "Friends advent calendar extras — Note Prompt Packs and Pricing",
-  "description": "Friends Advent Calendar pricing: turn three sentences a friend already typed into one note of up to 600 characters. Packs of 20, 45 and 100 prompts, one payment each.",
-  "h1": "Note Prompt Packs and Pricing",
-  "heroText": "These packs are for the person who stares at an empty door and has the words but cannot shape them. Each prompt turns the one to three sentences a friend typed into one note of at most 600 characters, and every prompt is a one-time purchase that never expires. Everything else on the calendar stays free.",
+  "title": "Pricing: friends advent calendar extras",
+  "description": "Friends advent calendar extras: one-time note prompt packs at $4.99 for 20, $9.99 for 45 and $19.99 for 100. No subscription, and the calendar itself is free.",
+  "h1": "Pricing: friends advent calendar extras",
+  "heroText": "These one-time packs are for the organiser whose friends freeze on a blank door. The calendar stays free; what costs money is a note written from the words a friend already typed, bought once and never renewed.",
+  "ctas": [
+    {
+      "label": "Get 20 note prompts — $4.99",
+      "href": "/pricing/",
+      "primary": true,
+      "action": "checkout",
+      "product": "prompts-20"
+    },
+    {
+      "label": "Get 45 note prompts — $9.99",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "prompts-45"
+    },
+    {
+      "label": "Get 100 note prompts — $19.99",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "prompts-100"
+    }
+  ],
   "sections": [
     {
       "id": "plans",
-      "title": "Note prompt packs",
-      "body": "Three sizes, each paid once. What you pay is the whole cost of the pack.",
+      "title": "Three sizes, one payment each",
+      "body": "Pick the size your group needs. Each is charged once at checkout and nothing renews.",
       "items": [
         {
-          "title": "20 note prompts — $4.99",
-          "body": "Suits one group of friends who want a hand getting started."
+          "title": "Free",
+          "body": "$0. The calendar on your device: 24 doors, the share link, sealed notes, the daily open from December 1 to December 24, the saved file and three ready-made prompt ideas on every door. No sign-up, no charge."
         },
         {
-          "title": "45 note prompts — $9.99 — Best value",
-          "body": "Suits a full calendar where several friends freeze on a blank door."
+          "title": "20 note prompts — $4.99",
+          "body": "$0.25 a prompt. For one calendar whose group is half-filled: 20 cloud text generations for the friends who freeze."
+        },
+        {
+          "title": "45 note prompts — $9.99 · Best value",
+          "body": "$0.22 a prompt. For a calendar plus a second one for family or work: 45 cloud text generations for the whole group."
         },
         {
           "title": "100 note prompts — $19.99",
-          "body": "Suits someone making more than one calendar this season."
+          "body": "$0.20 a prompt. For a class, a team or a big family with several calendars: 100 cloud text generations."
         }
-      ],
-      "table": {
-        "caption": "Note prompt packs and the price of each prompt",
-        "columns": [
-          "Pack",
-          "Prompts",
-          "Price, paid once",
-          "Per prompt"
-        ],
-        "rows": [
-          {
-            "cells": [
-              "20 note prompts",
-              "20",
-              "$4.99",
-              "$0.25"
-            ],
-            "status": "working",
-            "recordKey": "20-note-prompts",
-            "evidenceRefs": [
-              "ev_050"
-            ],
-            "observedAt": "2026-12-03T13:33:20.174Z",
-            "sourceUrl": "https://adventwithfriends.app/pricing"
-          },
-          {
-            "cells": [
-              "45 note prompts — Best value",
-              "45",
-              "$9.99",
-              "$0.22"
-            ],
-            "status": "working",
-            "recordKey": "45-note-prompts-best-value",
-            "evidenceRefs": [
-              "ev_050"
-            ],
-            "observedAt": "2026-12-03T13:33:20.174Z",
-            "sourceUrl": "https://adventwithfriends.app/pricing"
-          },
-          {
-            "cells": [
-              "100 note prompts",
-              "100",
-              "$19.99",
-              "$0.20"
-            ],
-            "status": "working",
-            "recordKey": "100-note-prompts",
-            "evidenceRefs": [
-              "ev_050"
-            ],
-            "observedAt": "2026-12-03T13:33:20.174Z",
-            "sourceUrl": "https://adventwithfriends.app/pricing"
-          }
-        ],
-        "lastCheckedAt": "2026-12-03"
-      }
+      ]
     },
     {
       "id": "comparison",
-      "title": "What changes between the packs",
-      "body": "The packs differ only in how many prompts you get and what each one costs.",
+      "title": "What separates the packs",
+      "body": "Same prompts, same balance that never expires; the size changes what each one costs.",
       "table": {
-        "caption": "What the free calendar includes, and what a pack adds",
+        "caption": "Note prompt packs compared, US dollars, one-time charge",
         "columns": [
-          "Feature",
-          "Free calendar",
-          "Paid pack"
+          "What you get",
+          "20 note prompts",
+          "45 note prompts",
+          "100 note prompts"
         ],
         "rows": [
           {
             "cells": [
-              "24 doors with a share link and a ten-character code",
-              "Included",
-              "Included"
+              "Price, charged once",
+              "$4.99",
+              "$9.99",
+              "$19.99"
             ],
-            "status": "working",
-            "recordKey": "cmp-doors",
+            "recordKey": "price",
             "evidenceRefs": [
-              "ev_047"
+              "ev_057"
             ],
-            "observedAt": "2026-12-03T13:33:20.174Z",
-            "sourceUrl": "https://friendsfilladvent.com/"
-          },
-          {
-            "cells": [
-              "Friends write notes and add one sticker",
-              "Included",
-              "Included"
-            ],
-            "status": "working",
-            "recordKey": "cmp-notes",
-            "evidenceRefs": [
-              "ev_047"
-            ],
-            "observedAt": "2026-12-03T13:33:20.174Z",
-            "sourceUrl": "https://friendsfilladvent.com/"
-          },
-          {
-            "cells": [
-              "A door that opens only on its December date",
-              "Included",
-              "Included"
-            ],
-            "status": "working",
-            "recordKey": "cmp-open",
-            "evidenceRefs": [
-              "ev_047"
-            ],
-            "observedAt": "2026-12-03T13:33:20.174Z",
-            "sourceUrl": "https://friendsfilladvent.com/"
-          },
-          {
-            "cells": [
-              "A note written from the sentences a friend typed",
-              "Not included",
-              "Included"
-            ],
-            "status": "working",
-            "recordKey": "cmp-helper",
-            "evidenceRefs": [
-              "ev_050"
-            ],
-            "observedAt": "2026-12-03T13:33:20.174Z",
+            "observedAt": "2026-12-03T13:28:56.336Z",
             "sourceUrl": "https://adventwithfriends.app/pricing"
           },
           {
             "cells": [
-              "Where the note is written",
-              "On the friend's own device",
-              "On the site's server"
+              "Price per generated prompt",
+              "$0.25",
+              "$0.22",
+              "$0.20"
             ],
-            "status": "working",
-            "recordKey": "cmp-where",
+            "recordKey": "per-prompt",
             "evidenceRefs": [
-              "ev_050"
+              "ev_057"
             ],
-            "observedAt": "2026-12-03T13:33:20.174Z",
+            "observedAt": "2026-12-03T13:28:56.336Z",
+            "sourceUrl": "https://adventwithfriends.app/pricing"
+          },
+          {
+            "cells": [
+              "Cloud text generations in the pack",
+              "20",
+              "45",
+              "100"
+            ],
+            "recordKey": "prompts",
+            "evidenceRefs": [
+              "ev_057"
+            ],
+            "observedAt": "2026-12-03T13:28:56.336Z",
+            "sourceUrl": "https://adventwithfriends.app/pricing"
+          },
+          {
+            "cells": [
+              "Calendars it suits in one season",
+              "One",
+              "Two",
+              "Several"
+            ],
+            "recordKey": "calendars",
+            "evidenceRefs": [
+              "ev_057"
+            ],
+            "observedAt": "2026-12-03T13:28:56.336Z",
+            "sourceUrl": "https://adventwithfriends.app/pricing"
+          },
+          {
+            "cells": [
+              "Who can spend it",
+              "Everyone filling your calendar",
+              "Everyone filling your calendar",
+              "Everyone filling your calendar"
+            ],
+            "recordKey": "shared",
+            "evidenceRefs": [
+              "ev_057"
+            ],
+            "observedAt": "2026-12-03T13:28:56.336Z",
             "sourceUrl": "https://adventwithfriends.app/pricing"
           }
         ],
-        "lastCheckedAt": "2026-12-03"
+        "lastCheckedAt": "2026-12-03T13:28:56.336Z"
       }
     },
     {
       "id": "faq",
       "title": "Billing questions",
-      "body": "Short answers to what buyers ask before a pack."
+      "body": "One charge, no renewal, and the refund rule in a sentence; [the refunds page](/refunds/) has the steps."
     }
   ],
   "faq": [
     {
-      "question": "Do the prompts expire?",
-      "answer": "No. A pack is bought once and the prompts stay in your balance until you use them, across this December and the next one. Nothing is charged again."
+      "question": "Does my balance expire, or does anything renew?",
+      "answer": "Neither. A pack is one charge, a prompt is taken from it only when you press for one, and the rest stays in your balance for next December. Nothing renews and no card is saved."
     },
     {
-      "question": "Is this a subscription?",
-      "answer": "No. Every pack is a single payment. There is no recurring billing, no renewal date and no plan to cancel after you buy."
+      "question": "How do I pay, and what arrives after checkout?",
+      "answer": "Card payment on a hosted checkout page showing the amount charged today, that it is one-time and that prompts never expire. You land back on the door you were filling, with your draft still there."
     },
     {
-      "question": "Can I get a refund on a pack?",
-      "answer": "Write through the form on the [contact page](/contact/) with the payment receipt and what went wrong. The rules are on the [refunds page](/refunds/); a pack that never delivered a note is refunded."
-    },
-    {
-      "question": "Where do I see how many prompts I have left?",
-      "answer": "Your balance shows beside the note helper on the calendar, and it drops by one each time a note is written. When it reads zero, the next step is a larger pack or a note written by hand."
-    },
-    {
-      "question": "Do I need an account to buy?",
-      "answer": "Signing in comes with the purchase, so there is no separate account to create before you pay. The calendar itself needs no sign-in at all."
+      "question": "What if a prompt fails?",
+      "answer": "The prompt goes back into your balance instead of being spent, and a pack whose generations cannot be delivered at all is refunded in full. The steps are on [the refunds page](/refunds/)."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "WebPage",
-        "@id": "https://site.example/pricing/",
-        "name": "Note Prompt Packs and Pricing",
-        "url": "https://site.example/pricing/",
-        "description": "Packs of 20, 45 and 100 note prompts for Friends Advent Calendar, bought once and never expiring.",
-        "publisher": {
-          "@type": "Organization",
+        "@type": "Product",
+        "name": "Friends Advent Calendar note prompts",
+        "description": "One-time note prompt packs for a friends advent calendar: a note written from the words a friend already typed.",
+        "brand": {
+          "@type": "Brand",
           "name": "Friends Advent Calendar"
-        }
+        },
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "20 note prompts",
+            "price": "4.99",
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/InStock",
+            "url": "https://friendsadventcalendartool.com/pricing/"
+          },
+          {
+            "@type": "Offer",
+            "name": "45 note prompts",
+            "price": "9.99",
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/InStock",
+            "url": "https://friendsadventcalendartool.com/pricing/"
+          },
+          {
+            "@type": "Offer",
+            "name": "100 note prompts",
+            "price": "19.99",
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/InStock",
+            "url": "https://friendsadventcalendartool.com/pricing/"
+          }
+        ]
       },
       {
         "@type": "FAQPage",
-        "@id": "https://site.example/pricing/#faq",
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "Do the prompts expire?",
+            "name": "Does my balance expire, or does anything renew?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. A pack is bought once and the prompts stay in your balance until you use them."
+              "text": "Neither. A pack is one charge, a prompt is taken from it only when you press for one, and the rest stays in your balance for next December. Nothing renews and no card is saved."
             }
           },
           {
             "@type": "Question",
-            "name": "Is this a subscription?",
+            "name": "How do I pay, and what arrives after checkout?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Every pack is a single payment with no recurring billing."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can I get a refund on a pack?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Write through the form on the contact page with the payment receipt; the rules are on the refunds page."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Do I need an account to buy?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Signing in comes with the purchase, so there is no separate account to create before you pay."
+              "text": "Card payment on a hosted checkout page showing the amount charged today, that it is one-time and that prompts never expire. You land back on the door you were filling, with your draft still there."
             }
           }
         ]

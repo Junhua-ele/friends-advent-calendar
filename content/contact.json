@@ -1,40 +1,99 @@
 {
   "title": "Contact Friends Advent Calendar",
-  "description": "Write to Friends Advent Calendar about a calendar or note that came out wrong, a note prompt order that failed, a deletion request, or a feature you miss.",
+  "description": "Reach the owner of Friends Advent Calendar through the message form: report a wrong result, ask about a note prompt purchase, request a feature or ask a privacy question.",
   "h1": "Contact Friends Advent Calendar",
-  "heroText": "The form on this page reaches the person who runs Friends Advent Calendar. Say what you were doing and what you expected; a reply comes to the address you leave, usually within two working days.",
+  "heroText": "The form on this page reaches the person who runs Friends Advent Calendar. Say what you did, what the site did and what you expected instead, and the message can be acted on without a reply asking you to explain again.",
   "ctas": [
     {
-      "label": "Write through the form below",
-      "href": "/contact/",
+      "label": "Build a calendar",
+      "href": "/",
       "primary": true
     }
   ],
   "sections": [
     {
-      "id": "a-calendar-or-note-that-came-out-wrong",
-      "title": "A calendar or note that came out wrong",
-      "body": "For a calendar, paste the share link of at most 300 characters, or type its ten-character code, and say which door and which date. The [about page](/about/) lists the limits built into a door, so it is worth a glance before writing."
+      "id": "what-to-write-about",
+      "title": "What to write in about",
+      "body": "Every message is read by the owner. Tell it in this order: what you did, what the site did, what you expected instead.",
+      "items": [
+        {
+          "title": "A calendar or door that looks wrong",
+          "body": "Include the ten-character code, the door number and what you saw. If a note did not appear when a door opened, send the reply link you were given and the sentences you typed."
+        },
+        {
+          "title": "A note prompt that missed",
+          "body": "Paste the one to three sentences you typed and the note it returned. Say which part was wrong: the tone, a fact about your friend or the length. If the press used a prompt from your balance and returned nothing, say so and name the set you bought."
+        },
+        {
+          "title": "A purchase or billing question",
+          "body": "Name the set you bought and the date. Say whether the balance did not arrive or arrived short; if your case is not covered by the [refunds policy](/refunds/), write here and say what you expected."
+        },
+        {
+          "title": "A privacy or deletion request",
+          "body": "Say which calendar the request is about. A calendar file on your own device is deleted by deleting the file, and the [privacy policy](/privacy/) says what the site holds for a note prompt purchase."
+        },
+        {
+          "title": "A feature request",
+          "body": "Name the door style, the deck kind or the note limit you want, and the calendar you would use it on. Requests are read even when they are not built."
+        }
+      ]
     },
     {
-      "id": "a-note-prompt-order",
-      "title": "A note prompt order",
-      "body": "Say how many prompts you bought, when, and what went wrong at the press. Which pack sizes are sold and at what price is on the [pricing page](/pricing/), and a request to send money back is handled as the [refunds page](/refunds/) describes."
+      "id": "response-time",
+      "title": "What to expect",
+      "body": "The owner answers the form as one person, not a support desk, and a message with the code and the detail in it gets a reply instead of another question. A billing or refund message is answered before a feature request, because money is waiting on it.",
+      "items": [
+        {
+          "title": "Sending the form twice",
+          "body": "One message with the detail beats three short ones, because they are read in order and the fuller message reaches an answer sooner."
+        },
+        {
+          "title": "What happens to what you send",
+          "body": "The message is kept for the owner to read and is not published anywhere. The [terms of use](/terms/) say what the site is, and the privacy policy says what is stored."
+        }
+      ]
     },
     {
-      "id": "your-data",
-      "title": "Your data",
-      "body": "Ask to delete anything the site holds about you, including an order record and the note text a cloud press sent, and the request is carried out. The [privacy policy](/privacy/) lists what that covers. An order record stays until the money-back window on the [refunds page](/refunds/) has passed, because a request inside it is checked against that record."
+      "id": "what-we-cannot-help-with",
+      "title": "What we cannot help with",
+      "body": "Some questions belong to someone else, and sending them here only delays an answer.",
+      "items": [
+        {
+          "title": "A shop or brand calendar",
+          "body": "A chocolate, toy or television calendar sold by a shop is not ours. Contact the shop that sold it."
+        },
+        {
+          "title": "Recovering a deleted calendar file",
+          "body": "A free calendar is a file on your own device with its owner key inside. Once the file and its browser storage are cleared, the notes cannot be rebuilt here."
+        },
+        {
+          "title": "A note written by a friend",
+          "body": "If a note in a calendar upsets you, write to the person who owns that calendar. Notes are written by their friends, not by this site."
+        }
+      ]
     },
     {
-      "id": "what-this-page-cannot-help-with",
-      "title": "What this page cannot help with",
-      "body": "Nobody here can reopen a door early or read a sealed note: only the person who wrote it holds its recoverable key, and the date opens the door. A friend's private message belongs with the friend, not with this form."
-    },
-    {
-      "id": "who-answers",
-      "title": "Who answers",
-      "body": "Every message is read by the person who runs this site, and it is answered from the same form. Messages sent on a Friday or a holiday are dealt with after it, and an order question is checked against the order record before anything is changed."
+      "id": "contact-terms",
+      "title": "Before you send",
+      "body": "There is no email address or phone number to copy: the form above is how the site is reached, and it works from the first visit, including while you are still deciding whether to buy anything. Your message is kept for the owner to read and is not passed to anyone else.",
+      "items": [
+        {
+          "title": "Not affiliated with a brand",
+          "body": "This is an independent tool, not connected to any toy brand, television series or calendar publisher whose name appears alongside the word friends."
+        },
+        {
+          "title": "Policies",
+          "body": "Privacy is in the [privacy policy](/privacy/), refunds in the [refunds policy](/refunds/) and the rest in the [terms of use](/terms/)."
+        }
+      ]
     }
-  ]
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Friends Advent Calendar"
+    }
+  }
 }

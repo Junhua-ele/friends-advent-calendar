@@ -1,40 +1,123 @@
 {
   "title": "Refunds — Friends Advent Calendar",
-  "description": "How Friends Advent Calendar handles a note prompt order that went wrong, the unused prompts in a pack, and a request sent through the contact form.",
-  "h1": "Refunds",
-  "heroText": "Note prompt packs are charged once, and this page says what happens when a pack does not work out. There is no subscription to cancel, so a request is about one order.",
+  "description": "How note prompt purchases are refunded on Friends Advent Calendar: unused prompts, a failed rewrite, a duplicate charge, and what is final once a prompt is spent.",
+  "h1": "Refunds for Friends Advent Calendar",
+  "heroText": "Note prompts are the only thing this site sells, and they are sold once, with no renewal. This page explains when a purchase comes back and when it does not.",
   "ctas": [
     {
-      "label": "Write to the site",
-      "href": "/contact/",
+      "label": "See the note prompt prices",
+      "href": "/pricing/",
       "primary": true
+    },
+    {
+      "label": "Ask about an order",
+      "href": "/contact/",
+      "primary": false
     }
   ],
   "sections": [
     {
-      "id": "before-you-ask",
-      "title": "Before you ask",
-      "body": "A pack never expires, so credits wait until you need them. A cloud press that returns a note has been used; a press that returned nothing leaves the count where it was."
+      "id": "what-is-sold",
+      "title": "What you are buying",
+      "body": "A purchase adds 20, 45 or 100 note prompts to your balance, paid once. Nothing renews and no second charge follows a first one. The prices and what each one covers are on the [pricing page](/pricing/); this page only covers getting money back."
     },
     {
-      "id": "when-a-pack-is-refunded",
-      "title": "When a pack is refunded",
-      "body": "Write through the [contact form](/contact/) within 14 days of the order with the order date, the pack size and a sentence on what went wrong. A pack whose prompts are all unused is refunded in full, and a partly used pack is refunded for the prompts that are left; the prompts are removed when the money returns."
+      "id": "unused-prompts",
+      "title": "A pack you have not started",
+      "body": "If none of the prompts in a purchase has been spent, ask within 14 days of the charge and the amount is refunded in full. Say which purchase and which pack it was, and write from the address used at checkout so the record can be matched."
     },
     {
-      "id": "a-failed-cloud-note",
-      "title": "A failed cloud note",
-      "body": "When a press returns an error rather than a note, the prompt is put back to your balance. If the balance shows a press that produced nothing, say so in the message and that prompt is restored without a refund."
+      "id": "failed-rewrite",
+      "title": "A rewrite that failed",
+      "body": "A press that ends in an error returns its prompt to your balance, so a blank answer never costs anything. If a press reports success and shows no note, write in with the sentences you typed and the result you expected.",
+      "items": [
+        {
+          "title": "Retried first",
+          "body": "Try the same sentences again once; that press uses one prompt, and a failure again returns it."
+        },
+        {
+          "title": "Then refunded",
+          "body": "If the second press fails the same way, that prompt is refunded to your balance or the money is returned, whichever suits you."
+        }
+      ]
     },
     {
-      "id": "how-the-money-returns",
-      "title": "How the money returns",
-      "body": "A refund goes back to the card the payment was made with, through the same payment provider, and this site can see the same raw facts the buyer can: that it was issued, and nothing about the card. The bank's posting time is the bank's."
+      "id": "wrong-charge",
+      "title": "Duplicate or unexpected charges",
+      "body": "Two charges for one pack, or a charge you do not recognise at all, is refunded once the payment provider confirms it. Send the date, the amount and the last four digits of the card; no card number is ever needed.",
+      "items": [
+        {
+          "title": "Duplicate charge",
+          "body": "The second charge is refunded in full, and the balance keeps only the prompts from the first."
+        },
+        {
+          "title": "Charge with no purchase",
+          "body": "If no balance came with the charge, the full amount comes back and no prompts are taken away."
+        }
+      ]
     },
     {
-      "id": "a-payment-you-do-not-recognise",
-      "title": "A payment you do not recognise",
-      "body": "Send the order date and the amount through the [contact form](/contact/) and the order is checked. If the card was not yours it has been used without permission, and it is worth telling your bank as well."
+      "id": "spent-prompts",
+      "title": "A prompt already used",
+      "body": "Once a rewritten note has been returned, that prompt counts as spent and is not refundable; the note is yours to keep and you can seal it, copy it or throw it away. A note you simply do not like does not qualify, so read the words before you put one behind a door."
+    },
+    {
+      "id": "statutory",
+      "title": "Your legal rights",
+      "body": "Nothing on this page shortens a right consumer law gives you, and where these terms and a statutory right conflict, the right wins.",
+      "items": [
+        {
+          "title": "How the refund arrives",
+          "body": "Back on the card that paid, through the payment provider, once a request is accepted."
+        },
+        {
+          "title": "Time to ask",
+          "body": "Unused packs: 14 days from the charge. Failed rewrites and duplicate charges: any time, because the charge should never have stood."
+        }
+      ]
     }
-  ]
+  ],
+  "faq": [
+    {
+      "question": "Does cancelling end a note prompt purchase?",
+      "answer": "There is nothing to cancel. Note prompts are bought once, never renew and never expire, so there is no recurring charge to stop."
+    },
+    {
+      "question": "Can I move a note prompt to another account?",
+      "answer": "No. The balance belongs to the sign-in used at checkout and cannot be transferred, shared or redeemed for cash."
+    },
+    {
+      "question": "Can I get a refund on a pack I have partly used?",
+      "answer": "Not as a whole. The prompts already spent are final; the prompts left can be refunded on request if the pack was bought by mistake."
+    },
+    {
+      "question": "Why is the address at checkout the one to write from?",
+      "answer": "It is how the purchase record is found. A message from another address takes longer because the order has to be traced by date and amount instead."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Refunds for Friends Advent Calendar",
+    "description": "How note prompt purchases are refunded on Friends Advent Calendar: unused prompts, a failed rewrite, a duplicate charge, and spent prompts.",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Organization",
+      "name": "Friends Advent Calendar"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Friends Advent Calendar",
+      "url": "https://friendsadventcalendartool.com/"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://friendsadventcalendartool.com/refunds/"
+    },
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Friends Advent Calendar",
+      "url": "https://friendsadventcalendartool.com/"
+    }
+  }
 }

@@ -1,44 +1,113 @@
 {
-  "title": "Privacy Policy — Friends Advent Calendar",
-  "description": "What Friends Advent Calendar keeps, what stays in your browser and is never uploaded, how a note prompt order is recorded, and how to have your data deleted.",
-  "h1": "Privacy Policy",
-  "heroText": "This policy covers Friends Advent Calendar, an independent site that builds a December calendar of 24 doors. The calendar you make stays on your device, and the only data that travels is what a note prompt sent to the cloud carries and what a purchase records.",
-  "ctas": [],
+  "title": "Privacy — Friends Advent Calendar",
+  "description": "What Friends Advent Calendar keeps when you build a 24-door calendar, leave a note or buy note prompts: your device, the server, and how to ask for deletion.",
+  "h1": "Privacy at Friends Advent Calendar",
+  "heroText": "Most of what this site does happens inside your own browser. A few things have to leave your device to work: a calendar others can open, a cloud-written note, and a paid prompt balance. This page says exactly what each one involves.",
+  "ctas": [
+    {
+      "label": "Use the calendar tool",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Read the refund policy",
+      "href": "/refunds/",
+      "primary": false
+    }
+  ],
   "sections": [
     {
-      "id": "what-stays-on-your-device",
+      "id": "on-your-device",
       "title": "What stays on your device",
-      "body": "Making the calendar, sealing a note and opening a door all run in your browser, with no account and no counter. The calendar file, the name you give it and the door styles are never uploaded. Nothing is kept on a server unless you buy note prompts or press the paid cloud note button."
+      "body": "A calendar you build from a typed name and one of three door styles is assembled in the browser, and the file that reopens offline with later doors still sealed never leaves it. The share link and the short code you hand to friends point at the version of the calendar the site keeps for opening, not at your file."
     },
     {
-      "id": "what-a-cloud-note-prompt-sends",
-      "title": "What a cloud note prompt sends",
-      "body": "A cloud text generation is the paid side of the site and the only text its server reads. A press sends the one to three sentences a friend typed and returns one note of at most 600 characters; those sentences are used to write that note and are not kept as a profile of the writer."
+      "id": "server-side",
+      "title": "What the server keeps",
+      "body": "Three things are stored so that other people can see them: a calendar's doors and its sealed notes, the reply each friend sent back, and the balance of note prompts you bought. Every cloud-written note also has to pass through the server once, because that is where the words are rewritten."
     },
     {
-      "id": "payments-are-receipts",
-      "title": "Payments and receipts",
-      "body": "The payment provider holds your card details and billing details; this site receives a confirmation that an order was paid, with which pack and how many prompts. Nothing here can charge your card again on its own, because a pack is bought once."
+      "id": "cloud-text",
+      "title": "When a note is rewritten",
+      "body": "You type one to three sentences about a friend; those sentences, the friend's first name if you put one in, and the note that comes back are handled on the server for that one press. Nothing from your device beyond what you typed is sent. Each press uses one note prompt from your balance, so the server also keeps that count.",
+      "items": [
+        {
+          "title": "Kept for the press",
+          "body": "The sentences you typed, sent to a stronger cloud model and not stored after the note is returned."
+        },
+        {
+          "title": "Kept with your purchase",
+          "body": "The number of note prompts left on a purchase, linked to the sign-in you used at checkout."
+        },
+        {
+          "title": "Card details",
+          "body": "Handled by the payment provider. The site never sees or stores a card number."
+        }
+      ]
     },
     {
-      "id": "cookies-and-tracking",
-      "title": "Cookies and tracking",
-      "body": "There are no advertising cookies on this site and no cross-site tracking script. The only cookie is the one that keeps a signed-in buyer signed in, and it holds nothing else. Visits and the steps of building a calendar are counted in aggregate with Microsoft Clarity and Google Analytics: the events carry a fixed step name and a date format, never the calendar's name, a note, door text or a code."
+      "id": "links-and-keys",
+      "title": "Your link and your recoverable key",
+      "body": "The share link is the key to the calendar: anyone holding it can fill an empty door, so it goes only to people meant to be on it. The recoverable key is the separate string that proves a calendar is yours. Keep it somewhere safe and out of the group chat."
     },
     {
-      "id": "your-choices",
-      "title": "Your choices",
-      "body": "Write through the [contact form](/contact/) to see what is held about you, to correct it or to have it deleted. Deleting an account and its order records ends the note prompt balance with it."
+      "id": "deletion",
+      "title": "Deletion and requests",
+      "body": "Ask for a calendar, a note or a purchase record to be deleted through the message form on the [contact page](/contact/), naming the calendar and the door if you know them. Write from the address you signed in with when the request is about a purchase, so the record can be found.",
+      "items": [
+        {
+          "title": "What you can delete yourself",
+          "body": "A calendar built in your browser can be cleared from that device; an offline file is deleted by deleting the file."
+        },
+        {
+          "title": "What needs the form",
+          "body": "Server-stored notes, reply links and purchase records are removed when you ask, and the request is answered on the same thread."
+        }
+      ]
     },
     {
-      "id": "changes",
-      "title": "Changes",
-      "body": "When this policy changes, the new version replaces this page and states what changed. The calendar rules are in the [terms of use](/terms/), and how a purchase is refunded is on the [refunds](/refunds/) page."
-    },
-    {
-      "id": "your-files",
-      "title": "Your Files",
-      "body": "The file this site saves is a calendar file of your own, written on your device and never uploaded. A calendar file you choose to open is read in your browser; nothing about it is sent anywhere, and the site records no file's content or name."
+      "id": "children",
+      "title": "Who this site is not for",
+      "body": "Friends Advent Calendar is written for adults arranging a calendar for adult friends. Do not type a child's full name, address or school into a note, an empty door or a reply, and do not put anything into a note you would not want the calendar owner to read."
     }
-  ]
+  ],
+  "faq": [
+    {
+      "question": "Is my calendar made public anywhere?",
+      "answer": "No. There is no gallery and no listing of calendars. A calendar is reached by its share link or its short code, and the sealed note inside a door stays shut until that door's date arrives."
+    },
+    {
+      "question": "Do I have to give an email address to use the free calendar?",
+      "answer": "No. Building the calendar, filling doors and opening them needs no sign-up and no address. An address is only involved if you buy note prompts, because checkout and the receipt need one."
+    },
+    {
+      "question": "What should never go in a note?",
+      "answer": "Anything you would not want the person opening that door to read, and anything sensitive: passwords, home addresses, phone numbers, bank details. Notes are stored in plain words so the owner can read them, not encrypted end to end."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Privacy at Friends Advent Calendar",
+    "description": "What Friends Advent Calendar keeps when you build a 24-door calendar, leave a note or buy note prompts.",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Organization",
+      "name": "Friends Advent Calendar"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Friends Advent Calendar",
+      "url": "https://friendsadventcalendartool.com/"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://friendsadventcalendartool.com/privacy/"
+    },
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Friends Advent Calendar",
+      "url": "https://friendsadventcalendartool.com/"
+    }
+  }
 }

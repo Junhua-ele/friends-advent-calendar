@@ -6,16 +6,15 @@
     "/images/note-and-sticker.png",
     "/images/twenty-four-doors.png",
     "/images/vision-manifest.json",
-    "/images/entities/cmp-fillers.svg",
-    "/images/entities/cmp-format.svg",
-    "/images/entities/20-note-prompts.svg",
-    "/images/entities/45-note-prompts-best-value.svg",
-    "/images/entities/100-note-prompts.svg",
-    "/images/entities/cmp-doors.svg",
-    "/images/entities/cmp-notes.svg",
-    "/images/entities/cmp-open.svg",
-    "/images/entities/cmp-helper.svg",
-    "/images/entities/cmp-where.svg"
+    "/images/entities/price.svg",
+    "/images/entities/per-prompt.svg",
+    "/images/entities/prompts.svg",
+    "/images/entities/calendars.svg",
+    "/images/entities/shared.svg",
+    "/images/entities/split-4.svg",
+    "/images/entities/split-5.svg",
+    "/images/entities/split-7.svg",
+    "/images/entities/split-12.svg"
   ],
   "missing": []
 }

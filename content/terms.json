@@ -1,49 +1,199 @@
 {
-  "title": "Terms of Use — Friends Advent Calendar",
-  "description": "The rules for a Friends Advent Calendar: how doors open, what a note prompt purchase includes, what is not allowed behind a door, and who is responsible for a note.",
-  "h1": "Terms of Use",
-  "heroText": "These terms cover your use of Friends Advent Calendar: the calendar you build, the notes friends seal, the share link and the code, and the note prompt packs sold on the [pricing page](/pricing/). Using the site means you accept them.",
-  "ctas": [],
+  "title": "Terms — Friends Advent Calendar",
+  "description": "The rules for Friends Advent Calendar: the share link and short code, notes up to 600 characters, doors that open on their December date, fair shares and note prompts.",
+  "h1": "Terms of use for Friends Advent Calendar",
+  "heroText": "These are the rules the calendar runs on, in the same plain words the tool uses. Using the site means agreeing to them.",
+  "ctas": [
+    {
+      "label": "See how refunds work",
+      "href": "/refunds/",
+      "primary": true
+    },
+    {
+      "label": "Build your 24 doors",
+      "href": "/",
+      "primary": false
+    }
+  ],
   "sections": [
     {
-      "id": "building-and-sharing-a-calendar",
+      "id": "the-calendar",
       "title": "Building and sharing a calendar",
-      "body": "You choose the name and one of three door styles, and the site builds 24 doors numbered December 1 to December 24. You share them with the one share link or the ten-character code, and only people you send them to can fill an empty door."
+      "body": "One person builds the calendar from a typed name and one of three door styles, then hands out its share link of at most 300 characters or its ten-character short code. Whoever holds the link or the code can open the calendar and fill an empty door, so it goes by text or group chat only to people who are meant to be on it."
     },
     {
-      "id": "notes-doors-and-keys",
-      "title": "Notes, doors and keys",
-      "body": "A friend writes a note of up to 600 characters, adds one sticker and picks a door. The note stays sealed until its date, because the door opens only on or after that December date, and it fills only when the calendar owner adds the friend's reply link."
+      "id": "notes-and-doors",
+      "title": "Notes, stickers and replies",
+      "body": "A friend's note runs to 600 characters and sits behind the door they chose with one sticker. The reply link they send back is at most 2,000 characters, and it fills that door when the owner opens it. Do not use a door to send abuse, threats, advertising, or anything unlawful; notes that break this rule are removed and the calendar may be hidden."
     },
     {
-      "id": "what-you-may-not-put-behind-a-door",
-      "title": "What you may not put behind a door",
-      "body": "A note must not threaten or harass a person, expose someone's private information, advertise, or contain material you have no right to share. A note that breaks these rules can be removed and the calendar closed."
+      "id": "dates",
+      "title": "When doors open",
+      "body": "Every door has one December date, from the 1st to the 24th, and opens on or after that date and not a minute before. A calendar can be built at any time of year; the doors simply wait for their day.",
+      "items": [
+        {
+          "title": "Filling a door already open",
+          "body": "A door whose date has arrived fills and opens straight away once the note is in."
+        },
+        {
+          "title": "After the 24th",
+          "body": "Every door stays open, and the saved file can be reopened offline with later doors still sealed."
+        }
+      ]
     },
     {
-      "id": "note-prompt-packs",
-      "title": "Note prompt packs",
-      "body": "[Note prompt packs](/pricing/) are charged once at checkout, with no renewal and nothing added later. One press uses one prompt, a pack never expires, and the balance belongs to the account that bought it."
+      "id": "group-size",
+      "title": "Fair shares",
+      "body": "The group size the owner types divides the 24 doors into equal shares, with leftover doors handed out one each, so no friend is short by more than one door, and every empty door has a named person expected to fill it.",
+      "table": {
+        "caption": "How 24 doors split by group size",
+        "columns": [
+          "Group size",
+          "Doors each",
+          "Who gets the leftover"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "4 friends",
+              "6 each",
+              "None — it divides evenly"
+            ],
+            "status": "working",
+            "recordKey": "split-4",
+            "observedAt": "2026-12-03T13:28:56.336Z"
+          },
+          {
+            "cells": [
+              "5 friends",
+              "4 each, plus 4 doors",
+              "The first 4 friends on the order get a fifth"
+            ],
+            "status": "working",
+            "recordKey": "split-5",
+            "observedAt": "2026-12-03T13:28:56.336Z"
+          },
+          {
+            "cells": [
+              "7 friends",
+              "3 each, plus 3 doors",
+              "The first 3 friends on the order get a fourth"
+            ],
+            "status": "working",
+            "recordKey": "split-7",
+            "observedAt": "2026-12-03T13:28:56.336Z"
+          },
+          {
+            "cells": [
+              "12 friends",
+              "2 each",
+              "None — it divides evenly"
+            ],
+            "status": "working",
+            "recordKey": "split-12",
+            "observedAt": "2026-12-03T13:28:56.336Z"
+          }
+        ],
+        "lastCheckedAt": "2026-12-03T13:28:56.336Z"
+      }
     },
     {
-      "id": "your-calendar-your-words",
-      "title": "Your calendar, your words",
-      "body": "A calendar you build and the notes you write stay yours. The site claims no ownership of them and needs no licence to them beyond storing a cloud note long enough to return it to you."
+      "id": "note-prompts",
+      "title": "Note prompts",
+      "body": "Note prompts are a one-time purchase: 20 for $4.99, 45 for $9.99, or 100 for $19.99, sold through Stripe checkout at the [pricing page](/pricing/). Each press of the rewrite spends one prompt, the balance never expires, and it buys no other part of the calendar."
     },
     {
-      "id": "independence",
-      "title": "Independence",
-      "body": "Friends Advent Calendar is an independent site run by its owner. It is not affiliated with, endorsed by or sponsored by any television show, toy line, book or brand, and it sells no calendar that carries another party's trademark."
+      "id": "what-we-do-not-promise",
+      "title": "What this site does not do",
+      "body": "The calendar is not a messaging service, a photo album or a gift shop. It does not deliver anything physically, it holds no photos, and it does not send reminders to friends who have not filled their doors yet — the reminder is a message you send in the group chat.",
+      "items": [
+        {
+          "title": "No physical product",
+          "body": "Nothing is printed, packed or posted. Everything lives in the browser and in the file."
+        },
+        {
+          "title": "No warranty on a cloud note",
+          "body": "A rewritten note is a suggestion written from the words you typed; read it before you seal it behind the door."
+        }
+      ]
     },
     {
-      "id": "limits-and-changes",
-      "title": "Limits and changes",
-      "body": "The site is offered as it is: a file kept only in your browser can be lost if you clear its storage, and no calendar can be recovered from this site alone. These terms may change, and the version on this page is the one that applies."
+      "id": "your-content",
+      "title": "Your words, your responsibility",
+      "body": "You keep whatever you write in a note, a sticker or a reply, and you are responsible for it. By sealing it into a calendar you allow the site to store it and show it to the people holding that calendar's link, and to the owner who opens the door. The notes in an empty door belong to the friends who filled it."
     },
     {
-      "id": "contact-and-related-pages",
-      "title": "Contact and related pages",
-      "body": "Questions about these terms go through the [contact form](/contact/). What the site keeps is set out in the [privacy policy](/privacy/), and refunds are explained on the [refunds page](/refunds/). What to write behind a door, and how long it should be, is on the [what to write guide](/what-to-write/)."
+      "id": "independent-site",
+      "title": "Who runs this, and who it is not",
+      "body": "Friends Advent Calendar is an independent site run by its owner. It is not affiliated with, sponsored by or endorsed by any television studio, broadcaster, toy maker or similarly named calendar site. The name describes the job the tool does for a group of friends, nothing more.",
+      "items": [
+        {
+          "title": "Ending access",
+          "body": "A calendar or note that breaks these rules can be hidden or removed without notice."
+        },
+        {
+          "title": "Changes",
+          "body": "These terms can change; the version on this page applies to the calendar as it is used today."
+        }
+      ]
+    },
+    {
+      "id": "contact-and-law",
+      "title": "Questions and governing terms",
+      "body": "Ask about anything on this page or in the [privacy policy](/privacy/) through the message form on the contact page. Nothing in these terms takes away a right consumer law gives you, and where a rule here conflicts with one, that right stands.",
+      "items": [
+        {
+          "title": "Payment terms",
+          "body": "Buying note prompts is covered by the refund policy beside these terms."
+        },
+        {
+          "title": "Where the rules live",
+          "body": "This page and the privacy page are the whole agreement between you and the site."
+        }
+      ]
     }
-  ]
+  ],
+  "faq": [
+    {
+      "question": "Can I edit a note after it is sealed?",
+      "answer": "No. Once a friend's note and sticker are sealed behind a door, that door holds them as they were sent. Ask the friend to send a fresh reply link if the words need to change."
+    },
+    {
+      "question": "What happens to a door nobody fills?",
+      "answer": "It opens on its date with the sticker and deck extra still inside, and the note space reads as left empty. The rest of the calendar is unaffected, and the person whose door it was can still fill it late."
+    },
+    {
+      "question": "Can two people build one calendar?",
+      "answer": "Only the person holding the recoverable key can open the calendar as its owner. Friends build nothing: they fill their doors through the share link, and each reply link belongs to one door."
+    },
+    {
+      "question": "Is the ten-character code the same as the share link?",
+      "answer": "They point at the same calendar. The code is easier to read out and retype; the link is what a message app makes clickable. Either one lets someone fill an empty door, so treat them with the same care."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Terms of use for Friends Advent Calendar",
+    "description": "The rules for using Friends Advent Calendar: sharing, notes, opening dates, group shares and note prompts.",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Organization",
+      "name": "Friends Advent Calendar"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Friends Advent Calendar",
+      "url": "https://friendsadventcalendartool.com/"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://friendsadventcalendartool.com/terms/"
+    },
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Friends Advent Calendar",
+      "url": "https://friendsadventcalendartool.com/"
+    }
+  }
 }
