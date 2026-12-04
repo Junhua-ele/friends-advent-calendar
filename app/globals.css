@@ -2432,10 +2432,19 @@ main li a:hover,
   font-size: 1rem;
 }
 
-.fab__example {
+.fab__example,
+.seal__example {
   align-self: flex-start;
   min-height: 26px;
   font-size: var(--type-small);
+}
+
+.fab__credit {
+  margin: 0.55rem 0 0;
+  max-width: 62ch;
+  font-size: var(--type-small);
+  line-height: 1.45;
+  color: var(--muted);
 }
 
 .fab .field-error {

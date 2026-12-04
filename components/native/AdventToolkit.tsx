@@ -276,6 +276,20 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
     void build(EXAMPLE.name, EXAMPLE.style);
   }, [build]);
 
+  const useNoteExample = useCallback(() => {
+    setDoorInput(EXAMPLE.door);
+    setSticker(EXAMPLE.sticker);
+    setNote(EXAMPLE.note);
+    setSealProblem("");
+    setReplyLink("");
+    if (!built) {
+      setName(EXAMPLE.name);
+      setStyle(EXAMPLE.style);
+      setNameError("");
+      void build(EXAMPLE.name, EXAMPLE.style);
+    }
+  }, [build, built]);
+
   const copy = useCallback(async () => {
     if (!share) return;
     try {
@@ -508,10 +522,10 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
                 </span>
               </div>
             </div>
-            <button type="button" className="btn btn-primary fab__build" data-jtbd-action="build" onClick={() => void build()}>
+            <button type="button" className="btn btn-primary fab__build build" data-jtbd-action="build" onClick={() => void build()}>
               {S("buildAction", "Build my 24 doors")}
             </button>
-            <button type="button" className="link-quiet fab__example" onClick={useExample}>
+            <button type="button" className="link-quiet fab__example" data-shipsite-example="calendar-builder" onClick={useExample}>
               {S("exampleLabel", "Use an example")}
             </button>
             <p className="field-error" role="alert" data-tool-error>
@@ -534,7 +548,7 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
             className="capability wall"
             data-capability="door-open"
             data-operation="tool-spec"
-            data-state={built ? "success" : "idle"}
+            data-state={openError ? "error" : built ? "success" : "idle"}
           >
             <div className="wall__body" data-tool-output>
               <div className="wall__head">
@@ -542,6 +556,7 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
                 <p className="wall__meta">{built ? "December 1–24" : "Not built yet"}</p>
                 <label className="file-btn wall__open">
                   <input
+                    id="open-file"
                     className="file-input"
                     type="file"
                     data-tool-input="calendar"
@@ -641,7 +656,7 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
                   <button type="button" className="btn btn-quiet" onClick={() => void copy()}>
                     {copied === "ok" ? "Link copied" : copied === "fail" ? "Select the link to copy" : "Copy link"}
                   </button>
-                  <button type="button" className="btn btn-quiet share__save" onClick={save}>
+                  <button type="button" className="btn btn-quiet share__save" data-jtbd-action="save" onClick={save}>
                     Save the calendar file
                   </button>
                 </div>
@@ -657,6 +672,7 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
             data-capability="note-seal"
             data-operation="tool-spec"
             data-state={sealProblem ? "error" : replyLink ? "success" : "idle"}
+            noValidate
             onSubmit={(event) => void seal(event)}
           >
             <p className="fab__col-title">{S("sealTitle", "Seal a note behind a door")}</p>
@@ -726,8 +742,20 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
                 }}
               />
             </div>
-            <button type="submit" className="btn btn-primary seal__btn" aria-busy={sealing || undefined}>
-              {sealing ? S("sealing", "Sealing…") : doorSafe ? `Seal door ${door}` : S("sealAction", "Seal the door")}
+            <button
+              type="submit"
+              className="btn btn-primary seal__btn"
+              data-jtbd-action="seal"
+              aria-busy={sealing || undefined}
+            >
+              {sealing
+                ? S("sealing", "Sealing…")
+                : doorSafe
+                  ? S("sealAction", "Seal door {door}").replace("{door}", String(door))
+                  : S("sealActionIdle", "Seal the door")}
+            </button>
+            <button type="button" className="link-quiet seal__example" data-shipsite-example="note-seal" onClick={useNoteExample}>
+              {S("sealExampleLabel", "Use an example note")}
             </button>
             <p className="field-error" role="alert" data-tool-error>
               {SEAL_MESSAGE[sealProblem]}
@@ -761,6 +789,7 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
             data-capability="note-prompt"
             data-operation="tool-spec"
             data-state={helperFailed ? "error" : helperNote ? "success" : "idle"}
+            noValidate
             onSubmit={(event) => void runHelper(event)}
           >
             <p className="fab__col-title">{S("helperTitle", "Need a hand writing?")}</p>
@@ -779,7 +808,7 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
                 onChange={(event) => setSentences(event.target.value)}
               />
             </div>
-            <button type="submit" className="btn btn-quiet helper__btn" aria-busy={helperBusy || undefined}>
+            <button type="submit" className="btn btn-quiet helper__btn" data-jtbd-action="write-note" aria-busy={helperBusy || undefined}>
               {helperBusy ? S("helperWorking", "Writing your note…") : S("helperAction", "Write a note from my sentences")}
             </button>
             <div className="capability-output helper__out" data-tool-output>
@@ -806,6 +835,10 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
           </form>
         </div>
       </div>
+      <p className="fab__credit" data-shipsite-example-credit>
+        Sample: “The Harper Street lot” — a demo calendar made by this site’s own team, not a real family’s.
+        “Use an example” fills the builder with it.
+      </p>
     </section>
   );
 }
