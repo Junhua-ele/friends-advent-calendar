@@ -195,6 +195,15 @@ export type SiteConfig = {
   ogImage?: string | null;
   brandLogo?: string | null;
   assetPlan?: AssetPlanEntry[];
+  /** The owner's analytics ids, which Shipsite keeps current from the owner's
+   * settings. components/site/AnalyticsTags.tsx renders each one that is
+   * present, on the production build only. */
+  analyticsTags?: {
+    ga4?: string;
+    clarity?: string;
+    cloudflare?: string;
+    plausible?: { src?: string; domain?: string } | null;
+  } | null;
   footerGroups?: { title: string; links: { label: string; href: string }[] }[];
   footerNote?: string | null;
   /** The site's own domain mailbox (hello@domain), set at build once it is live; null before launch. */
