@@ -2,7 +2,7 @@
   "title": "Privacy — Friends Advent Calendar",
   "description": "What Friends Advent Calendar keeps when you build a 24-door calendar, leave a note or buy note prompts: your device, the server, and how to ask for deletion.",
   "h1": "Privacy at Friends Advent Calendar",
-  "heroText": "Most of what this site does happens inside your own browser. A few things have to leave your device to work: a calendar others can open, a cloud-written note, and a paid prompt balance. This page says exactly what each one involves.",
+  "heroText": "Most of what this site does happens inside your own browser. A few things leave your device to work: the calendar's share link, the sentences you send to the note helper, and a paid prompt balance. This page says exactly what each one involves.",
   "ctas": [
     {
       "label": "Use the calendar tool",
@@ -24,7 +24,7 @@
     {
       "id": "server-side",
       "title": "What the server keeps",
-      "body": "Three things are stored so that other people can see them: a calendar's doors and its sealed notes, the reply each friend sent back, and the balance of note prompts you bought. Every cloud-written note also has to pass through the server once, because that is where the words are rewritten."
+      "body": "Three things are stored so that other people can see them: a calendar's doors, the reply each friend sent back, and the balance of note prompts you bought. A sealed note is not one of them: it is sealed in the friend's own browser and travels inside the reply link. Every cloud-written note also has to pass through the server once, because that is where the words are rewritten."
     },
     {
       "id": "cloud-text",
@@ -82,7 +82,7 @@
     },
     {
       "question": "What should never go in a note?",
-      "answer": "Anything you would not want the person opening that door to read, and anything sensitive: passwords, home addresses, phone numbers, bank details. Notes are stored in plain words so the owner can read them, not encrypted end to end."
+      "answer": "Anything you would not want the person opening that door to read, and anything sensitive: passwords, home addresses, phone numbers, bank details. A sealed note is opened only by the calendar owner's own browser; the site never reads the words inside it."
     }
   ],
   "schema": {

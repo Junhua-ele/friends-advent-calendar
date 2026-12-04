@@ -37,7 +37,7 @@
         },
         {
           "title": "After the 24th",
-          "body": "Every door stays open, and the saved file can be reopened offline with later doors still sealed."
+          "body": "Every door stays open through the holidays, and the saved file can be reopened offline at any time."
         }
       ]
     },
@@ -93,8 +93,7 @@
             "recordKey": "split-12",
             "observedAt": "2026-12-03T13:28:56.336Z"
           }
-        ],
-        "lastCheckedAt": "2026-12-03T13:28:56.336Z"
+        ]
       }
     },
     {

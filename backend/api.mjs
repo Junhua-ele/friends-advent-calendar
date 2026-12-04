@@ -340,6 +340,11 @@ async function handlePay(request, env, url) {
       paid: remaining > 0,
       sales_open: salesOpen(env),
       signed_in: Boolean(user),
+      // Every plan's allowances, in the numbers this Worker itself enforces:
+      // cloud_notes_per_calendar is the balance promptsRemaining() decrements on
+      // each cloud-written note, doors_per_calendar is what buildCalendar() makes,
+      // and the prices are the ones handlePay() charges. Nothing here is typed
+      // into the page: /pricing/ reads this answer.
       plans: [
         {
           id: "free",
@@ -347,6 +352,7 @@ async function handlePay(request, env, url) {
           price_usd: 0,
           credits: 0,
           period: "free",
+          limits: { cloud_notes_per_calendar: 0, doors_per_calendar: 24, price_usd: 0 },
           entitlements: FREE_ENTITLEMENTS,
         },
         ...TIERS.map((tier) => ({
@@ -357,9 +363,20 @@ async function handlePay(request, env, url) {
           per_prompt_usd: tier.per_prompt_usd,
           period: tier.period,
           recommended: Boolean(tier.recommended),
+          limits: {
+            cloud_notes_per_calendar: tier.credits,
+            doors_per_calendar: 24,
+            price_usd: tier.price_usd,
+          },
           entitlements: tier.entitlements,
         })),
       ],
+      // The caller's own plan and what is left of it, free included.
+      limits: {
+        cloud_notes_per_calendar: paid ? remaining : 0,
+        cloud_notes_remaining: remaining,
+        doors_per_calendar: 24,
+      },
     });
   }
 
