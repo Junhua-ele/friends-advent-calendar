@@ -1,85 +1,157 @@
-// Product events for the calendar builder: task_start, task_complete and
-// export. Each goes out three ways, so the site's own event route sees it even
-// when a visitor blocks the analytics tags: pushed onto
-// window.__shipsiteEvents, sent to Microsoft Clarity and GA4 only when the tags
-// actually loaded those globals, and POSTed once as JSON to
-// /api/_site/events. Nothing throws when the tag, the network or the route is
-// absent or blocked. Event names and parameters are fixed strings — a
-// visitor's calendar name, notes, door text or code never reaches an event.
+// Product events for the calendar builder, sent the way the site's plan asks
+// (owner-accounts.md, "Events"): a guarded push onto window.__shipsiteEvents,
+// the analytics platforms the page loads (Clarity, GA4, Plausible) when they are
+// there, and a POST to the site's own Worker. Every call is guarded, so a
+// blocked tag, a refused request or a missing route never breaks the tool.
+// Only fixed product words travel: never the calendar's name, a note, a door's
+// text or a code. The site counts in "aggregate" mode, so no visit id is kept
+// anywhere and none is sent.
 
-type ClarityFunction = ((...args: unknown[]) => void) & { q?: unknown[] };
+type Props = Record<string, string | number | boolean>;
 
-type AnalyticsWindow = Window & {
-  clarity?: ClarityFunction;
-  gtag?: (...args: unknown[]) => void;
-  __shipsiteEvents?: unknown[];
-};
+interface QueuedEvent {
+  name: string;
+  path: string;
+  at: string;
+}
 
-export type ProductEvent = "task_start" | "task_complete" | "export";
-
-type EventProps = Record<string, string | number | boolean>;
+declare global {
+  interface Window {
+    clarity?: (...args: unknown[]) => void;
+    gtag?: (...args: unknown[]) => void;
+    plausible?: (...args: unknown[]) => void;
+    __shipsiteEvents?: QueuedEvent[];
+  }
+}
 
 const EVENT_ROUTE = "/api/_site/events";
 
-function emit(name: ProductEvent, params?: EventProps): void {
-  if (typeof window === "undefined") return;
-  const win = window as AnalyticsWindow;
+function time(): string {
   try {
-    const queue = win.__shipsiteEvents ?? (win.__shipsiteEvents = []);
-    queue.push(params ? { name, props: params } : { name });
+    return new Date().toISOString();
   } catch {
-    /* a page that cannot hold the queue still reports through the tags */
+    return "";
   }
-  if (params) {
-    try {
-      if (typeof win.clarity === "function") win.clarity("event", name, params);
-    } catch {
-      /* analytics blocked or broken: the tool keeps working */
-    }
-    try {
-      if (typeof win.gtag === "function") win.gtag("event", name, params);
-    } catch {
-      /* analytics blocked or broken: the tool keeps working */
-    }
-  } else {
-    try {
-      if (typeof win.clarity === "function") win.clarity("event", name);
-    } catch {
-      /* analytics blocked or broken: the tool keeps working */
-    }
-    try {
-      if (typeof win.gtag === "function") win.gtag("event", name);
-    } catch {
-      /* analytics blocked or broken: the tool keeps working */
-    }
-  }
+}
+
+function pagePath(): string {
   try {
-    const body = JSON.stringify({
-      name,
-      path: window.location.pathname,
-      props: params ?? {},
-    });
-    void fetch(EVENT_ROUTE, {
+    return window.location.pathname;
+  } catch {
+    return "";
+  }
+}
+
+function fetchPage(body: string): Promise<Response> | null {
+  try {
+    if (typeof fetch !== "function") return null;
+    return fetch(EVENT_ROUTE, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "Content-Type": "application/json" },
       body,
       keepalive: true,
-    }).catch(() => {
-      /* the route is optional: a failed report never reaches the visitor */
     });
   } catch {
-    /* serialisation or fetch refused: the tool keeps working */
+    return null;
   }
 }
 
-// The visitor started building: the primary start or the example that fills it.
-export function trackTaskStart(): void {
-  emit("task_start");
+function emit(name: string, props: Props, extra?: Record<string, string | number | boolean>): void {
+  const path = pagePath();
+
+  // 1. The page's own queue, readable in the browser and in tests.
+  try {
+    const queue = (window.__shipsiteEvents ??= []);
+    queue.push({ name, path, at: time() });
+  } catch {
+    /* no window (build, a script): nothing to queue */
+  }
+
+  // 2. The analytics platforms the page loads, each only when it is there.
+  try {
+    if (typeof window.clarity === "function") window.clarity("event", name, props);
+  } catch {
+    /* analytics blocked or broken: the tool keeps working */
+  }
+  try {
+    if (typeof window.gtag === "function") window.gtag("event", name, props);
+  } catch {
+    /* analytics blocked or broken: the tool keeps working */
+  }
+  try {
+    if (typeof window.plausible === "function") window.plausible(name, { props });
+  } catch {
+    /* analytics blocked or broken: the tool keeps working */
+  }
+
+  // 3. The site's own table. The response body is always cancelled (or the
+  // beacon sent) so the page still goes network-idle.
+  try {
+    const body = JSON.stringify({ name, path, props: { ...extra, ...props } });
+    const beacon = typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function"
+      ? navigator.sendBeacon(EVENT_ROUTE, new Blob([body], { type: "application/json" }))
+      : false;
+    if (!beacon) {
+      const request = fetchPage(body);
+      if (request) void request.then((r) => r.body?.cancel()).then(() => null, () => null);
+    }
+  } catch {
+    /* serialisation or the network refused: the tool keeps working */
+  }
 }
 
-// The 24 doors exist: the builder's result (calendar) was created.
+export function trackPageView(): void {
+  let entrance = false;
+  try {
+    let referrer = "";
+    try {
+      referrer = typeof document !== "undefined" ? document.referrer : "";
+    } catch {
+      referrer = "";
+    }
+    let otherHost = true;
+    try {
+      const host = window.location.host;
+      otherHost = !referrer || (() => {
+        const url = new URL(referrer);
+        return url.host !== host;
+      })();
+    } catch {
+      otherHost = false;
+    }
+    let reload = false;
+    try {
+      const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+      reload = nav?.type === "reload";
+    } catch {
+      reload = false;
+    }
+    entrance = otherHost && !reload;
+  } catch {
+    entrance = false;
+  }
+  if (entrance) emit("page_view", { entrance: true });
+  else emit("page_view", {});
+}
+
+// The visitor has given a calendar a name and pressed the build button.
+export function trackTaskStart(): void {
+  emit("task_start", {});
+}
+
+// The 24-door calendar exists and is on screen.
 export function trackTaskComplete(): void {
   emit("task_complete", { calendar_created: true });
+}
+
+// The build stopped before a calendar existed.
+export function trackTaskError(reason: string): void {
+  emit("task_error", { reason: reason.slice(0, 40) });
+}
+
+// The visitor's first action after the result was shown.
+export function trackToolJob(next: "play" | "download" | "adjust" | "retry" | "another" | "leave", ms: number): void {
+  emit("tool_job", { next, outcome: "ok", lane: "device", ms: Math.max(0, Math.round(ms)) });
 }
 
 // The calendar file was saved to the visitor's device.
