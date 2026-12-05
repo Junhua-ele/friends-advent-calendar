@@ -17,21 +17,37 @@ export function ContactForm({ labels }: { labels: UiStrings }) {
     const form = event.currentTarget;
     const data = new FormData(form);
     setState("sending");
+    const fields = {
+      email: String(data.get("email") || ""),
+      message: String(data.get("message") || ""),
+      path: window.location.pathname,
+    };
+    const body = JSON.stringify(fields);
     try {
-      const response = await fetch("/api/_site/contact", {
+      let response = await fetch("/api/_site/contact", {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          email: String(data.get("email") || ""),
-          message: String(data.get("message") || ""),
-          path: window.location.pathname,
-        }),
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body,
       });
+      // The site's API answers JSON. A non-JSON answer is the static layer
+      // (a stale build serving the route from its asset cache), not the
+      // Worker, so the message was never stored: send it once more straight
+      // to the site's own Worker, bypassing every cache.
+      if (!(response.headers.get("content-type") ?? "").includes("json")) {
+        response = await fetch(`/api/_site/contact?format=json`, {
+          method: "POST",
+          cache: "no-store",
+          headers: { "content-type": "application/json", accept: "application/json" },
+          body,
+        });
+      }
       const payload = (await response.json().catch(() => null)) as { ok?: boolean } | null;
       if (response.ok && payload?.ok) {
         setState("sent");
         form.reset();
       } else {
+        // Nothing was stored: keep the words the visitor typed so a retry
+        // does not lose the message.
         setState("failed");
       }
     } catch {

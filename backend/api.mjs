@@ -407,6 +407,26 @@ async function handlePay(request, env, url) {
   return null;
 }
 
+// Which optional contact columns this database has; cached per DB binding so a
+// message insert costs one statement, not a schema read on every send.
+const contactColumnCache = new WeakMap();
+
+async function contactColumns(db) {
+  const cached = contactColumnCache.get(db);
+  if (cached) return cached;
+  const columns = new Set();
+  try {
+    const info = await db.prepare("PRAGMA table_info(shipsite_contact_messages)").all();
+    for (const row of info?.results ?? []) columns.add(String(row.name));
+  } catch {
+    // Unknown schema: write only the columns every version has.
+  }
+  // The insert below reads columns.size to pick its fields; an empty set means
+  // the pragma could not answer, so cache that too and write the core columns.
+  contactColumnCache.set(db, columns);
+  return columns;
+}
+
 async function handleSite(request, env, url) {
   if (url.pathname === "/api/_site/contact" || url.pathname === "/api/contact") {
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
@@ -416,9 +436,47 @@ async function handleSite(request, env, url) {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ ok: false, error: "email_invalid" }, 400);
     if (message.length < 5) return json({ ok: false, error: "message_missing" }, 400);
     if (!env.DB) return json({ ok: false, error: "db_not_configured" }, 503);
-    await env.DB.prepare("INSERT INTO shipsite_contact_messages (id, email, message, path, created_at) VALUES (?, ?, ?, ?, ?)")
-      .bind(randomId("msg_"), email, message, String(data.path ?? "").slice(0, 200), new Date().toISOString())
-      .run();
+    const name = String(data.name ?? "").trim().slice(0, 200);
+    const payload = JSON.stringify({ name, email, message });
+    const columns = await contactColumns(env.DB);
+    // The row is the record: email and message are always written, the JSON
+    // payload (name, email, message) and the optional name column too when the
+    // database has them, so the owner's inbox reads the same message either way.
+    const fields = ["id", "email", "message", "path", "created_at"].concat(
+      columns.has("payload") ? ["payload"] : [],
+      columns.has("name") ? ["name"] : [],
+    );
+    const values = [randomId("msg_"), email, message, String(data.path ?? "").slice(0, 200), new Date().toISOString()].concat(
+      columns.has("payload") ? [payload] : [],
+      columns.has("name") ? [name] : [],
+    );
+    const insert = (fieldNames) =>
+      env.DB.prepare(`INSERT INTO shipsite_contact_messages (${fieldNames.join(", ")}) VALUES (${fieldNames.map(() => "?").join(", ")})`)
+        .bind(...values.slice(0, fieldNames.length))
+        .run();
+    try {
+      await insert(fields);
+    } catch (firstError) {
+      // A send is never dropped silently: if the table or one of the optional
+      // columns is missing (a database older than the migration, or a new one
+      // that never ran it), create the table / retry with the core columns,
+      // then report the real error when even that fails.
+      console.error("contact-insert-retry", fields.join(","), firstError?.message ?? firstError);
+      contactColumnCache.delete(env.DB);
+      try {
+        await insert(["id", "email", "message", "path", "created_at"]);
+      } catch (secondError) {
+        await env.DB.prepare(
+          "CREATE TABLE IF NOT EXISTS shipsite_contact_messages (id TEXT PRIMARY KEY, email TEXT NOT NULL, message TEXT NOT NULL, name TEXT, path TEXT, payload TEXT, created_at TEXT NOT NULL)",
+        ).run();
+        try {
+          await insert(["id", "email", "message", "path", "created_at"]);
+        } catch (thirdError) {
+          console.error("contact-insert-failed", thirdError?.message ?? thirdError);
+          return json({ ok: false, error: "message_not_stored" }, 500);
+        }
+      }
+    }
     return json({ ok: true, stored: true });
   }
 
@@ -434,9 +492,21 @@ async function handleSite(request, env, url) {
     }
     if (!env.DB) return new Response(null, { status: 204 });
     const props = data.props && typeof data.props === "object" ? JSON.stringify(data.props).slice(0, 2000) : null;
-    await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(randomId("evt_"), name, String(data.path ?? "").slice(0, 200), props, new Date().toISOString(), String(data.sid ?? "").slice(0, 40) || null)
-      .run();
+    const insert = () =>
+      env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
+        .bind(randomId("evt_"), name, String(data.path ?? "").slice(0, 200), props, new Date().toISOString(), String(data.sid ?? "").slice(0, 40) || null)
+        .run();
+    try {
+      await insert();
+    } catch (error) {
+      // A page's analytics must never fail it: if the table is missing (a
+      // database whose migration has not run), create it once and retry.
+      console.error("events-insert-retry", error?.message ?? error);
+      await env.DB.prepare(
+        "CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT, props TEXT, occurred_at TEXT NOT NULL, sid TEXT)",
+      ).run();
+      await insert();
+    }
     return new Response(null, { status: 204 });
   }
 
