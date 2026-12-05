@@ -32,7 +32,7 @@
         },
         {
           "title": "The memory",
-          "body": "Skeleton: “[Place], [the small detail nobody else remembers] — I still think about it every [season].” Filled in: “That caravan in Filey, the kettle with the broken spout — I still think about it every November.”"
+          "body": "Skeleton: “[Place], [one strange thing about it] — I still think about it every [season].” Filled in: “That caravan in Filey, the kettle with the broken spout — I still think about it every November.”"
         },
         {
           "title": "The promise",
@@ -119,7 +119,7 @@
     {
       "id": "three-prompt-sentences",
       "title": "Three prompt sentences to send every friend",
-      "body": "When you hand out the doors, send the same three starters with the share link. Each one is answerable in a single sentence, which is all a door needs, and the friend fills two blanks instead of facing an empty page. It is also the shortest fix for friends advent calendar note ideas: the sentence already sounds like them.\n\nThe shared secret: “Nobody else in this calendar knows about [the mishap] and [the object] — we take that to the grave.” The friend supplies two things only they could know and the sentence does the rest.\n\nThe memory: “[Place], [the detail nobody else remembers] — I still think about it every [season].” The place makes it a picture; the detail nobody else remembers is what stops the note being a postcard.\n\nThe promise: “Next time we are in [place], the [thing] is on me.” For the friend who is better at saying what happens next than at recalling what happened before."
+      "body": "When you hand out the doors, send the same three starters with the share link. Each one is answerable in a single sentence, which is all a door needs, and the friend fills two blanks instead of facing an empty page. It is also the shortest fix for friends advent calendar note ideas: the sentence already sounds like them.\n\nThe shared secret: “Nobody else in this calendar knows about [the mishap] and [the object] — we take that to the grave.” The friend supplies two things only they could know and the sentence does the rest.\n\nThe memory: “[Place], [the detail nobody else remembers] — I still think about it every [season].” The place makes it a picture; the second blank is where the note earns the door.\n\nThe promise: “Next time we are in [place], the [thing] is on me.” For the friend who is better at saying what happens next than at recalling what happened before."
     },
     {
       "id": "three-kinds-of-friend",
