@@ -26,7 +26,7 @@ async function recordEvent(env, request, name, props = {}) {
       "INSERT OR IGNORE INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)",
     )
       .bind(
-        crypto.randomUUID(),
+        randomId("evs_", 12),
         name,
         url.pathname,
         JSON.stringify(props),
@@ -486,12 +486,13 @@ async function handlePay(request, env, url) {
           .bind(userSub, credits, now)
           .run();
       }
-      if (insert?.meta?.changes) {
-        await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
-          .bind(randomId("evt_"), "purchase", "/api/pay/webhook", JSON.stringify({ tier: tierId, amount_usd: paid }), now, null)
-          .run()
-          .catch(() => {});
-      }
+      // The funnel's last step: the provider reported this checkout paid, once
+      // per checkout (the delivery id is de-duplicated above). Only the plan id
+      // and the amount travel, never a name, an email or a code.
+      await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
+        .bind(randomId("evs_", 12), "checkout_completed", "/api/pay/webhook", JSON.stringify({ plan: tierId, amount_usd: paid }), now, null)
+        .run()
+        .catch(() => {});
       handled = "purchase";
     } else if (type === "refund.succeeded" && tierId) {
       const refunded = amountUsd(data?.refundedAmount ?? data?.chargedAmount ?? data?.amount) ?? 0;

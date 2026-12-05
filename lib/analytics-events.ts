@@ -165,3 +165,60 @@ export function trackExport(): void {
 export function trackBuyIntent(where: "home" | "pricing"): void {
   emit("buy_intent", { where });
 }
+
+// A card sells instead of showing the result. The card says which moment it
+// answers with data-shipsite-moment (wait, limit, result, export, return or page)
+// and which offer with data-shipsite-offer; only those two fixed words and the
+// path travel.
+export function trackPaywallShown(moment: string, offer: string): void {
+  emit("paywall_shown", { moment: offer ? moment : moment, where: moment });
+}
+
+// The pricing page (or an offer card) put its prices in front of the visitor.
+export function trackPriceView(where: string): void {
+  emit("price_view", { where });
+}
+
+let delegateInstalled = false;
+
+// One listener for every paywall card on the page: a card that appears later is
+// reported too, once per card per page view.
+export function installFunnelDelegate(): void {
+  if (delegateInstalled) return;
+  try {
+    if (typeof document === "undefined") return;
+    delegateInstalled = true;
+    const seen = new WeakSet<Element>();
+    const report = (node: Element) => {
+      const card = node.closest("[data-shipsite-paywall]");
+      if (!card || seen.has(card)) return;
+      seen.add(card);
+      const moment = (card.getAttribute("data-shipsite-moment") || "page").slice(0, 24);
+      const offer = (card.getAttribute("data-shipsite-offer") || "").slice(0, 40);
+      emit("paywall_shown", offer ? { moment, offer } : { moment });
+    };
+    const scan = () => {
+      try {
+        document.querySelectorAll("[data-shipsite-paywall]").forEach(report);
+      } catch {
+        /* nothing to report */
+      }
+    };
+    document.addEventListener(
+      "click",
+      (event) => {
+        try {
+          const target = event.target as Element | null;
+          if (target && typeof target.closest === "function") report(target);
+        } catch {
+          /* the click still works */
+        }
+      },
+      { capture: true },
+    );
+    new MutationObserver(() => scan()).observe(document.documentElement, { childList: true, subtree: true });
+    scan();
+  } catch {
+    /* a page without observers keeps working */
+  }
+}

@@ -9,7 +9,7 @@
 // name, a price, a note or a code.
 
 import { useEffect, type ReactNode } from "react";
-import { trackBuyIntent } from "../../lib/analytics-events";
+import { trackBuyIntent, trackPriceView, installFunnelDelegate } from "../../lib/analytics-events";
 
 function isBuyControl(node: Element): boolean {
   const control = node.closest("a, button");
@@ -31,6 +31,14 @@ export function BuyIntent({ where, children }: { where: "home" | "pricing"; chil
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
+  }, [where]);
+  // The site's whole selling funnel (price shown, buy clicked, checkout reached)
+  // is reported from this one place, which every page that sells mounts.
+  useEffect(() => {
+    installFunnelDelegate();
+  }, [where]);
+  useEffect(() => {
+    trackPriceView(where);
   }, [where]);
   return <>{children}</>;
 }
