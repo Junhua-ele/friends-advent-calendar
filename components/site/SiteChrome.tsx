@@ -113,6 +113,9 @@ export function SiteFooter({ config }: { config: SiteConfig }) {
           <span>
             {t.doorCountLabel} · {t.monthName}
           </span>
+          <a href="https://shipsite.ai" rel="noopener">
+            Made with ShipSite.ai
+          </a>
         </div>
       </div>
     </footer>
