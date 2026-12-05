@@ -2,7 +2,7 @@
   "title": "Friends Advent Calendar: 24 Doors Your Friends Fill",
   "description": "Make a Friends Advent Calendar free in your browser: 24 doors your friends fill with a note and a sticker, one share link and a ten-character code. No sign-up.",
   "h1": "Friends Advent Calendar: 24 Doors Your Friends Fill",
-  "heroText": "Build 24 doors, send one link, and your friends put a short note and a sticker behind a door of their choosing. Each door stays shut until its December date, so the mornings arrive one at a time. It runs in your browser with no account and no download, and the whole calendar saves to one file you can open offline.",
+  "heroText": "24 doors, one link, one note and a sticker behind each door, opened one morning at a time.",
   "ctas": [
     {
       "label": "Create my 24 doors",
@@ -97,9 +97,99 @@
       }
     },
     {
+      "id": "group-chat-link",
+      "title": "Send one link into the group chat",
+      "body": "An Advent calendar group chat link is the whole invitation. Build the calendar, press the button that copies the one link the builder makes, and paste it into the family group, the office channel or the thread with your friends; everyone who opens it lands on the same 24 doors. A link fits in one chat message, so it is the whole advent calendar share link you need: nothing to install and nothing to join. The [four steps from an empty calendar to December mornings](/how-it-works/) are the same whatever chat you send it to.",
+      "items": [
+        {
+          "title": "Send it in one message",
+          "body": "Send advent calendar link to friends once in the chat, and let the chat pass it on: one friend forwards the same message to another, and you never message 24 people one at a time."
+        },
+        {
+          "title": "Pick the chat the group already reads",
+          "body": "The family group, the office channel or the school-gate thread all work. A calendar sent to the chat everyone already checks gets filled faster than one sent by private message."
+        }
+      ],
+      "steps": [
+        {
+          "title": "Give the calendar a name and a door style in the builder above",
+          "body": "The name is what friends see at the top of the page, and the style sets how the 24 doors look when they open the link."
+        },
+        {
+          "title": "Press the button that copies the share link",
+          "body": "Pressing Copy link puts the link on your clipboard in one step. Then press Save calendar file and keep that file on this device: it is what opens the notes friends write back on the same browser."
+        },
+        {
+          "title": "Paste it into the chat with one line of explanation",
+          "body": "\"Pick a door, write something, and I will open them in December\" is enough; the page explains the rest the moment they open it."
+        }
+      ]
+    },
+    {
+      "id": "friend-view",
+      "title": "What a friend sees when they open it",
+      "body": "A friend who taps the Advent calendar share link in the chat gets a page with 24 numbered doors and your calendar's name across the top, with nothing else to read first. No account page, no email form and no app store: they tap a door that is still free, write a short note, add a sticker and press seal.",
+      "items": [
+        {
+          "title": "The doors, before anything else",
+          "body": "Doors already taken by someone else are marked, so a friend of the first minute and a friend who opens the link a week later both see at once which mornings are free."
+        },
+        {
+          "title": "The note, written and sealed where they are",
+          "body": "A note is a few lines of their own writing. Sealing it writes the note out as its own reply link, and a friend who sends that link back to you in the chat is how the note reaches your browser."
+        },
+        {
+          "title": "Nothing about the other friends",
+          "body": "The link carries the calendar, not a list of who joined. A friend sees the free doors, not the names or the notes of everyone else."
+        }
+      ]
+    },
+    {
+      "id": "ten-character-code",
+      "title": "The ten-character code when the link fails",
+      "body": "Chat apps sometimes cut a long link, and a link broken in the middle opens nothing. That is what the ten-character code is for. Every calendar has a short code as well as a share link, and the builder shows both beside each other; a code survives a message that cuts a link in two, and the owner of the same calendar can rebuild it from the name and style it was made with.",
+      "items": [
+        {
+          "title": "Where the code is",
+          "body": "The builder shows the code next to the share link as soon as the calendar exists. Copy both when you send the calendar, so the code is in the chat before anyone needs it."
+        },
+        {
+          "title": "When to give it out",
+          "body": "Send it if a friend says the link opened a blank page or an error: it means the message cut the link. One code in the chat, and everyone who missed it can still take a door."
+        },
+        {
+          "title": "Not a way in on its own",
+          "body": "The code names the calendar; it does not carry the notes. Only the owner's saved calendar file opens the notes friends seal, so keep that file if you want to read them in December."
+        }
+      ]
+    },
+    {
+      "id": "which-door",
+      "title": "Which door each friend can take, and when",
+      "body": "Doors are first come, first served. Once a friend seals a note behind December 14, that morning is taken, and the rest of the chat sees December 14 closed. Nobody has to agree on a rota before the calendar goes out.",
+      "items": [
+        {
+          "title": "One door each is plenty",
+          "body": "A chat of 24 or more leaves one morning each. A smaller group can take two or three doors to itself, or leave the doors nobody takes to the person who posts last."
+        },
+        {
+          "title": "Every door waits for its own date",
+          "body": "A name behind December 21 stays hidden until the 21st, whoever is holding the link. Each morning shows one door's note and sticker and nothing further ahead."
+        },
+        {
+          "title": "Latecomers still get a morning",
+          "body": "Start the calendar after December 1 and every door whose date has passed opens at once; the doors still ahead stay sealed until their morning."
+        }
+      ]
+    },
+    {
       "id": "close",
       "title": "Start your calendar now",
-      "body": "Your first door takes a minute to set up and stays sealed until its date."
+      "body": "Your first door takes a minute to set up and stays sealed until its date.",
+      "cta": {
+        "label": "Build my 24 doors",
+        "href": "#tool"
+      }
     }
   ],
   "faq": [

@@ -5,6 +5,7 @@
 
 import * as ToolModule from "./AdventToolkit";
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
+import { BuyIntent } from "../site/BuyIntent";
 import { Faq, RichText, Sections } from "./PageParts";
 import { uiStringsFor } from "../../lib/ui-strings";
 import type { SiteConfig } from "../../lib/site-config";
@@ -36,7 +37,7 @@ export function HomePage({ content, config }: { route?: unknown; content?: AnyPr
     : "";
 
   return (
-    <>
+    <BuyIntent where="home">
       <SiteHeader config={cfg} currentPath="/" />
       <main id="main">
         <div className="wrap">
@@ -71,7 +72,7 @@ export function HomePage({ content, config }: { route?: unknown; content?: AnyPr
               <h2>{closing.title}</h2>
               <RichText text={closing.body} />
               <a className="btn btn-primary" href="#tool">
-                {strings.buildAction}
+                {closing.cta?.label ?? strings.buildAction}
               </a>
             </section>
           ) : null}
@@ -83,6 +84,6 @@ export function HomePage({ content, config }: { route?: unknown; content?: AnyPr
         </div>
       </main>
       <SiteFooter config={cfg} />
-    </>
+    </BuyIntent>
   );
 }

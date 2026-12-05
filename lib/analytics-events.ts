@@ -158,3 +158,10 @@ export function trackToolJob(next: "play" | "download" | "adjust" | "retry" | "a
 export function trackExport(): void {
   emit("export", { format: "json" });
 }
+
+// The visitor pressed a buy, upgrade or price call to action, on the home or
+// the pricing page. One fixed event name and one fixed word for the page it sits
+// on: never a plan name, an amount, a note or a code.
+export function trackBuyIntent(where: "home" | "pricing"): void {
+  emit("buy_intent", { where });
+}

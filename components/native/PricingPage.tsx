@@ -5,6 +5,7 @@
 
 import type { ReactNode } from "react";
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
+import { BuyIntent } from "../site/BuyIntent";
 import { DataTable, Faq, RichText } from "./PageParts";
 import { uiStringsFor } from "../../lib/ui-strings";
 import type { SiteConfig } from "../../lib/site-config";
@@ -21,8 +22,8 @@ type Pack = {
 
 const PACKS: Pack[] = [
   { id: "prompts-20", credits: 20, amount: "$4.99", per: "$0.25" },
-  { id: "prompts-45", credits: 45, amount: "$9.99", per: "$0.22" },
-  { id: "prompts-100", credits: 100, amount: "$19.99", per: "$0.20", bestValue: true },
+  { id: "prompts-45", credits: 45, amount: "$9.99", per: "$0.22", bestValue: true },
+  { id: "prompts-100", credits: 100, amount: "$19.99", per: "$0.20" },
 ];
 
 export function PricingPage({ content, config }: { route?: unknown; content?: AnyProps; config?: SiteConfig }): ReactNode {
@@ -36,7 +37,7 @@ export function PricingPage({ content, config }: { route?: unknown; content?: An
   const planItems: AnyProps[] = Array.isArray(plans?.items) ? plans.items : [];
 
   return (
-    <>
+    <BuyIntent where="pricing">
       <SiteHeader config={cfg} currentPath="/pricing/" />
       <main id="main">
         <div className="wrap">
@@ -121,6 +122,6 @@ export function PricingPage({ content, config }: { route?: unknown; content?: An
         </div>
       </main>
       <SiteFooter config={cfg} />
-    </>
+    </BuyIntent>
   );
 }
