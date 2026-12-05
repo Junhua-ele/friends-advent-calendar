@@ -42,7 +42,7 @@
       "copyContractRef": "copy:bd225f2375bc18f4b92041be8ddba6aec9ef0959d9b9b0cfc75812e025ddbf22",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-04"
+      "lastModified": "2026-12-05"
     },
     {
       "path": "/pricing/",
@@ -71,7 +71,7 @@
       "copyContractRef": "copy:5b66a0169152d10b2dc80d486f99e928817e4264b560eefeb5edad59ac4b4e41",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-04"
+      "lastModified": "2026-12-05"
     },
     {
       "path": "/about/",
@@ -221,7 +221,7 @@
       "description": "Not sure what to put behind each door? Three short note templates — a joke, a memory, a plan — plus length rules and coworker lines. Build your 24 doors free.",
       "index": true,
       "navLabel": "What to write",
-      "lastModified": "2026-12-04",
+      "lastModified": "2026-12-05",
       "canonical": "/what-to-write/"
     }
   ],
