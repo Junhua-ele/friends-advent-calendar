@@ -1,7 +1,7 @@
 {
   "title": "What to Write in a Friends Advent Calendar: 24 Doors",
   "description": "Not sure what to put behind each door? Three short note templates — a joke, a memory, a plan — plus length rules and coworker lines. Build your 24 doors free.",
-  "lastUpdated": "2026-12-03",
+  "lastUpdated": "2026-12-05",
   "h1": "What to write behind each door — and how long it should be",
   "heroText": "The calendar is built, the group has the link, and twenty-four blank doors are looking back at you. This is not a pile of greetings to copy — it is three sentence skeletons, a length rule and a few habits that keep a filled calendar from reading like a checklist.",
   "ctas": [
@@ -77,6 +77,117 @@
       "id": "saccharine",
       "title": "Stopping short of saccharine",
       "body": "Fewer exclamation marks. No three-part lists that build to a flourish — “the trips, the tears, the terrible karaoke” announces its own shape and the reader stops believing it. One plain sentence lands harder than three grand ones, and short Christmas notes for friends survive being reread on the twenty-fourth precisely because they did not try so hard."
+    },
+    {
+      "id": "why-twenty-four-writers",
+      "title": "Why a friends calendar wants twenty-four different writers",
+      "body": "One person filling every door is a diary with a countdown on it. Twenty-four friends filling it is the year as the group remembers it: a new voice each morning, stories arriving in fragments. What to write in a friends advent calendar is therefore not a theme you pick but a roster you hand out.",
+      "items": [
+        {
+          "title": "Ideas do not travel",
+          "body": "The tent and the goose only works between the two people who were there — anyone else reading it is standing outside a conversation. A note written by a friend for a friend carries its own context with it, which is why one person writing all twenty-four has to invent context for twenty-three of them, and it shows."
+        },
+        {
+          "title": "Hand each door to the one person with something specific to say",
+          "body": "You do not need twenty-four writers who are all good at writing. You need twenty-four doors each given to someone who has one concrete thing to say: the friend who lent them a van, the one who sat through the haircut, the one who still owes them a coffee from March."
+        }
+      ]
+    },
+    {
+      "id": "which-door-for-whom",
+      "title": "Which door goes to which friend",
+      "body": "Pair deliberately, not by drawing names. The order of the doors is half the writing: what a friend can say on December 2 is not what they can say on December 24.",
+      "items": [
+        {
+          "title": "Doors 1 to 7: the close, funny, specific friends",
+          "body": "The first week sets the tone for everything after it. Give the early doors to the friends who are tight with the person, funny by instinct and quick with a detail — the ones who will get the calendar started instead of leaving it hanging for a week."
+        },
+        {
+          "title": "Doors 23 and 24: the running joke or the oldest story",
+          "body": "By the twenty-third note, a note that introduces two people or explains itself falls flat. Save the doors for the running joke that has been going for years, or the oldest story the whole group already knows the shape of."
+        },
+        {
+          "title": "The friend who freezes goes next to their closest friend",
+          "body": "Someone who is nervous about writing is not helped by a door in the middle of nowhere. Put them the day before or after the friend they talk to most, so they can copy the register of a note they have just read."
+        },
+        {
+          "title": "One writer per door, twenty-four different people",
+          "body": "Two doors from the same writer is a diary creeping back in. Keep a list next to the door numbers until every name is used once."
+        }
+      ]
+    },
+    {
+      "id": "three-prompt-sentences",
+      "title": "Three prompt sentences to send every friend",
+      "body": "When you hand out the doors, send the same three starters with the share link. Each one is answerable in a single sentence, which is all a door needs, and the friend fills two blanks instead of facing an empty page. It is also the shortest fix for friends advent calendar note ideas: the sentence already sounds like them.\n\nThe shared secret: “Nobody else in this calendar knows about [the mishap] and [the object] — we take that to the grave.” The friend supplies two things only they could know and the sentence does the rest.\n\nThe memory: “[Place], [the detail nobody else remembers] — I still think about it every [season].” The place makes it a picture; the detail nobody else remembers is what stops the note being a postcard.\n\nThe promise: “Next time we are in [place], the [thing] is on me.” For the friend who is better at saying what happens next than at recalling what happened before."
+    },
+    {
+      "id": "three-kinds-of-friend",
+      "title": "Coworkers, old friends, neighbours: three different notes",
+      "body": "The three starters hold for every relationship; the detail is what changes. In all three cases the length stays one or two sentences with one concrete detail — the detail is the note, the rest is wrapping.",
+      "items": [
+        {
+          "title": "Coworkers: what everyone shared",
+          "body": "No sentiment, one plain sentence. The stand-up that never started on time, the printer nobody fixed, the lunch order that arrived wrong every Friday. Write it to the team, not to the person's inner life."
+        },
+        {
+          "title": "Old friends: the detail nobody else in the group witnessed",
+          "body": "Not the holiday everyone went on — the hour of it that only the two of you saw. That is the whole advantage of an old friend: their detail is invisible to the rest of the calendar."
+        },
+        {
+          "title": "Neighbours: something local and small",
+          "body": "Bin day, the shared wall, the cat that visits both gardens. Small is the point; a neighbour's note that tries to be a big one reads like a card from an estate agent."
+        }
+      ]
+    },
+    {
+      "id": "collect-before-assigning",
+      "title": "Collect the sentences first, assign the doors second",
+      "body": "The usual failure is twenty-four people writing at once. Four of them write the same thing, two of them write about the same night out, and the calendar opens on December 8 with a duplicate. Ask for one sentence and one concrete detail before any date is handed out. Read the answers together, then assign the doors.",
+      "items": [
+        {
+          "title": "Duplicates surface at collection, not on the morning",
+          "body": "Two sentences about the same trip are obvious side by side and invisible a week apart. Collected first, one friend is asked for their second-best memory, which is usually better than the obvious one anyway."
+        },
+        {
+          "title": "Order the notes so a joke is answered the same week",
+          "body": "With the sentences in front of you, you can place a note that sets something up near the note that pays it off. A running joke answered three weeks later is a footnote; answered on the Thursday, it is the best morning of the calendar. This is where what to put behind each door stops being a writing problem and becomes an ordering problem you can settle in one sitting."
+        }
+      ]
+    },
+    {
+      "id": "when-a-friend-freezes",
+      "title": "When a friend cannot find the words",
+      "body": "It will happen, usually the evening before their door. Never resend a blank door: the same empty page is what froze them the first time.",
+      "items": [
+        {
+          "title": "Send three questions instead of a second request",
+          "body": "A place, a mishap, a promise. Short answers are enough: three half-sentences give you something to draft from, and you can write the note and send it back for their yes."
+        },
+        {
+          "title": "If they have sentences but cannot shape them",
+          "body": "Point them at the [note prompt packs](/pricing/), which turn what they already typed into one note of up to 600 characters. The rest of the calendar stays free: the doors, the share link and every morning's opening cost nothing."
+        }
+      ]
+    },
+    {
+      "id": "put-the-words-in",
+      "title": "Then put the words into the calendar",
+      "body": "This guide is the reading half. The writing happens in the calendar, where each note lands behind its own door.",
+      "steps": [
+        {
+          "title": "Build the doors first",
+          "body": "Name the calendar and open your [24 doors](/) — it is free and takes about a minute."
+        },
+        {
+          "title": "Send the share link and its ten-character code",
+          "body": "One link in the group chat, and the code in case a link gets buried in the scroll."
+        },
+        {
+          "title": "Let each friend open their own door",
+          "body": "They type their note and add one sticker, which is the whole job. Nothing opens before its December date, so the calendar stays unopened until someone asks."
+        }
+      ]
     }
   ],
   "faq": [

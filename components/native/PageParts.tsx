@@ -132,7 +132,7 @@ export function SectionBlock({ section, heading = "h2" }: { section: Loose; head
             return (
               <li className="item" key={index}>
                 {title ? <h3>{title}</h3> : null}
-                {body ? <p>{body}</p> : null}
+                {body ? <RichText text={body} /> : null}
               </li>
             );
           })}
@@ -147,7 +147,7 @@ export function SectionBlock({ section, heading = "h2" }: { section: Loose; head
               <li className="step" key={index}>
                 <span className="step__n">{index + 1}</span>
                 <h3 className="step__title">{String(title).replace(/^\d+\.\s*/, "")}</h3>
-                {body ? <p>{body}</p> : null}
+                {body ? <RichText text={body} /> : null}
               </li>
             );
           })}
