@@ -229,6 +229,47 @@ img {
   color: var(--text);
 }
 
+.site-signin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 40px;
+  padding: 0 0.875rem;
+  border: 1.5px solid var(--edge);
+  border-radius: var(--radius-control);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.site-signin:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.site-signin__who {
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.site-signin__out {
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.site-signin__out:hover {
+  color: var(--accent);
+}
+
 .menu-toggle {
   display: none;
   align-items: center;

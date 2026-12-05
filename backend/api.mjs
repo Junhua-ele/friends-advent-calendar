@@ -1,3 +1,5 @@
+import { amountUsd, createCheckout, paymentKeys, tierForOrder, verifyWebhook, webhookPublicKey } from "./payments.mjs";
+
 // The site's own API. Everything here is the site's code: the calendar and its
 // doors are built in the visitor's browser and need no server at all, so the
 // server holds only the four things a browser cannot: a sign-in session, the
@@ -387,7 +389,18 @@ async function handlePay(request, env, url) {
       if (wantsJson(request)) return json({ error: "sign_in_required" }, 401);
       return redirect(`/api/auth/google/start?next=${encodeURIComponent(`/api/pay/checkout?plan=${tier}`)}`, 302);
     }
-    return json({ error: "payment_provider_not_configured", detail: "The payment provider's products for these packs are not set up yet." }, 503);
+    const checkout = await createCheckout(env, origin(request), { tierId: tier, user });
+    if (checkout.error === "payment_not_configured") {
+      return json({ error: "payment_provider_not_configured", detail: "The payment platform's keys are not on this Worker yet." }, 503);
+    }
+    if (checkout.error === "unknown_plan") return json({ error: "unknown_plan" }, 400);
+    if (checkout.error || !checkout.url) {
+      console.error("checkout-failed", checkout.error, checkout.status ?? "", JSON.stringify(checkout.data ?? {}).slice(0, 400));
+      if (wantsJson(request)) return json({ error: "checkout_failed" }, 502);
+      return redirect("/pricing/?checkout=failed", 302);
+    }
+    if (wantsJson(request)) return json({ checkout_url: checkout.url });
+    return redirect(checkout.url, 302);
   }
 
   if (path === "/api/pay/return") {
@@ -398,10 +411,84 @@ async function handlePay(request, env, url) {
     return redirect("/contact/", 302);
   }
 
+  if (path === "/api/pay/status") {
+    const keys = paymentKeys(env);
+    return json({ keysBound: Boolean(keys), mode: keys?.mode ?? "test" });
+  }
+
   if (path === "/api/pay/webhook" && request.method === "POST") {
-    // No webhook is registered while the site is free first; nothing may be
-    // granted from a call the site cannot verify.
-    return json({ error: "sales_not_open" }, 409);
+    // Nothing is granted from a call the site cannot verify.
+    const keys = paymentKeys(env);
+    const mode = keys?.mode ?? "live";
+    const raw = await request.text();
+    const signature =
+      request.headers.get("x-waffo-signature") ??
+      request.headers.get("x-pancake-signature") ??
+      request.headers.get("X-Waffo-Signature");
+    if (!(await verifyWebhook(raw, signature, webhookPublicKey(env, mode)))) {
+      return json({ error: "bad_signature" }, 401);
+    }
+    let event = null;
+    try {
+      event = JSON.parse(raw);
+    } catch {
+      return json({ error: "bad_body" }, 400);
+    }
+    const type = event?.eventType ?? event?.type;
+    const data = event?.data ?? {};
+    const deliveryId = event?.id ?? null;
+    if (!env.DB) return json({ ok: false, error: "db_not_configured" }, 503);
+    if (deliveryId) {
+      const seen = await env.DB.prepare("SELECT id FROM shipsite_webhook_deliveries WHERE id = ?").bind(deliveryId).first();
+      if (seen) return json({ ok: true, duplicate: true });
+    }
+    const email = data?.buyerEmail ?? null;
+    const userSub = data?.merchantProvidedBuyerIdentity ?? data?.orderMetadata?.user_sub ?? null;
+    const tierId = tierForOrder(data, mode);
+    const now = new Date().toISOString();
+    let handled = "ignored";
+    if (type === "order.completed" && tierId) {
+      const credits = TIERS.find((entry) => entry.id === tierId)?.credits ?? 0;
+      const paid = amountUsd(data?.chargedAmount ?? data?.listPrice ?? data?.amount) ?? TIERS.find((entry) => entry.id === tierId)?.price_usd ?? 0;
+      const insert = await env.DB.prepare(
+        "INSERT OR IGNORE INTO shipsite_purchases (id, user_sub, tier_id, amount_usd, provider, provider_ref, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      )
+        .bind(randomId("pur_"), userSub ?? email, tierId, paid, "waffo", data?.orderId ?? deliveryId, now)
+        .run();
+      if (userSub) {
+        await env.DB.prepare(
+          "INSERT INTO shipsite_note_credits (user_sub, remaining, updated_at) VALUES (?, ?, ?) ON CONFLICT(user_sub) DO UPDATE SET remaining = remaining + excluded.remaining, updated_at = excluded.updated_at",
+        )
+          .bind(userSub, credits, now)
+          .run();
+      }
+      if (insert?.meta?.changes) {
+        await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
+          .bind(randomId("evt_"), "purchase", "/api/pay/webhook", JSON.stringify({ tier: tierId, amount_usd: paid }), now, null)
+          .run()
+          .catch(() => {});
+      }
+      handled = "purchase";
+    } else if (type === "refund.succeeded" && tierId) {
+      const refunded = amountUsd(data?.refundedAmount ?? data?.chargedAmount ?? data?.amount) ?? 0;
+      if (userSub) {
+        const credits = Math.max(0, Math.round((refunded / (TIERS.find((entry) => entry.id === tierId)?.price_usd || 1)) * (TIERS.find((entry) => entry.id === tierId)?.credits ?? 0)));
+        if (credits > 0) {
+          await env.DB.prepare("UPDATE shipsite_note_credits SET remaining = MAX(0, remaining - ?), updated_at = ? WHERE user_sub = ?").bind(credits, now, userSub).run();
+        }
+      }
+      await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
+        .bind(randomId("evt_"), "refund", "/api/pay/webhook", JSON.stringify({ tier: tierId, amount_usd: refunded }), now, null)
+        .run()
+        .catch(() => {});
+      handled = "refund";
+    }
+    if (deliveryId) {
+      await env.DB.prepare("INSERT OR IGNORE INTO shipsite_webhook_deliveries (id, event_type, received_at) VALUES (?, ?, ?)")
+        .bind(deliveryId, String(type ?? ""), now)
+        .run();
+    }
+    return json({ ok: true, handled });
   }
 
   return null;
