@@ -69,7 +69,7 @@ export function WhatToWritePage({ content, config }: { route?: unknown; content?
             <a className="btn btn-primary" href="/#tool">
               {t.buildAction}
             </a>
-            <RichText text={`[${t.seePacks}](/pricing/)`} />
+            <RichText text={`[${t.seePacks}](/pricing/) or [go back to the calendar tool](/).`} />
           </section>
         </div>
       </main>

@@ -52,7 +52,9 @@ export function PricingPage({ content, config }: { route?: unknown; content?: An
               <strong>{t.freePriceName}</strong>
               <span className="free-strip__amount">{t.freePriceAmount}</span>
             </p>
-            <p className="free-strip__body">{t.freeCalendarBody}</p>
+            <div className="free-strip__body">
+              <RichText text={`${t.freeCalendarBody} [What to write behind each door](/what-to-write/) is a free guide of sentence skeletons.`} />
+            </div>
             <a className="cta-link" href="/#tool">
               {t.buildAction}
             </a>
