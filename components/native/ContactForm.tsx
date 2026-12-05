@@ -17,11 +17,12 @@ export function ContactForm({ labels }: { labels: UiStrings }) {
     const form = event.currentTarget;
     const data = new FormData(form);
     setState("sending");
-    const body = JSON.stringify({
+    const fields = {
       email: String(data.get("email") || ""),
       message: String(data.get("message") || ""),
       path: window.location.pathname,
-    });
+    };
+    const body = JSON.stringify(fields);
     try {
       let response = await fetch("/api/_site/contact", {
         method: "POST",
@@ -45,6 +46,8 @@ export function ContactForm({ labels }: { labels: UiStrings }) {
         setState("sent");
         form.reset();
       } else {
+        // Nothing was stored: keep the words the visitor typed so a retry
+        // does not lose the message.
         setState("failed");
       }
     } catch {
