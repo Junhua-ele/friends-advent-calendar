@@ -16,6 +16,29 @@ function json(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), { status, headers: { ...JSON_HEADERS, ...extra } });
 }
 
+// One funnel event, written to the same table the pages' own reports use. A
+// failing insert never costs the visitor the action it describes.
+async function recordEvent(env, request, name, props = {}) {
+  try {
+    if (!env.DB) return;
+    const url = new URL(request.url);
+    await env.DB.prepare(
+      "INSERT OR IGNORE INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)",
+    )
+      .bind(
+        crypto.randomUUID(),
+        name,
+        url.pathname,
+        JSON.stringify(props),
+        new Date().toISOString(),
+        request.headers.get("x-shipsite-sid") ?? null,
+      )
+      .run();
+  } catch (error) {
+    console.error("event-write-failed", name, error?.message ?? error);
+  }
+}
+
 function redirect(location, status = 302, extra = {}) {
   return new Response(null, { status, headers: { location, "cache-control": "no-store", ...extra } });
 }
@@ -399,6 +422,7 @@ async function handlePay(request, env, url) {
       if (wantsJson(request)) return json({ error: "checkout_failed" }, 502);
       return redirect("/pricing/?checkout=failed", 302);
     }
+    await recordEvent(env, request, "checkout_started", { plan: tier, product: checkout.productId ?? null });
     if (wantsJson(request)) return json({ checkout_url: checkout.url });
     return redirect(checkout.url, 302);
   }

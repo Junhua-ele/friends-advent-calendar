@@ -27,7 +27,12 @@ type Session = { name: string; email?: string; plan?: string };
 // plan their purchase granted. Until the answer arrives the header shows the
 // quiet sign-in link, so a page with the backend missing still reads right.
 function useSession(config: SiteConfig) {
-  const enabled = Boolean((config as unknown as { requiresAuth?: boolean })?.requiresAuth);
+  // The selling fields live under runtimeRequirements (requiresAuth there, next
+  // to requiresBilling); the top-level key is honoured too for older configs.
+  const enabled = Boolean(
+    (config as unknown as { requiresAuth?: boolean })?.requiresAuth ??
+      (config as unknown as { runtimeRequirements?: { requiresAuth?: boolean } })?.runtimeRequirements?.requiresAuth,
+  );
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(!enabled);
   useEffect(() => {
@@ -37,10 +42,12 @@ function useSession(config: SiteConfig) {
       .then((res) => (res.ok ? res.json() : null))
       .then((body: any) => {
         if (!live) return;
-        if (body && body.signed_in && body.user) {
+        // /api/auth/me answers { signed_in, email, name, sign_in_ready, ... }.
+        if (body && body.signed_in && (body.email || body.name || body.user)) {
+          const user = body.user ?? {};
           setSession({
-            name: body.user.name || body.user.email || "",
-            email: body.user.email,
+            name: body.name || user.name || body.email || user.email || "",
+            email: body.email ?? user.email,
             plan: body.plan ?? body.entitlement?.tier_id ?? undefined,
           });
         }
