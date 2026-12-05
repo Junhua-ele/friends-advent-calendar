@@ -76,11 +76,18 @@ export function PricingPage({ content, config }: { route?: unknown; content?: An
                   </p>
                   <p className="price-per">{t.perNote.replace("{price}", pack.per)}</p>
                   {planItems[index]?.body ? <p className="price-body">{planItems[index].body}</p> : null}
-                  <span className="soon">{t.soonLabel}</span>
+                  <a
+                    className="btn btn-primary price-buy"
+                    href={`/api/pay/checkout?plan=${pack.id}`}
+                    data-shipsite-checkout="true"
+                    data-shipsite-plan={pack.id}
+                  >
+                    {t.buyPack.replace("{count}", String(pack.credits))}
+                  </a>
                 </article>
               ))}
             </div>
-            <p className="soon-note">{t.soonNote}</p>
+            <p className="checkout-note">{t.checkoutNote}</p>
           </section>
 
           {comparison ? (

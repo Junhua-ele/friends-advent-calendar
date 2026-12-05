@@ -21,7 +21,7 @@ binding = "CF_VERSION_METADATA"
 [vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-326941b3-1f4-friends-advent.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
-PUBLIC_SALES = "false"
+PUBLIC_SALES = "true"
 
 [env.preview]
 name = "shipsite-site-prj-326941b3-1f4-friends-advent-preview"
@@ -42,7 +42,7 @@ binding = "CF_VERSION_METADATA"
 [env.preview.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-326941b3-1f4-friends-advent.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
-PUBLIC_SALES = "false"
+PUBLIC_SALES = "true"
 
 [env.production]
 name = "shipsite-site-prj-326941b3-1f4-friends-advent"
@@ -63,7 +63,7 @@ binding = "CF_VERSION_METADATA"
 [env.production.vars]
 NEXT_PUBLIC_SITE_URL = "https://shipsite-site-prj-326941b3-1f4-friends-advent.junhuaqi2002.workers.dev"
 SHIPSITE_ENVIRONMENT = "production"
-PUBLIC_SALES = "false"
+PUBLIC_SALES = "true"
 
 # The site's own database: sign-in sessions, note-prompt balances, purchases,
 # contact messages and the counted events. Preview and production never share

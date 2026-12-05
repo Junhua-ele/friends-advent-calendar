@@ -21,6 +21,86 @@ function trail(path: string | null | undefined): string {
   return clean.endsWith("/") ? clean : `${clean}/`;
 }
 
+type Session = { name: string; email?: string; plan?: string };
+
+// The visitor's session as /api/auth/me answers it: who is signed in, and the
+// plan their purchase granted. Until the answer arrives the header shows the
+// quiet sign-in link, so a page with the backend missing still reads right.
+function useSession(config: SiteConfig) {
+  // The selling fields live under runtimeRequirements (requiresAuth there, next
+  // to requiresBilling); the top-level key is honoured too for older configs.
+  const enabled = Boolean(
+    (config as unknown as { requiresAuth?: boolean })?.requiresAuth ??
+      (config as unknown as { runtimeRequirements?: { requiresAuth?: boolean } })?.runtimeRequirements?.requiresAuth,
+  );
+  const [session, setSession] = useState<Session | null>(null);
+  const [ready, setReady] = useState(!enabled);
+  useEffect(() => {
+    if (!enabled) return;
+    let live = true;
+    fetch("/api/auth/me", { credentials: "same-origin", headers: { accept: "application/json" } })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body: any) => {
+        if (!live) return;
+        // /api/auth/me answers { signed_in, email, name, sign_in_ready, ... }.
+        if (body && body.signed_in && (body.email || body.name || body.user)) {
+          const user = body.user ?? {};
+          setSession({
+            name: body.name || user.name || body.email || user.email || "",
+            email: body.email ?? user.email,
+            plan: body.plan ?? body.entitlement?.tier_id ?? undefined,
+          });
+        }
+        setReady(true);
+      })
+      .catch(() => {
+        if (live) setReady(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, [enabled]);
+  return { enabled, ready, session, setSession };
+}
+
+function SignInControl({ config }: { config: SiteConfig }) {
+  const t = uiStringsFor((config as unknown as { language?: string })?.language ?? "en");
+  const { enabled, ready, session, setSession } = useSession(config);
+  if (!enabled) return null;
+  if (session) {
+    const who = session.name || session.email || "";
+    return (
+      <div className="site-signin site-signin--in" data-shipsite-plan={session.plan ?? "free"}>
+        <span className="site-signin__who" title={session.email}>
+          {t.signedInAs.replace("{name}", who)}
+        </span>
+        <button
+          type="button"
+          className="site-signin__out"
+          onClick={() => {
+            fetch("/api/auth/signout", { method: "POST", credentials: "same-origin" }).then(() => {
+              setSession(null);
+              window.location.reload();
+            });
+          }}
+        >
+          {t.signOut}
+        </button>
+      </div>
+    );
+  }
+  return (
+    <a
+      className="site-signin"
+      href="/api/auth/google/start"
+      data-shipsite-google-login="true"
+      aria-busy={ready ? undefined : "false"}
+    >
+      {t.signInWithGoogle}
+    </a>
+  );
+}
+
 export function SiteHeader({ config, currentPath }: { config: SiteConfig; currentPath?: string }) {
   const t = uiStringsFor((config as unknown as { language?: string })?.language ?? "en");
   const pathname = usePathname();
@@ -68,6 +148,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
               </a>
             ))}
           </nav>
+          <SignInControl config={config} />
           <button
             type="button"
             className="menu-toggle"

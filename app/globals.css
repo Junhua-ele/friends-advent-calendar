@@ -186,6 +186,7 @@ img {
   display: flex;
   align-items: center;
   gap: 1.75rem;
+  min-width: 0;
 }
 
 .site-nav {
@@ -227,6 +228,123 @@ img {
 .signin-link:hover {
   background: var(--surface-2);
   color: var(--text);
+}
+
+.site-signin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 40px;
+  padding: 0 0.875rem;
+  border: 1.5px solid var(--edge);
+  border-radius: var(--radius-control);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.site-signin:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+@media (max-width: 560px) {
+  .site-head__bar {
+    gap: 0.5rem;
+  }
+
+  .site-head__right {
+    gap: 0.5rem;
+    min-width: 0;
+    flex-wrap: nowrap;
+  }
+
+  .brand {
+    min-width: 0;
+  }
+
+  .brand span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .site-signin {
+    gap: 0.25rem;
+    min-height: 44px;
+    padding: 0 0.625rem;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    max-width: 42vw;
+    flex-shrink: 1;
+    min-width: 44px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: break-word;
+  }
+
+  .menu-toggle {
+    padding: 0 0.625rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 360px) {
+  .site-signin svg {
+    display: none;
+  }
+
+  .site-signin {
+    width: 44px;
+    max-width: 44px;
+    justify-content: center;
+    gap: 0;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .site-signin > :not(svg) {
+    display: none;
+  }
+
+  .site-head__right {
+    gap: 0.375rem;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  .menu-toggle {
+    flex-shrink: 1;
+    min-width: 0;
+    padding: 0 0.3rem;
+    font-size: 0.75rem;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+}
+
+.site-signin__who {
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.site-signin__out {
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.site-signin__out:hover {
+  color: var(--accent);
 }
 
 .menu-toggle {
@@ -1668,6 +1786,9 @@ main li a:hover,
   .brand {
     font-size: 0.9375rem;
     min-height: 40px;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
   }
 
   .brand svg,

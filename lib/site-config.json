@@ -1509,9 +1509,9 @@
       "Takes the one to three sentences a friend already typed and returns one note of at most 600 characters written from those words, spending one note prompt from the buyer's balance per press."
     ],
     "requiresAuth": true,
-    "requiresBilling": false
+    "requiresBilling": true
   },
-  "publicSalesAllowed": false,
+  "publicSalesAllowed": true,
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
@@ -1874,15 +1874,11 @@
   ],
   "footerNote": "Friends Advent Calendar is an independent site, with no connection to any television series, studio or publisher. A note prompt pack is paid once and never renews.",
   "requiresBilling": true,
-  "freeFirstLaunch": {
-    "reason": "no_domain",
-    "deferred": [
-      "own_domain",
-      "google_sign_in"
-    ]
-  },
+  "attribution": false,
   "analyticsTags": {
+    "ga4": "G-1WBB26PSZ8",
     "clarity": "znlgqgnd87",
+    "cloudflare": "68fb0115cf5f4aa1850ed28af82c68a3",
     "plausible": {
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "friendsadventcalendartool.com"
