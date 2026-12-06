@@ -31,7 +31,7 @@ import {
 import { composeNoteFromSentences, wordCount } from "../../lib/note-writer";
 import { ExampleCredit } from "./ExampleCredit";
 import { generateOwnerKeys, sealReply as sealToOwner, unsealReply } from "../../lib/seal";
-import { trackExport, trackTaskComplete, trackTaskStart } from "../../lib/analytics-events";
+import { trackExport, trackTaskComplete, trackTaskError, trackTaskStart } from "../../lib/analytics-events";
 
 type Strings = Record<string, string>;
 type Owner = NonNullable<Calendar["owner"]>;
@@ -247,21 +247,45 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
         return;
       }
       setNameError("");
-      trackTaskStart();
-      const owner = await ownerOf();
-      const code = calendarCode(trimmed, chosen);
-      const doors = calendar && calendar.code === code ? calendar.doors : {};
-      const next: Calendar = {
-        name: trimmed.slice(0, NAME_LIMIT),
-        style: chosen,
-        code,
-        doors,
-        ...(owner ? { owner } : {}),
-      };
-      setCalendar(next);
-      setBuilt(true);
-      writeStored(next);
-      trackTaskComplete();
+      // task_start goes out before the slow part (key generation) so a slow
+      // run can never swallow it. Only fixed words travel: never the name, a
+      // note or a code.
+      try {
+        trackTaskStart();
+      } catch {
+        /* analytics off: the build goes on */
+      }
+      try {
+        // Key generation is optional: a browser that cannot make the pair
+        // still gets its calendar, just without a sealed-reply owner.
+        const owner = await ownerOf().catch(() => null);
+        const code = calendarCode(trimmed, chosen);
+        const doors = calendar && calendar.code === code ? calendar.doors : {};
+        const next: Calendar = {
+          name: trimmed.slice(0, NAME_LIMIT),
+          style: chosen,
+          code,
+          doors,
+          ...(owner ? { owner } : {}),
+        };
+        setCalendar(next);
+        setBuilt(true);
+        writeStored(next);
+        try {
+          trackTaskComplete();
+        } catch {
+          /* analytics off: the calendar is still on screen */
+        }
+      } catch {
+        // The same name hint the tool showed before, and one fixed reason; the
+        // calendar's name, a note or a code never travels.
+        setNameError("Add a name for your calendar");
+        try {
+          trackTaskError("build_failed");
+        } catch {
+          /* analytics off: the hint is still shown */
+        }
+      }
     },
     [calendar, name, ownerOf, style],
   );
