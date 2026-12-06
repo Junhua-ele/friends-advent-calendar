@@ -543,8 +543,14 @@ img {
 .tool-band {
   margin-top: 0.25rem;
   padding-block: clamp(1rem, 2.4vw, 1.75rem) clamp(1.5rem, 3vw, 2.25rem);
-  background: var(--panel);
+  background: var(--surface);
   border-block: 1px solid var(--edge);
+}
+
+/* The band's own vertical padding must not inset the builder from the page's
+   left edge: the columns start on the same line as the hero and the sections. */
+.tool-band > .wrap {
+  padding-inline: 0;
 }
 
 /* The long introduction is kept whole, but folded away below the builder so the
@@ -552,7 +558,7 @@ img {
 .hero__more {
   max-width: 68ch;
   margin: 1.5rem 0 0;
-  padding: 0.7rem 0.95rem;
+  padding: 0.7rem 0 0;
   border: 1px solid var(--edge);
   border-radius: var(--radius-card);
   background: var(--surface);
