@@ -51,8 +51,10 @@ export function HomePage({ content, config }: { route?: unknown; content?: AnyPr
 
         {/* The tool sits directly under the headline, so the builder is the first screen's subject. */}
         <div className="tool-band">
-          <div className="wrap" id="tool">
-            <CalendarTool strings={strings} />
+          <div className="wrap">
+            <div id="tool">
+              <CalendarTool strings={strings} />
+            </div>
           </div>
         </div>
 
@@ -69,12 +71,14 @@ export function HomePage({ content, config }: { route?: unknown; content?: AnyPr
           <Sections sections={sections} skip={["tool", "close"]} />
           <Faq items={page.faq} title={strings.faqTitle} />
           {closing ? (
-            <section className="close-band" id="close">
-              <h2>{closing.title}</h2>
-              <RichText text={closing.body} />
-              <a className="btn btn-primary" href="#tool">
-                {closing.cta?.label ?? strings.buildAction}
-              </a>
+            <section className="close-band wrap" id="close">
+              <div className="close-band__card">
+                <h2>{closing.title}</h2>
+                <RichText text={closing.body} />
+                <a className="btn btn-primary" href="#tool">
+                  {closing.cta?.label ?? strings.buildAction}
+                </a>
+              </div>
             </section>
           ) : null}
           {updated ? (

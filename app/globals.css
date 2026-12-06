@@ -547,9 +547,12 @@ img {
   border-block: 1px solid var(--edge);
 }
 
-/* The band's own vertical padding must not inset the builder from the page's
-   left edge: the columns start on the same line as the hero and the sections. */
-.tool-band > .wrap {
+/* One left edge: the builder's wrapper keeps the page .wrap measure (max-width
+   and padding), and the id the hero button targets sits on that same box. */
+/* The builder's own layout supplies the inset, so the band's wrapper keeps the
+   page .wrap measure and #tool adds none: the builder starts on the same left
+   edge as the hero headline and every reading block below it. */
+.tool-band #tool {
   padding-inline: 0;
 }
 
@@ -1287,8 +1290,29 @@ textarea.field {
   justify-items: start;
   background: var(--surface);
   border-radius: var(--radius-card);
+  /* Standard padding: this class is used bare on other pages, where the ground
+     belongs to the section itself. On the home page the section also carries
+     the page .wrap measure, and the rule below moves the ground onto it so its
+     text starts on the same left edge as every other block. */
   padding: clamp(1.5rem, 3vw, 2.25rem);
   margin-top: var(--space-section);
+}
+
+/* Home closing band: the section is the page-width ground, its content a card
+   starting on the shared left edge. */
+.close-band.wrap {
+  max-width: calc(var(--width) + 2 * clamp(16px, 4vw, 32px));
+  margin-top: var(--space-section);
+  padding: clamp(16px, 4vw, 32px);
+}
+
+.close-band.wrap > .close-band__card {
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
 }
 
 .close-band p {
