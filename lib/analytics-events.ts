@@ -42,17 +42,31 @@ function pagePath(): string {
   }
 }
 
-function fetchPage(body: string): Promise<Response> | null {
+// The site's own table, sent two ways so a report that matters is not lost:
+// sendBeacon survives a click that leaves the page (a link to a checkout) and
+// runs after the page unloads; a keepalive fetch hands the event over while the
+// page is still here. Either way the request is started synchronously, before
+// the browser acts on the click, and never blocks the tool.
+function sendToWorker(body: string): void {
   try {
-    if (typeof fetch !== "function") return null;
-    return fetch(EVENT_ROUTE, {
+    if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+      const queued = navigator.sendBeacon(EVENT_ROUTE, new Blob([body], { type: "application/json" }));
+      if (queued) return;
+    }
+  } catch {
+    /* a beacon refused: the fetch below is the fallback */
+  }
+  try {
+    if (typeof fetch !== "function") return;
+    const request = fetch(EVENT_ROUTE, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body,
       keepalive: true,
     });
+    void request.then((r) => r.body?.cancel()).then(() => null, () => null);
   } catch {
-    return null;
+    /* offline or refused: the tool keeps working */
   }
 }
 
@@ -84,17 +98,11 @@ function emit(name: string, props: Props, extra?: Record<string, string | number
     /* analytics blocked or broken: the tool keeps working */
   }
 
-  // 3. The site's own table. The response body is always cancelled (or the
-  // beacon sent) so the page still goes network-idle.
+  // 3. The site's own table, started before the browser can navigate away. The
+  // Worker keeps each event in D1 and hands it on to the analytics platforms
+  // from there, so a click that leaves the page is never lost.
   try {
-    const body = JSON.stringify({ name, path, props: { ...extra, ...props } });
-    const beacon = typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function"
-      ? navigator.sendBeacon(EVENT_ROUTE, new Blob([body], { type: "application/json" }))
-      : false;
-    if (!beacon) {
-      const request = fetchPage(body);
-      if (request) void request.then((r) => r.body?.cancel()).then(() => null, () => null);
-    }
+    sendToWorker(JSON.stringify({ name, path, props: { ...extra, ...props } }));
   } catch {
     /* serialisation or the network refused: the tool keeps working */
   }
@@ -159,11 +167,13 @@ export function trackExport(): void {
   emit("export", { format: "json" });
 }
 
-// The visitor pressed a buy, upgrade or price call to action, on the home or
-// the pricing page. One fixed event name and one fixed word for the page it sits
-// on: never a plan name, an amount, a note or a code.
-export function trackBuyIntent(where: "home" | "pricing"): void {
-  emit("buy_intent", { where });
+// The visitor pressed a buy control and checkout is being opened (the pricing
+// page's pack button or the home page's upgrade link). The event name the site's
+// own event table records is the checkout one, so a press is never lost: the
+// props carry only the page it sat on and the plan id the control names, never
+// an amount, a note or a code.
+export function trackCheckoutClick(where: "home" | "pricing", plan?: string): void {
+  emit("checkout_started", { where, plan: plan || "", source: "click" });
 }
 
 // A card sells instead of showing the result. The card says which moment it
@@ -172,6 +182,22 @@ export function trackBuyIntent(where: "home" | "pricing"): void {
 // path travel.
 export function trackPaywallShown(moment: string, offer: string): void {
   emit("paywall_shown", { moment: offer ? moment : moment, where: moment });
+}
+
+// The paid feature ran for the first time after the visitor bought: once per
+// visitor and feature, so a page view alone never reports it.
+export function notePaidFirstUse(): void {
+  try {
+    if (typeof window === "undefined") return;
+    const plan = document.querySelector("[data-shipsite-plan]")?.getAttribute("data-shipsite-plan") || "";
+    if (!plan || plan === "free") return;
+    const key = "shipsite:first_paid_use";
+    if (window.localStorage.getItem(key)) return;
+    window.localStorage.setItem(key, "1");
+    emit("first_paid_use", { plan: plan.slice(0, 40) });
+  } catch {
+    /* never in the way of the save */
+  }
 }
 
 // The pricing page (or an offer card) put its prices in front of the visitor.

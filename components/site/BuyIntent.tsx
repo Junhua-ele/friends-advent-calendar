@@ -1,39 +1,49 @@
 "use client";
 
-// Marks the buy / upgrade / price call to action with the product's one
-// buy-intent event, fired through the guarded emit path in
-// lib/analytics-events.ts. It wraps the page's content and listens for a click
-// on a buy control: a data-shipsite-checkout link (a pack's checkout) or a link
-// whose address is the pricing page (a price button, an upgrade link). One
-// fixed-word event and one fixed word for which page it sits on: never a plan
-// name, a price, a note or a code.
+// Reports the selling funnel from the one place every page that sells mounts:
+// the price being shown (price_view) and the visitor pressing a buy control
+// (checkout_started, sent to the site's own Worker before the browser follows
+// the link to /api/pay/checkout). The event carries fixed words only — which
+// page it sits on and which plan the control names — never a note, a code or a
+// buyer's details. lib/analytics-events.ts holds the one guarded emit path.
 
 import { useEffect, type ReactNode } from "react";
-import { trackBuyIntent, trackPriceView, installFunnelDelegate } from "../../lib/analytics-events";
+import { trackCheckoutClick, trackPriceView, installFunnelDelegate } from "../../lib/analytics-events";
 
-function isBuyControl(node: Element): boolean {
+function buyControl(node: Element): { plan: string } | null {
   const control = node.closest("a, button");
-  if (!control) return false;
-  if (control.hasAttribute("data-shipsite-checkout") || control.hasAttribute("data-buy-intent")) return true;
+  if (!control) return null;
   const href = control.getAttribute("href") ?? "";
-  if (!href || href.startsWith("#")) return false;
   const path = href.split("?")[0].split("#")[0];
-  return path === "/pricing" || path === "/pricing/" || path === "/api/pay/checkout";
+  const isCheckout =
+    control.hasAttribute("data-shipsite-checkout") ||
+    control.hasAttribute("data-buy-intent") ||
+    path === "/api/pay/checkout";
+  if (!isCheckout) return null;
+  const plan = (control.getAttribute("data-shipsite-plan") ?? "").slice(0, 40);
+  return { plan };
 }
 
 export function BuyIntent({ where, children }: { where: "home" | "pricing"; children: ReactNode }) {
   useEffect(() => {
+    // The click is reported before the browser follows the link. The report is
+    // on its way, so the navigation cannot cancel it.
     const onClick = (event: MouseEvent) => {
       const target = event.target as Element | null;
       if (!target || typeof target.closest !== "function") return;
-      if (!isBuyControl(target)) return;
-      trackBuyIntent(where);
+      const ctl = buyControl(target);
+      if (!ctl) return;
+      try {
+        trackCheckoutClick(where, ctl.plan);
+      } catch {
+        /* the buy link still works */
+      }
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
   }, [where]);
-  // The site's whole selling funnel (price shown, buy clicked, checkout reached)
-  // is reported from this one place, which every page that sells mounts.
+  // The site's whole selling funnel (price shown, buy pressed) is reported from
+  // this one place; the paywall delegate is shared with the tool's cards.
   useEffect(() => {
     installFunnelDelegate();
   }, [where]);

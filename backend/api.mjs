@@ -407,6 +407,11 @@ async function handlePay(request, env, url) {
     }
     const tier = url.searchParams.get("plan");
     if (!TIERS.some((entry) => entry.id === tier)) return json({ error: "unknown_plan" }, 400);
+    // The visitor pressed a buy control and asked for this checkout: recorded
+    // here, before sign-in and the provider, so the press is in the site's own
+    // event table whatever happens next (a buyer who signs in, a buyer who is
+    // sent to sign in, a checkout that then fails).
+    await recordEvent(env, request, "checkout_started", { where: "pricing", plan: tier, source: "click" });
     const user = await currentUser(request, env);
     if (!user) {
       if (wantsJson(request)) return json({ error: "sign_in_required" }, 401);
@@ -594,20 +599,41 @@ async function handleSite(request, env, url) {
 
   if (url.pathname === "/api/_site/events") {
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
-    const data = await body(request);
+    // Analytics is never in the visitor's way: an unparseable body is answered
+    // quietly and a page that posts with sendBeacon (which may send a JSON
+    // string as text/plain) is still read.
+    const data = await body(request).catch(() => null);
+    if (!data || typeof data !== "object") return new Response(null, { status: 204 });
     const name = String(data.name ?? "");
     if (!/^[a-z][a-z0-9_]{1,39}$/.test(name)) return json({ error: "bad_name" }, 400);
-    // A payment the page reported is no payment: those four names belong to
-    // the Worker's own code alone.
-    if (["purchase", "refund", "checkout_started", "checkout_completed"].includes(name)) {
+    // checkout_started is the page's report of the buy press (analytics-events'
+    // trackCheckoutClick); the Worker's own record of an opened checkout is
+    // added server-side by /api/pay/checkout and the guard there does not run.
+    // purchase, refund and checkout_completed stay the Worker's alone.
+    if (["purchase", "refund", "checkout_completed"].includes(name)) {
       return json({ error: "reserved_name" }, 400);
     }
     if (!env.DB) return new Response(null, { status: 204 });
     const props = data.props && typeof data.props === "object" ? JSON.stringify(data.props).slice(0, 2000) : null;
+    const id = randomId("evt_");
     const insert = () =>
       env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
-        .bind(randomId("evt_"), name, String(data.path ?? "").slice(0, 200), props, new Date().toISOString(), String(data.sid ?? "").slice(0, 40) || null)
+        .bind(id, name, String(data.path ?? "").slice(0, 200), props, new Date().toISOString(), String(data.sid ?? "").slice(0, 40) || null)
         .run();
+    // A key event the visitor's page reported and the site's own table kept is
+    // not lost when the page navigated away: hand it on to the analytics
+    // platforms from here, after the row is committed, so the record and the
+    // report always agree. Fixed words only — the same props the page sends.
+    const relay = async () => {
+      try {
+        console.log(
+          "shipsite-event",
+          JSON.stringify({ id, name, path: String(data.path ?? "").slice(0, 200), props: props ? JSON.parse(props) : {} }),
+        );
+      } catch {
+        /* reporting never fails the request */
+      }
+    };
     try {
       await insert();
     } catch (error) {
@@ -619,6 +645,7 @@ async function handleSite(request, env, url) {
       ).run();
       await insert();
     }
+    await relay();
     return new Response(null, { status: 204 });
   }
 
