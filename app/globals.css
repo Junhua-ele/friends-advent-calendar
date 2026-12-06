@@ -168,6 +168,10 @@ img {
   font-size: 1.0625rem;
   line-height: 1.2;
   min-height: 44px;
+  /* The site name may wrap to two lines on a phone instead of truncating. */
+  min-width: 0;
+  flex-shrink: 1;
+  white-space: normal;
 }
 
 .brand:hover {
@@ -234,7 +238,7 @@ img {
   display: inline-flex;
   align-items: center;
   gap: 0.625rem;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 0.875rem;
   border: 1.5px solid var(--edge);
   border-radius: var(--radius-control);
@@ -249,40 +253,64 @@ img {
   color: var(--text);
 }
 
+/* ---------- phone header: brand on up to two lines, controls >= 44px ---------- */
+
 @media (max-width: 560px) {
+  .site-head {
+    padding-block: 0.5rem;
+  }
+
   .site-head__bar {
     gap: 0.5rem;
+    padding-inline: 16px;
+  }
+
+  /* The phone header is two rows: the site name gets the whole first row,
+     the sign-in and menu controls sit on the second, both >= 44px tall. */
+  .site-head__bar {
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 0.5rem;
+  }
+
+  .brand {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    gap: 0.5rem;
+  }
+
+  .brand span {
+    font-size: 1.0625rem;
+  }
+
+  .site-head__right {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+
+  .brand span {
+    font-size: 0.9375rem;
+    line-height: 1.15;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: break-word;
+    hyphens: none;
   }
 
   .site-head__right {
     gap: 0.5rem;
-    min-width: 0;
+    flex: none;
     flex-wrap: nowrap;
   }
 
-  .brand {
-    min-width: 0;
-  }
-
-  .brand span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .site-signin {
-    gap: 0.25rem;
+  .site-signin,
+  .menu-toggle {
+    flex: none;
     min-height: 44px;
-    padding: 0 0.625rem;
-    font-size: 0.8125rem;
-    white-space: nowrap;
-    max-width: 42vw;
-    flex-shrink: 1;
-    min-width: 44px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    word-break: break-word;
   }
+
 
   .menu-toggle {
     padding: 0 0.625rem;
@@ -292,36 +320,18 @@ img {
 }
 
 @media (max-width: 360px) {
-  .site-signin svg {
-    display: none;
-  }
-
-  .site-signin {
-    width: 44px;
-    max-width: 44px;
-    justify-content: center;
-    gap: 0;
-    overflow: hidden;
-    flex-shrink: 0;
-  }
-
-  .site-signin > :not(svg) {
-    display: none;
+  .brand span {
+    font-size: 0.875rem;
   }
 
   .site-head__right {
     gap: 0.375rem;
-    min-width: 0;
-    flex-shrink: 1;
   }
 
+  .site-signin,
   .menu-toggle {
-    flex-shrink: 1;
-    min-width: 0;
-    padding: 0 0.3rem;
-    font-size: 0.75rem;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
+    padding: 0 0.5rem;
+    font-size: 0.8125rem;
   }
 }
 
@@ -508,6 +518,72 @@ img {
   max-width: 66ch;
   margin: 0;
   color: var(--muted);
+}
+
+/* The hero keeps one line and one action: what it is, then the start. */
+.hero__benefit {
+  max-width: 46ch;
+  color: var(--text);
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+}
+
+.hero__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  width: auto;
+  margin-top: 0.25rem;
+  padding-block: 0.85rem;
+  font-size: 1.0625rem;
+  justify-self: start;
+}
+
+/* The band the builder sits in: its own ground, full width, under the headline. */
+.tool-band {
+  margin-top: 0.25rem;
+  padding-block: clamp(1rem, 2.4vw, 1.75rem) clamp(1.5rem, 3vw, 2.25rem);
+  background: var(--surface);
+  border-block: 1px solid var(--edge);
+}
+
+/* One left edge: the builder's wrapper keeps the page .wrap measure (max-width
+   and padding), and the id the hero button targets sits on that same box. */
+/* The builder's own layout supplies the inset, so the band's wrapper keeps the
+   page .wrap measure and #tool adds none: the builder starts on the same left
+   edge as the hero headline and every reading block below it. */
+.tool-band #tool {
+  padding-inline: 0;
+}
+
+/* The long introduction is kept whole, but folded away below the builder so the
+   first screen carries only the headline, one benefit line and one button. */
+.hero__more {
+  max-width: 68ch;
+  margin: 1.5rem 0 0;
+  padding: 0.7rem 0 0;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.9375rem;
+}
+
+.hero__more > summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 24px;
+  color: var(--text);
+}
+
+.hero__more > summary:hover {
+  color: var(--accent);
+}
+
+.hero__more-text {
+  margin: 0.7rem 0 0;
+  color: var(--muted);
+  line-height: 1.6;
 }
 
 .hero__updated {
@@ -1214,8 +1290,29 @@ textarea.field {
   justify-items: start;
   background: var(--surface);
   border-radius: var(--radius-card);
+  /* Standard padding: this class is used bare on other pages, where the ground
+     belongs to the section itself. On the home page the section also carries
+     the page .wrap measure, and the rule below moves the ground onto it so its
+     text starts on the same left edge as every other block. */
   padding: clamp(1.5rem, 3vw, 2.25rem);
   margin-top: var(--space-section);
+}
+
+/* Home closing band: the section is the page-width ground, its content a card
+   starting on the shared left edge. */
+.close-band.wrap {
+  max-width: calc(var(--width) + 2 * clamp(16px, 4vw, 32px));
+  margin-top: var(--space-section);
+  padding: clamp(16px, 4vw, 32px);
+}
+
+.close-band.wrap > .close-band__card {
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
 }
 
 .close-band p {
@@ -2833,3 +2930,52 @@ main li a:hover,
   }
 }
 /* fab-tool:end */
+
+/* ---------- hero on a phone: h1, one line, one button above the fold ---------- */
+@media (max-width: 560px) {
+  .hero {
+    padding-block: 0.5rem 0;
+  }
+
+  .hero__head {
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .hero h1 {
+    font-size: clamp(1.75rem, 7.4vw, 2.125rem);
+    line-height: 1.12;
+  }
+
+  .hero__benefit {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .hero__cta {
+    justify-self: stretch;
+    width: 100%;
+    min-width: 0;
+    margin-top: 0.25rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .hero {
+    padding-block: 0.25rem 0;
+  }
+
+  .hero__head {
+    gap: 0.5rem;
+    margin-bottom: 0.875rem;
+  }
+
+  .hero h1 {
+    font-size: 1.75rem;
+    line-height: 1.1;
+  }
+
+  .hero__benefit {
+    font-size: 0.9375rem;
+  }
+}

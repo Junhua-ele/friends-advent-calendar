@@ -27,6 +27,8 @@ _(none yet)_
 - 2026-12-03 · 门格是 6 列 × 4 行、近正方的门墙（桌面），手机 4 列 × 6 行；不要用「4 列 × 6 行 + 44px 行高」的写法。 — why: 桌面右栏约 700px 宽时，4 列会把门压成 190×44 的扁平色条，读不出「门」；6×4 且 aspect-ratio 约 1/1.04 才能既像门又让输入、按钮、门墙与分享条同处 1440×900 一屏。 (from run_40a881a9-cbf-design)
 
 ## Open issues
+- 2026-12-06 · The Cloudflare RUM beacon (cloudflareinsights.com/cdn-cgi/rum) on friendsadventcalendartool.com is zone-injected, not site code; site source and raw HTML carry none. PATCH zones/7aba…/settings/rum {"value":"off"} succeed — why: Finding 6 asked to remove the failing CORS beacon; the code route is exhausted (grep clean, raw HTML clean) and the source is a zone dashboard setting the CLOUDFLARE_API_TOKEN cannot fully disable from here, while settings/rum and the auto-install rule already (from run_6fb477f3-fe4)
+- 2026-12-06 · The Cloudflare RUM beacon (cloudflareinsights.com/cdn-cgi/rum) does not come from the site's code — grep app/components/lib/worker.mjs finds nothing. It is zone-level Web Analytics auto-injection on friendsadventcalendar — why: A repair round looked for the failing snippet in source and dist and found none; the only analytics tag the site writes is Clarity (analyticsTags in lib/site-config.json). (from run_6fb477f3-fe4)
 - 2026-12-04 · render_draft cannot run in this stage: the owner's Cloudflare connection has no browser permission (owner_browser_unavailable:permission_missing), so no screenshot of the home's first screen exists — later runs must veri — why: Seven render attempts over two runs failed, first with site_browser_busy:no_free_browser and finally with owner_browser_unavailable:permission_missing ("no render can run in this stage"); the design contract passed check_design and the home draft is kept, but  (from run_625904f5-c2d-design)
 
 ## Lessons

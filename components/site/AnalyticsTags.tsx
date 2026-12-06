@@ -57,14 +57,6 @@ export function AnalyticsTags({ tags }: { tags?: SiteConfig["analyticsTags"] }) 
       append(`https://www.clarity.ms/tag/${encodeURIComponent(tags.clarity)}`);
     }
 
-    if (tags.cloudflare) {
-      append(
-        "https://static.cloudflareinsights.com/beacon.min.js",
-        { "data-cf-beacon": JSON.stringify({ token: tags.cloudflare }) },
-        { defer: true },
-      );
-    }
-
     if (tags.plausible?.src) {
       append(
         tags.plausible.src,
