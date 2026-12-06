@@ -1,6 +1,6 @@
 {
   "title": "Friends Advent Calendar: 24 Doors Your Friends Fill",
-  "description": "Make a Friends Advent Calendar free in your browser: 24 doors your friends fill with a note and a sticker, one share link and a ten-character code. No sign-up.",
+  "description": "Friends Advent Calendar: 24 free doors your friends fill with a note and a sticker, one share link, no sign-up — opened one morning at a time.",
   "h1": "Friends Advent Calendar: 24 Doors Your Friends Fill",
   "heroText": "24 doors, one link, one note and a sticker behind each door, opened one morning at a time.",
   "ctas": [
@@ -275,5 +275,10 @@
         ]
       }
     ]
+  },
+  "heroBenefit": "Your friends fill 24 doors with a note and a sticker — free, no sign-up.",
+  "heroCta": {
+    "label": "Build my calendar",
+    "href": "#tool"
   }
 }

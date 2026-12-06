@@ -1878,7 +1878,6 @@
   "analyticsTags": {
     "ga4": "G-1WBB26PSZ8",
     "clarity": "znlgqgnd87",
-    "cloudflare": "68fb0115cf5f4aa1850ed28af82c68a3",
     "plausible": {
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "friendsadventcalendartool.com"

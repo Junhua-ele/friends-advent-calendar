@@ -4,6 +4,7 @@
 // works, what it leaves out and how to start — in the copy's own order.
 
 import * as ToolModule from "./AdventToolkit";
+import { HeroCta } from "./HeroCta";
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import { BuyIntent } from "../site/BuyIntent";
 import { Faq, RichText, Sections } from "./PageParts";
@@ -21,12 +22,10 @@ export function HomePage({ content, config }: { route?: unknown; content?: AnyPr
   const cfg = (config ?? {}) as SiteConfig;
   const strings = uiStringsFor((cfg as unknown as { language?: string })?.language ?? "en");
   const sections: AnyProps[] = Array.isArray(page.sections) ? page.sections : [];
-  const ctas: AnyProps[] = Array.isArray(page.ctas) ? page.ctas : [];
-  const primary = ctas.find((cta) => cta.primary) ?? ctas[0];
-  const secondary = ctas.filter((cta) => cta !== primary);
   const closing = sections.find((section) => section.id === "close");
   const routes: AnyProps[] = Array.isArray((cfg as AnyProps).routes) ? (cfg as AnyProps).routes : [];
   const updated: string = routes.find((route) => route.path === "/")?.lastModified ?? "";
+  const heroCta = (page.heroCta as AnyProps | undefined) ?? { label: strings.buildAction, href: "#tool" };
   const updatedLabel = updated
     ? new Intl.DateTimeFormat("en-GB", {
         day: "numeric",
@@ -44,25 +43,27 @@ export function HomePage({ content, config }: { route?: unknown; content?: AnyPr
           <section className="hero">
             <div className="hero__head">
               <h1>{page.h1}</h1>
-              <p className="hero__lede">{page.description}</p>
-              <div className="hero__ctas">
-                <a className="cta-link" href="#tool">
-                  {primary?.label ?? strings.buildAction}
-                </a>
-                {secondary.map((cta) => (
-                  <a className="cta-link" key={cta.href} href={cta.href}>
-                    {cta.label}
-                  </a>
-                ))}
-              </div>
+              <p className="hero__lede hero__benefit">{page.heroBenefit || page.description}</p>
+              <HeroCta label={heroCta.label ?? strings.buildAction} href={heroCta.href ?? "#tool"} />
             </div>
           </section>
         </div>
 
-        <div className="wrap" id="tool">
-          <CalendarTool strings={strings} />
-          {page.heroText ? <p className="tool-lede">{page.heroText}</p> : null}
+        {/* The tool sits directly under the headline, so the builder is the first screen's subject. */}
+        <div className="tool-band">
+          <div className="wrap" id="tool">
+            <CalendarTool strings={strings} />
+          </div>
         </div>
+
+        {page.heroText ? (
+          <div className="wrap">
+            <details className="hero__more">
+              <summary>More about the calendar</summary>
+              <p className="hero__more-text">{page.heroText}</p>
+            </details>
+          </div>
+        ) : null}
 
         <div className="wrap">
           <Sections sections={sections} skip={["tool", "close"]} />
