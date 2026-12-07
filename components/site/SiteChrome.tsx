@@ -63,6 +63,11 @@ function useSession(config: SiteConfig) {
   return { enabled, ready, session, setSession };
 }
 
+// One sign-in control, mounted once. On a phone the header is one row (site
+// name left, Menu right), so the control lives inside the menu panel it opens;
+// on a desktop the same element is laid back into the header row by CSS
+// (`display: contents`), which keeps the desktop header exactly as it was
+// without a second copy of the Google link on any page.
 function SignInControl({ config }: { config: SiteConfig }) {
   const t = uiStringsFor((config as unknown as { language?: string })?.language ?? "en");
   const { enabled, ready, session, setSession } = useSession(config);
@@ -147,8 +152,12 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
                 {item.label}
               </a>
             ))}
+            {/* The phone's sign-in sits in the panel the Menu toggle opens; on a
+                desktop it is laid back into the header row (see globals.css). */}
+            <div className="site-signin-slot">
+              <SignInControl config={config} />
+            </div>
           </nav>
-          <SignInControl config={config} />
           <button
             type="button"
             className="menu-toggle"
@@ -156,7 +165,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
             aria-controls="site-nav"
             onClick={() => setOpen((value) => !value)}
           >
-            {open ? t.closeMenu : t.openMenu}
+            {open ? t.closeMenu : t.menu}
           </button>
         </div>
       </div>

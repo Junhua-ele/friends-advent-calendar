@@ -18,6 +18,10 @@ const primary = {
   mainNav: "Main",
   openMenu: "Open menu",
   closeMenu: "Close menu",
+  // The phone's one header toggle.
+  menu: "Menu",
+  // Under the hero button on a phone: only what the page already promises.
+  heroReassure: "Free · No sign-up · One share link",
   brandHome: "Friends Advent Calendar home",
   footerGroupsLabel: "Site links",
   // Calendar builder

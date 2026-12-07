@@ -42,9 +42,21 @@ export function HomePage({ content, config }: { route?: unknown; content?: AnyPr
         <div className="wrap">
           <section className="hero">
             <div className="hero__head">
-              <h1>{page.h1}</h1>
+              {/* The phrase stays whole; on a phone it breaks after the name
+                  (h1Lead) so the headline holds two lines. */}
+              <h1>
+                {page.h1Lead && page.h1Tail ? (
+                  <>
+                    <span className="h1-lead">{page.h1Lead}</span>{" "}
+                    <span className="h1-tail">{page.h1Tail}</span>
+                  </>
+                ) : (
+                  page.h1
+                )}
+              </h1>
               <p className="hero__lede hero__benefit">{page.heroBenefit || page.description}</p>
               <HeroCta label={heroCta.label ?? strings.buildAction} href={heroCta.href ?? "#tool"} />
+              <p className="hero__reassure">{strings.heroReassure}</p>
             </div>
           </section>
         </div>
