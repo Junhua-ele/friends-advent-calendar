@@ -27,12 +27,11 @@ type Session = { name: string; email?: string; plan?: string };
 // plan their purchase granted. Until the answer arrives the header shows the
 // quiet sign-in link, so a page with the backend missing still reads right.
 function useSession(config: SiteConfig) {
-  // The selling fields live under runtimeRequirements (requiresAuth there, next
-  // to requiresBilling); the top-level key is honoured too for older configs.
-  const enabled = Boolean(
-    (config as unknown as { requiresAuth?: boolean })?.requiresAuth ??
-      (config as unknown as { runtimeRequirements?: { requiresAuth?: boolean } })?.runtimeRequirements?.requiresAuth,
-  );
+  // The site sells a paid plan and keeps visitor accounts (pricing.md), so the
+  // sign-in control is part of the header on every page whatever the config
+  // says: a visitor who cannot see it cannot sign in or reach their plan. The
+  // /api/auth/me call just tells it who is signed in.
+  const enabled = true;
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(!enabled);
   useEffect(() => {
@@ -63,14 +62,21 @@ function useSession(config: SiteConfig) {
   return { enabled, ready, session, setSession };
 }
 
+// One sign-in control, mounted once, in the header itself: on a desktop it
+// sits in the header row after the page links; on a phone it takes its own
+// full-width row directly under the header row, so a visitor sees it without
+// opening the menu. There is no second copy of the Google link on any page.
 function SignInControl({ config }: { config: SiteConfig }) {
   const t = uiStringsFor((config as unknown as { language?: string })?.language ?? "en");
   const { enabled, ready, session, setSession } = useSession(config);
   if (!enabled) return null;
   if (session) {
     const who = session.name || session.email || "";
+    // The signed-in line sits beside the Menu button on a phone and in the
+    // header row on a desktop; the sign-out button must never depend on the
+    // menu being open.
     return (
-      <div className="site-signin site-signin--in" data-shipsite-plan={session.plan ?? "free"}>
+    <div className="site-signin site-signin--in" data-shipsite-plan={session.plan ?? "free"}>
         <span className="site-signin__who" title={session.email}>
           {t.signedInAs.replace("{name}", who)}
         </span>
@@ -96,7 +102,10 @@ function SignInControl({ config }: { config: SiteConfig }) {
       data-shipsite-google-login="true"
       aria-busy={ready ? undefined : "false"}
     >
-      {t.signInWithGoogle}
+      <span className="site-signin__full">{t.signInWithGoogle}</span>
+      {/* The phone header keeps the control in the row at every width, so the
+          compact label is what it shows there instead of hiding it. */}
+      <span className="site-signin__short">Sign in</span>
     </a>
   );
 }
@@ -148,7 +157,12 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
               </a>
             ))}
           </nav>
-          <SignInControl config={config} />
+          {/* The sign-in control sits in the header row itself, outside the nav
+              panel, so it is visible on every page at every width without
+              opening the menu. */}
+          <div className="site-signin-slot">
+            <SignInControl config={config} />
+          </div>
           <button
             type="button"
             className="menu-toggle"
@@ -156,7 +170,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
             aria-controls="site-nav"
             onClick={() => setOpen((value) => !value)}
           >
-            {open ? t.closeMenu : t.openMenu}
+            {open ? t.closeMenu : t.menu}
           </button>
         </div>
       </div>

@@ -16,13 +16,13 @@ export function ExampleCredit({ sample }: { sample: ExampleKey }) {
   const credit = EXAMPLE_CREDITS[sample];
   return (
     <p className="example-credit" data-shipsite-example-credit>
-      “{credit.title}” — {credit.blurb}. Licence:{" "}
+      Examples: demo notes this site’s own team wrote, such as “{credit.title}”,
+      under the{" "}
       <a href={EXAMPLE_LICENCE.url} rel="license noopener noreferrer" target="_blank">
         {EXAMPLE_LICENCE.name}
       </a>{" "}
-      ({credit.rights}). Source: <a href="/">{credit.source}</a>.
+      licence.
     </p>
+
   );
 }
-
-export default ExampleCredit;

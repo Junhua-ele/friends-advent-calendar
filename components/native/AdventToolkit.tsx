@@ -133,6 +133,7 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
   const [keys, setKeys] = useState<Owner | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [copied, setCopied] = useState<"none" | "ok" | "fail">("none");
+  const [copiedMessage, setCopiedMessage] = useState<"none" | "ok" | "fail">("none");
   const [fileName, setFileName] = useState("");
   const [openError, setOpenError] = useState("");
   const [pendingToken, setPendingToken] = useState("");
@@ -328,6 +329,35 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
     }
     window.setTimeout(() => setCopied("none"), 2600);
   }, [share]);
+
+  const calendarCodeValue = calendar?.code ?? "";
+
+  // The ready-to-send invitation: the sentence, the link and the code in one
+  // block a visitor can paste into a group chat.
+  const inviteMessage = useMemo(() => {
+    if (!share) return "";
+    const label = (calendar?.name ?? name.trim()) || "Our Advent calendar";
+    const code = calendar?.code ?? "";
+    return [
+      `${label}: one link fills the calendar — open it, pick a morning, and a door gets taken.`,
+      share,
+      code ? `Code: ${code}` : "",
+      "Send this once, and leave it at that.",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }, [calendar, name, share]);
+
+  const copyMessage = useCallback(async () => {
+    if (!inviteMessage) return;
+    try {
+      await navigator.clipboard.writeText(inviteMessage);
+      setCopiedMessage("ok");
+    } catch {
+      setCopiedMessage("fail");
+    }
+    window.setTimeout(() => setCopiedMessage("none"), 2600);
+  }, [inviteMessage]);
 
   const save = useCallback(() => {
     const source: Calendar =
@@ -558,11 +588,10 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
             <button type="button" className="link-quiet fab__example" data-shipsite-example="calendar-builder" onClick={useExample}>
               {S("exampleLabel", "Use an example")}
             </button>
-            <ExampleCredit sample="calendar" />
             <p className="field-error" role="alert" data-tool-error>
               {nameError}
             </p>
-            <div className="capability-output fab__summary" data-tool-output>
+            <div className="capability-output fab__summary" data-tool-output data-shipsite-plan-status>
               {built && calendar ? (
                 <p>
                   {calendar.name} · {DOOR_COUNT} doors · Ten-character code {calendar.code} · Share link ready
@@ -605,7 +634,6 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
                   {S("doorExampleLabel", "Use an example calendar")}
                 </button>
               </div>
-              <ExampleCredit sample="openedCalendar" />
               {openError ? (
                 <p className="field-error" role="alert">
                   {openError}
@@ -639,9 +667,7 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
               </div>
               <div className="door-panel" data-door-panel>
                 {selected == null ? (
-                  <p className="door-panel__hint">
-                    Pick a door to see what is behind it. {doorLabel(1)} is the first.
-                  </p>
+                  <p className="door-panel__hint">Door 1: {doorLabel(1)}</p>
                 ) : (
                   <>
                     <p className="door-panel__title">{doorLabel(selected)}</p>
@@ -695,7 +721,21 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
                     />
                   </div>
                 </div>
+                <pre className="share__message" role="region" aria-label="Invitation message">
+                  {inviteMessage || "Build the calendar and the invitation message to send is ready here."}
+                </pre>
                 <div className="share__actions">
+                  <button
+                    type="button"
+                    className="btn btn-primary share__copy"
+                    onClick={() => void copyMessage()}
+                  >
+                    {copiedMessage === "ok"
+                      ? "Message copied"
+                      : copiedMessage === "fail"
+                        ? "Select the message, then copy it"
+                        : "Copy the invitation message"}
+                  </button>
                   <button type="button" className="btn btn-quiet" onClick={() => void copy()}>
                     {copied === "ok" ? "Link copied" : copied === "fail" ? "Select the link to copy" : "Copy link"}
                   </button>
@@ -708,7 +748,10 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
           </div>
         </div>
 
-        {/* The note: seal one behind a door, or write one from your own sentences. */}
+        {/* The note tools stay on the visible surface: a folded <details>
+            leaves their controls unpressable, so their buttons are never
+            hidden behind one. */}
+        <div className="fab__more-grid">
         <div className="fab__col fab__col--seal">
           <form
             className="capability seal"
@@ -749,153 +792,157 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
                   <select
                     id="seal-sticker"
                     name="sticker"
-                    data-tool-input="sticker"
-                    className="field field--select"
-                    value={sticker}
-                    onChange={(event) => setSticker(event.target.value as Sticker)}
-                  >
-                    {STICKERS.map((value) => (
-                      <option key={value} value={value}>
-                        {STICKER_TEXT[value]}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="select-arrow" aria-hidden="true">
-                    ▾
-                  </span>
+                        data-tool-input="sticker"
+                        className="field field--select"
+                        value={sticker}
+                        onChange={(event) => setSticker(event.target.value as Sticker)}
+                      >
+                        {STICKERS.map((value) => (
+                          <option key={value} value={value}>
+                            {STICKER_TEXT[value]}
+                          </option>
+                        ))}
+                      </select>
+                      <span className="select-arrow" aria-hidden="true">
+                        ▾
+                      </span>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-            <div className="field-group">
-              <label className="field-label" htmlFor="seal-note">
-                {S("noteLabel", "Your note")}
-              </label>
-              <textarea
-                id="seal-note"
-                name="note"
-                data-tool-input="note"
-                className="field field--area"
-                rows={3}
-                maxLength={NOTE_LIMIT}
-                placeholder="Up to 600 characters, sealed until its December date"
-                value={note}
-                onChange={(event) => {
-                  setNote(event.target.value);
-                  if (sealProblem) setSealProblem("");
-                }}
-              />
-            </div>
-            <button
-              type="submit"
-              className="btn btn-primary seal__btn"
-              data-jtbd-action="seal"
-              aria-busy={sealing || undefined}
-            >
-              {sealing
-                ? S("sealing", "Sealing…")
-                : doorSafe
-                  ? S("sealAction", "Seal door {door}").replace("{door}", String(door))
-                  : S("sealActionIdle", "Seal the door")}
-            </button>
-            <button type="button" className="link-quiet seal__example" data-shipsite-example="note-seal" onClick={useNoteExample}>
-              {S("sealExampleLabel", "Use an example note")}
-            </button>
-            <ExampleCredit sample="note" />
-            <p className="field-error" role="alert" data-tool-error>
-              {SEAL_MESSAGE[sealProblem]}
-            </p>
-            <div className="capability-output seal__out" data-tool-output>
-              {replyLink ? (
-                <>
-                  <p className="seal__title">Door {door} is sealed</p>
-                  <label className="field-label" htmlFor="reply-link">
-                    {S("replyLabel", "Reply link to send your friend")}
+                <div className="field-group">
+                  <label className="field-label" htmlFor="seal-note">
+                    {S("noteLabel", "Your note")}
                   </label>
-                  <input
-                    id="reply-link"
-                    name="reply"
-                    className="field field--share"
-                    type="text"
-                    readOnly
-                    value={replyLink}
-                    onFocus={(event) => event.currentTarget.select()}
-                  />
-                  <p className="field-hint">
-                    Only the calendar file you saved opens this note: the link carries it sealed, never the words.
-                  </p>
-                </>
-              ) : null}
-            </div>
-          </form>
-
-          <form
-            className="capability helper"
-            data-capability="note-prompt"
-            data-operation="tool-spec"
-            data-state={helperFailed ? "error" : helperNote ? "success" : "idle"}
-            noValidate
-            onSubmit={(event) => void runHelper(event)}
-          >
-            <p className="fab__col-title">{S("helperTitle", "Need a hand writing?")}</p>
-            <div className="field-group">
-              <label className="field-label" htmlFor="helper-sentences">
-                {S("helperLabel", "The sentences you already wrote")}
-              </label>
-              <textarea
-                id="helper-sentences"
-                name="sentences"
-                data-tool-input="sentences"
-                className="field field--area"
-                rows={2}
-                placeholder={S("helperPlaceholder", "One to three sentences, in your own words")}
-                value={sentences}
-                onChange={(event) => setSentences(event.target.value)}
-              />
-            </div>
-            <button
-              type="button"
-              className="link-quiet helper__example"
-              data-shipsite-example="note-prompt"
-              onClick={() => {
-                setSentences(
-                  S(
-                    "helperExample",
-                    "You held the rope the day I fell. You always turn up with coffee before the market opens. You never make me explain myself twice."
-                  )
-                );
-                setHelperFailed(false);
-                setHelperMessage("");
-              }}
-            >
-              {S("helperExampleLabel", "Use an example")}
-            </button>
-            <ExampleCredit sample="sentences" />
-            <button type="submit" className="btn btn-quiet helper__btn" data-jtbd-action="write-note" aria-busy={helperBusy || undefined}>
-              {helperBusy ? S("helperWorking", "Writing your note…") : S("helperAction", "Write a note from my sentences")}
-            </button>
-            <div className="capability-output helper__out" data-tool-output>
-              {helperNote ? (
-                <>
-                  <p className="helper__title">One note</p>
-                  <p className="helper__text">{helperNote}</p>
-                  <button
-                    type="button"
-                    className="link-quiet"
-                    onClick={() => {
-                      setNote(helperNote);
-                      setSealProblem("");
+                  <textarea
+                    id="seal-note"
+                    name="note"
+                    data-tool-input="note"
+                    className="field field--area"
+                    rows={3}
+                    maxLength={NOTE_LIMIT}
+                    placeholder="Up to 600 characters, sealed until its December date"
+                    value={note}
+                    onChange={(event) => {
+                      setNote(event.target.value);
+                      if (sealProblem) setSealProblem("");
                     }}
-                  >
-                    {S("helperUse", "Use this note in the door")}
-                  </button>
-                </>
-              ) : null}
-              <p className="field-hint" role="status">
-                {helperMessage}
-              </p>
-            </div>
-          </form>
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="btn btn-primary seal__btn"
+                  data-jtbd-action="seal"
+                  aria-busy={sealing || undefined}
+                >
+                  {sealing
+                    ? S("sealing", "Sealing…")
+                    : doorSafe
+                      ? S("sealAction", "Seal door {door}").replace("{door}", String(door))
+                      : S("sealActionIdle", "Seal the door")}
+                </button>
+                <button type="button" className="link-quiet seal__example" data-shipsite-example="note-seal" onClick={useNoteExample}>
+                  {S("sealExampleLabel", "Use an example note")}
+                </button>
+                <p className="field-error" role="alert" data-tool-error>
+                  {SEAL_MESSAGE[sealProblem]}
+                </p>
+                <div className="capability-output seal__out" data-tool-output>
+                  {replyLink ? (
+                    <>
+                      <p className="seal__title">Door {door} is sealed</p>
+                      <label className="field-label" htmlFor="reply-link">
+                        {S("replyLabel", "Reply link to send your friend")}
+                      </label>
+                      <input
+                        id="reply-link"
+                        name="reply"
+                        className="field field--share"
+                        type="text"
+                        readOnly
+                        value={replyLink}
+                        onFocus={(event) => event.currentTarget.select()}
+                      />
+                      <p className="field-hint">
+                        Only the calendar file you saved opens this note: the link carries it sealed, never the words.
+                      </p>
+                    </>
+                  ) : null}
+                </div>
+              </form>
+
+              <form
+                className="capability helper"
+                data-capability="note-prompt"
+                data-operation="tool-spec"
+                data-state={helperFailed ? "error" : helperNote ? "success" : "idle"}
+                noValidate
+                onSubmit={(event) => void runHelper(event)}
+              >
+                <p className="fab__col-title">{S("helperTitle", "Need a hand writing?")}</p>
+                <div className="field-group">
+                  <label className="field-label" htmlFor="helper-sentences">
+                    {S("helperLabel", "The sentences you already wrote")}
+                  </label>
+                  <textarea
+                    id="helper-sentences"
+                    name="sentences"
+                    data-tool-input="sentences"
+                    className="field field--area"
+                    rows={2}
+                    placeholder={S("helperPlaceholder", "One to three sentences, in your own words")}
+                    value={sentences}
+                    onChange={(event) => setSentences(event.target.value)}
+                  />
+                </div>
+                <button
+                  type="button"
+                  className="link-quiet helper__example"
+                  data-shipsite-example="note-prompt"
+                  onClick={() => {
+                    setSentences(
+                      S(
+                        "helperExample",
+                        "You held the rope the day I fell. You always turn up with coffee before the market opens. You never make me explain myself twice."
+                      )
+                    );
+                    setHelperFailed(false);
+                    setHelperMessage("");
+                  }}
+                >
+                  {S("helperExampleLabel", "Use an example")}
+                </button>
+                <button type="submit" className="btn btn-quiet helper__btn" data-jtbd-action="write-note" aria-busy={helperBusy || undefined}>
+                  {helperBusy ? S("helperWorking", "Writing your note…") : S("helperAction", "Write a note from my sentences")}
+                </button>
+                <div className="capability-output helper__out" data-tool-output>
+                  {helperNote ? (
+                    <>
+                      <p className="helper__title">One note</p>
+                      <p className="helper__text">{helperNote}</p>
+                      <button
+                        type="button"
+                        className="link-quiet"
+                        onClick={() => {
+                          setNote(helperNote);
+                          setSealProblem("");
+                        }}
+                      >
+                        {S("helperUse", "Use this note in the door")}
+                      </button>
+                    </>
+                  ) : null}
+                  <p className="field-hint" role="status">
+                    {helperMessage}
+                  </p>
+                </div>
+              </form>
+          </div>
         </div>
+      </div>
+      {/* Every example's credit, once, under the tool: the words a licence
+          asks for, kept out of the first screen where they cost a decision. */}
+      <div className="fab__below">
+        <ExampleCredit sample="calendar" />
       </div>
     </section>
   );

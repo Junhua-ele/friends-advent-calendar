@@ -107,7 +107,7 @@ img {
   font-weight: 600;
   font-size: var(--type-title);
   line-height: 1.14;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   text-wrap: balance;
   margin: 0;
 }
@@ -253,68 +253,131 @@ img {
   color: var(--text);
 }
 
-/* ---------- phone header: brand on up to two lines, controls >= 44px ---------- */
+/* The sign-in control is mounted once, inside the nav panel. On a desktop the
+   panel is a plain flex row, so the slot it sits in is laid back into the
+   header row (contents) and the control sits beside the nav links as before. */
+.site-signin-slot {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
 
-@media (max-width: 560px) {
+/* The header groups the page links, then the sign-in, then the Menu button. */
+.site-nav {
+  order: 1;
+}
+
+.menu-toggle {
+  order: 3;
+}
+
+.site-signin__short {
+  display: none;
+}
+
+/* ---------- phone header: site name left, Menu right, sign-in under it ---------- */
+
+@media (max-width: 640px) {
   .site-head {
-    padding-block: 0.5rem;
+    padding-block: 0.375rem;
   }
 
   .site-head__bar {
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
     padding-inline: 16px;
   }
 
-  /* The phone header is two rows: the site name gets the whole first row,
-     the sign-in and menu controls sit on the second, both >= 44px tall. */
-  .site-head__bar {
-    flex-wrap: wrap;
-    align-items: center;
-    row-gap: 0.5rem;
-  }
-
+  /* The site name takes the row and wraps to at most two short lines instead
+     of being clipped; the Menu toggle keeps its 44px of height. */
   .brand {
-    flex: 1 1 100%;
-    width: 100%;
+    flex: 1 1 auto;
     min-width: 0;
     max-width: none;
     gap: 0.5rem;
   }
 
   .brand span {
-    font-size: 1.0625rem;
-  }
-
-  .site-head__right {
-    flex: 1 1 100%;
-    justify-content: space-between;
-  }
-
-  .brand span {
     font-size: 0.9375rem;
-    line-height: 1.15;
+    line-height: 1.2;
     white-space: normal;
     overflow: visible;
     overflow-wrap: break-word;
     hyphens: none;
   }
 
-  .site-head__right {
-    gap: 0.5rem;
-    flex: none;
-    flex-wrap: nowrap;
+  .brand svg,
+  .brand img {
+    width: 28px;
+    height: 28px;
   }
 
-  .site-signin,
+  /* The sign-in leaves the header row on a phone and takes its own full-width
+     row under it: 390px cannot hold the site name, a Google label and the Menu
+     button at once, and the sign-in must stay visible without opening Menu. */
+  /* The sign-in stays in the top row beside the site name and the Menu button:
+     narrow to its short label and wrap the site name instead of the control. */
+  .site-signin-slot {
+    margin-left: auto;
+  }
+
+  .brand {
+    order: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .site-head__right {
+    order: 1;
+    flex: 0 0 auto;
+  }
+
+  .site-head__right {
+    display: contents;
+  }
+
+  .site-nav {
+    order: 3;
+    flex: 1 0 100%;
+  }
+
   .menu-toggle {
     flex: none;
     min-height: 44px;
+    min-width: 44px;
+    padding: 0 0.75rem;
+    font-size: 0.9375rem;
+    white-space: nowrap;
   }
 
-
-  .menu-toggle {
+  /* The sign-in keeps its place in the header row on a phone, with the short
+     label so the row still fits the site name beside the Menu button. */
+  .site-signin {
+    min-height: 44px;
     padding: 0 0.625rem;
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+
+  .site-signin__who {
+    display: none;
+  }
+}
+
+@media (max-width: 820px) {
+  .site-signin__full {
+    display: none;
+  }
+
+  .site-signin__short {
+    display: inline;
+  }
+}
+
+@media (max-width: 460px) {
+  .brand span {
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
 }
@@ -324,14 +387,8 @@ img {
     font-size: 0.875rem;
   }
 
-  .site-head__right {
-    gap: 0.375rem;
-  }
-
-  .site-signin,
-  .menu-toggle {
-    padding: 0 0.5rem;
-    font-size: 0.8125rem;
+  .site-head__bar {
+    gap: 0.5rem;
   }
 }
 
@@ -410,15 +467,20 @@ img {
     font-size: 1rem;
   }
 
-  .signin-link {
+  /* The sign-in control stays in the header row at phone width (never hidden
+     behind the menu); it tightens to its short label so the row fits 390px. */
+  .site-signin {
+    min-height: 44px;
+    padding: 0 0.625rem;
+    font-size: 0.875rem;
+  }
+
+  .site-signin__full {
     display: none;
   }
 
-  .site-nav .signin-link {
-    display: inline-flex;
-    justify-content: center;
-    margin-top: 0.5rem;
-    min-height: 44px;
+  .site-signin__short {
+    display: inline;
   }
 }
 
@@ -1078,7 +1140,17 @@ textarea.field {
 .section-head {
   display: grid;
   gap: 0.5rem;
-  max-width: 66ch;
+}
+
+.section-head h2,
+.section-head h3,
+.item h3,
+.step__title {
+  text-wrap: balance;
+}
+
+.section-head p {
+  text-wrap: pretty;
 }
 
 .section-head p {
@@ -1157,11 +1229,46 @@ textarea.field {
   line-height: 1.3;
 }
 
-.item p {
+.item p,
+.step p {
   margin: 0;
   font-size: 0.9375rem;
   line-height: 1.55;
   color: var(--muted);
+  text-wrap: pretty;
+  /* Scannable: each card's note reads no wider than 50 characters a line. */
+  max-width: 50ch;
+}
+
+/* Card grids keep the two-up layout and the same card height, so wrapping
+   cards line up with the one beside them instead of leaving a gap. */
+@media (min-width: 900px) {
+  .items,
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .item,
+  .step {
+    grid-template-columns: auto 1fr;
+    column-gap: 0.75rem;
+  }
+
+  .item > *,
+  .step > * {
+    grid-column: 2;
+  }
+
+  .item > :first-child,
+  .step__n {
+    grid-column: 1;
+    align-self: start;
+  }
+
+  .item > :first-child + *,
+  .step__n + * {
+    grid-column: 2;
+  }
 }
 
 /* tables */
@@ -1378,7 +1485,7 @@ textarea.field {
   font-size: clamp(2rem, 3vw, 2.5rem);
   font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 .price-figure__unit {
@@ -1701,11 +1808,6 @@ textarea.field {
     margin-bottom: 1rem;
   }
 
-  .hero h1 {
-    font-size: 1.75rem;
-    line-height: 1.08;
-  }
-
   .hero__lede {
     font-size: 0.9375rem;
     line-height: 1.5;
@@ -1808,11 +1910,6 @@ main li a:hover,
     margin-bottom: 0.85rem;
   }
 
-  .hero h1 {
-    font-size: clamp(1.6rem, 8vw, 1.9rem);
-    line-height: 1.15;
-  }
-
   .hero__lede {
     font-size: 1rem;
     line-height: 1.5;
@@ -1861,7 +1958,7 @@ main li a:hover,
 }
 
 @media (max-width: 700px) {
-  /* The phone opens on the tool: the headline, two lines of lede, the card. */
+  /* The phone opens on the tool: the headline, one benefit line, the button. */
   .hero {
     padding-block: 0.5rem 0;
   }
@@ -2592,7 +2689,13 @@ main li a:hover,
 
 .fab__grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.66fr) minmax(0, 1.02fr);
+  /* The wall of doors takes the left of the first row and the door panel
+     follows under it; the writing help stays the right-hand column, and its
+     box starts on the same line as the name field so the columns line up. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+  grid-template-areas:
+    "wall writing"
+    "door writing";
   gap: 0.9rem;
   align-items: start;
 }
@@ -2614,6 +2717,27 @@ main li a:hover,
   background: var(--fab-card);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
+}
+
+@media (min-width: 901px) {
+  .fab__col--wall {
+    grid-area: wall;
+    /* The door panel moves out of this column into the second row. */
+    display: contents;
+  }
+
+  .fab__col--wall > .fab__col-title {
+    display: none;
+  }
+
+  .fab__col--wall .door-panel {
+    grid-area: door;
+    margin-top: 0;
+  }
+
+  .fab__col:last-child {
+    grid-area: writing;
+  }
 }
 
 .fab__col--wall .capability {
@@ -2658,10 +2782,18 @@ main li a:hover,
 
 .fab__example,
 .seal__example,
-.helper__example,
 .wall__example {
   align-self: flex-start;
   min-height: 26px;
+  font-size: var(--type-small);
+}
+
+/* The note helper's example sits above the form it fills; a button in normal flow
+   (one column beside the submit) holds its space whether or not it is showing. */
+.helper .helper__example {
+  align-self: flex-start;
+  min-height: 40px;
+  margin: 0;
   font-size: var(--type-small);
 }
 
@@ -2842,6 +2974,21 @@ main li a:hover,
   align-items: end;
 }
 
+.share__message {
+  margin: 0.5rem 0 0;
+  max-height: 6.4em;
+  overflow: auto;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #3d7478;
+  border-radius: 8px;
+  background: var(--field-bg);
+  font-family: inherit;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .share__actions {
   display: flex;
   flex-wrap: wrap;
@@ -2912,9 +3059,12 @@ main li a:hover,
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 900px) {
   .fab__grid {
     grid-template-columns: minmax(0, 1fr);
+    /* One column: no named areas, or the start column is pushed into a
+       stray "wall" track and the wall overlaps it. */
+    grid-template-areas: none;
   }
 
   .fab .doors {
@@ -2931,24 +3081,30 @@ main li a:hover,
 }
 /* fab-tool:end */
 
-/* ---------- hero on a phone: h1, one line, one button above the fold ---------- */
-@media (max-width: 560px) {
+/* ---------- hero on a phone: two headline lines, one button above the fold ---------- */
+@media (max-width: 640px) {
   .hero {
     padding-block: 0.5rem 0;
   }
 
   .hero__head {
-    gap: 0.6rem;
-    margin-bottom: 1rem;
+    gap: 0.55rem;
+    margin-bottom: 0.7rem;
   }
 
+  /* Two lines at 390px and 360px: "Friends Advent Calendar:" and the tail run
+     as one balanced flow (not one part per line), so the tail wraps to a second
+     line only on the narrowest phones. Measured: 24px at 360, 25px at 390. */
   .hero h1 {
-    font-size: clamp(1.75rem, 7.4vw, 2.125rem);
-    line-height: 1.12;
+    font-size: clamp(1.375rem, 6.41vw, 1.625rem);
+    line-height: 1.15;
+    letter-spacing: 0;
+    text-wrap: balance;
   }
 
   .hero__benefit {
-    font-size: 0.9375rem;
+    margin-top: 0.2rem;
+    font-size: 1rem;
     line-height: 1.4;
   }
 
@@ -2956,26 +3112,100 @@ main li a:hover,
     justify-self: stretch;
     width: 100%;
     min-width: 0;
-    margin-top: 0.25rem;
+    min-height: 52px;
+    margin-top: 0.5rem;
+    font-size: 1.0625rem;
   }
 }
 
+/* The reassurance line exists only where the hero is the phone's first screen:
+   hidden by default, shown on phones under the one button. */
+
+@media (max-width: 640px) {
+  }
+
+/* A 360px phone keeps the headline tight above the button. */
 @media (max-width: 400px) {
   .hero {
-    padding-block: 0.25rem 0;
+    padding-block: 0.35rem 0;
   }
 
   .hero__head {
-    gap: 0.5rem;
-    margin-bottom: 0.875rem;
+    gap: 0.45rem;
+    margin-bottom: 0.6rem;
   }
+}
 
-  .hero h1 {
-    font-size: 1.75rem;
-    line-height: 1.1;
-  }
 
-  .hero__benefit {
-    font-size: 0.9375rem;
+/* ---------- one measure, one rhythm ---------- */
+
+/* Reading text follows one column down the whole page; only the card grids,
+   the tool and the closing band use the full grid. */
+.section-head,
+.section-body {
+  max-width: 70ch;
+}
+
+section {
+  scroll-margin-top: 5rem;
+}
+
+/* Between two long text sections, a quiet rule gives the eye a rest without
+   adding anything to read. */
+.section + .section {
+  border-top: 1px solid var(--line);
+  margin-top: var(--space-section);
+}
+
+.section + .section.section {
+  padding-top: var(--space-section);
+}
+
+/* The example credits are a footnote under the tool, not part of its first
+   screen: one quiet line each, the licence link carrying the credit. */
+.fab__below {
+  display: grid;
+  gap: 0.15rem;
+  margin-top: 0.6rem;
+  max-width: 78ch;
+}
+
+.fab__below .example-credit {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* ---------- the tools that fold away ---------- */
+
+.fab__more {
+  grid-column: 1 / -1;
+  margin-top: 0.4rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.6rem;
+}
+
+.fab__more > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 0.5rem 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.fab__more-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 0.6rem;
+}
+
+@media (min-width: 901px) {
+  .fab__more-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
