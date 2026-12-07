@@ -79,9 +79,10 @@ export function PricingPage({ content, config }: { route?: unknown; content?: An
                   {planItems[index]?.body ? <p className="price-body">{planItems[index].body}</p> : null}
                   <a
                     className="btn btn-primary price-buy"
-                    href={`/api/pay/checkout?plan=${pack.id}`}
+                    href={`/api/pay/checkout?plan=${pack.id}&offer=${pack.id}`}
                     data-shipsite-checkout="true"
                     data-shipsite-plan={pack.id}
+                    data-shipsite-offer={pack.id}
                   >
                     {t.buyPack.replace("{count}", String(pack.credits))}
                   </a>
