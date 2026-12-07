@@ -101,15 +101,15 @@
     {
       "id": "group-chat-link",
       "title": "Send one link into the group chat",
-      "body": "An Advent calendar group chat link is the whole invitation. Build the calendar, press the button that copies the one link the builder makes, and paste it into the family group, the office channel or the thread with your friends; everyone who opens it lands on the same 24 doors. A link fits in one chat message, so it is the whole advent calendar share link you need: nothing to install and nothing to join. The [four steps from an empty calendar to December mornings](#tool) are the same whatever chat you send it to.",
+      "body": "An Advent calendar group chat link is the whole invitation, and it works best as one message you send once. Build the calendar, press Copy the invitation message, and the builder puts a short message on your clipboard with the share link and the ten-character code already in it: \"We're filling an Advent calendar together — pick a door, open it and leave a short note for whoever opens it that day. One link fills every door you take: [share link]  Code: [ten-character code]. Door 1 is mine, the other 23 are yours.\" Paste that into the family group, the office channel or the thread with your friends and send it: one link fills the calendar, because everyone who opens it lands on the same 24 doors, with nothing to install and nothing to join.",
       "items": [
         {
-          "title": "Send it in one message",
-          "body": "Send advent calendar link to friends once in the chat, and let the chat pass it on: one friend forwards the same message to another, and you never message 24 people one at a time."
+          "title": "The message is already written",
+          "body": "Copy the invitation message hands you the whole invitation, not just a URL: a line saying what the calendar is for, the share link, the ten-character code in case a chat app cuts the link, and which door you took as a demo. Edit any line before you send it, or write your own over it."
         },
         {
-          "title": "Pick the chat the group already reads",
-          "body": "The family group, the office channel or the school-gate thread all work. A calendar sent to the chat everyone already checks gets filled faster than one sent by private message."
+          "title": "One link fills the calendar",
+          "body": "Every friend who opens the same link is looking at the same 24 doors, so the calendar fills from that one message. There is no list of people to chase and no second link to send to the next friend."
         }
       ],
       "steps": [
@@ -118,12 +118,69 @@
           "body": "The name is what friends see at the top of the page, and the style sets how the 24 doors look when they open the link."
         },
         {
-          "title": "Press the button that copies the share link",
-          "body": "Pressing Copy link puts the link on your clipboard in one step. Then press Save calendar file and keep that file on this device: it is what opens the notes friends write back on the same browser."
+          "title": "Press Copy the invitation message and keep the calendar file",
+          "body": "Copy the invitation message puts the ready message on your clipboard. Then press Save the calendar file and keep that file on this device: it is what opens the notes friends write back on the same browser."
         },
         {
-          "title": "Paste it into the chat with one line of explanation",
-          "body": "\"Pick a door, write something, and I will open them in December\" is enough; the page explains the rest the moment they open it."
+          "title": "Send the message once and leave it",
+          "body": "Paste it into the chat and send it once, then leave it there. Everyone who opens the link takes a door from that one message, and whoever never gets to it can find it in the chat above the conversation; you do not repost it for every friend."
+        }
+      ]
+    },
+    {
+      "id": "ten-character-code",
+      "title": "The ten-character code when the link fails",
+      "body": "Chat apps sometimes cut a long link, and a link broken in the middle opens nothing. That is what the ten-character code is for. Every calendar has a short code as well as a share link, and the builder shows both beside each other; a code survives a message that cuts a link in two, and the owner of the same calendar can rebuild it from the name and style it was made with.",
+      "items": [
+        {
+          "title": "Where the code is",
+          "body": "The builder shows the code next to the share link as soon as the calendar exists. Copy both when you send the calendar, so the code is in the chat before anyone needs it."
+        },
+        {
+          "title": "When to give it out",
+          "body": "Send it if a friend says the link opened a blank page or an error: it means the message cut the link. One code in the chat, and everyone who missed it can still take a door."
+        },
+        {
+          "title": "Not a way in on its own",
+          "body": "The ten-character code names the calendar; it does not carry the notes. Only the owner's saved calendar file opens the notes friends seal, so keep that file if you want to read them in December."
+        }
+      ]
+    },
+    {
+      "id": "first-door-demo",
+      "title": "Fill the first door yourself as a demo",
+      "body": "A chat with one note in it gets a second note far more often than an empty one. Take a door near the start, fill it yourself, and let the group see the kind of note the calendar is asking for. Say which door you took in the same message as the link — \"Door 1 is mine, the other 23 are yours.\"",
+      "items": [
+        {
+          "title": "Take door 1",
+          "body": "Door 1 is the free sample everyone scrolls past to check how this works, so it is the one to take. Open your own share link as a friend would, choose door 1, write two or three lines, add a sticker and seal it."
+        },
+        {
+          "title": "Say which door you took",
+          "body": "In the same message as the link, write \"door 1 is mine, the other 23 are yours\". The group then knows the calendar has started, which door is gone, and that a note of a few lines is all it takes."
+        },
+        {
+          "title": "Keep it short",
+          "body": "Two or three lines is enough. A long note reads as an example to match; a short one reads as an invitation."
+        }
+      ]
+    },
+    {
+      "id": "group-not-private",
+      "title": "Send it to the group, not one friend at a time",
+      "body": "Twenty-four private messages look like twenty-four favours. One message in the group, and the same morning is offered to everyone who reads it.",
+      "items": [
+        {
+          "title": "Everyone sees which mornings are gone",
+          "body": "Doors already taken are marked on the page the link opens, so the next friend to read the chat knows which dates are free before they pick one."
+        },
+        {
+          "title": "No rota to agree first",
+          "body": "Nobody has to claim a date in a spreadsheet or wait to be assigned one. The first friend to seal a door owns that morning, and the chat sorts the rest out from there."
+        },
+        {
+          "title": "The chat nudges the last doors",
+          "body": "A chat that started slowly tends to finish: one friend asking which doors are still open pulls two more in. That reminder needs no message from you, because the conversation carries it."
         }
       ]
     },
@@ -147,21 +204,21 @@
       ]
     },
     {
-      "id": "ten-character-code",
-      "title": "The ten-character code when the link fails",
-      "body": "Chat apps sometimes cut a long link, and a link broken in the middle opens nothing. That is what the ten-character code is for. Every calendar has a short code as well as a share link, and the builder shows both beside each other; a code survives a message that cuts a link in two, and the owner of the same calendar can rebuild it from the name and style it was made with.",
+      "id": "pin-the-link",
+      "title": "Pin the link, or put it in the group notice",
+      "body": "A chat moves on within a day, and the invitation sent on 20 November is a long way up by the 1st. Pin it once, and the calendar stays one tap away all December.",
       "items": [
         {
-          "title": "Where the code is",
-          "body": "The builder shows the code next to the share link as soon as the calendar exists. Copy both when you send the calendar, so the code is in the chat before anyone needs it."
+          "title": "Pin the message with the link and the code",
+          "body": "Pin the message you sent, link and ten-character code together, so a friend who joins late finds it without scrolling back through the chat."
         },
         {
-          "title": "When to give it out",
-          "body": "Send it if a friend says the link opened a blank page or an error: it means the message cut the link. One code in the chat, and everyone who missed it can still take a door."
+          "title": "Or put it in the group notice",
+          "body": "A group description, a channel topic or a notice board keeps the calendar where every new member reads it first. The link and the code fit in one line."
         },
         {
-          "title": "Not a way in on its own",
-          "body": "The code names the calendar; it does not carry the notes. Only the owner's saved calendar file opens the notes friends seal, so keep that file if you want to read them in December."
+          "title": "Repost once when December starts",
+          "body": "On the 1st, send the message again once and it jumps to the bottom of the chat. From then on the open doors do the reminding until the 24th."
         }
       ]
     },

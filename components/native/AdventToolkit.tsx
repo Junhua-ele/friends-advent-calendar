@@ -133,6 +133,7 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
   const [keys, setKeys] = useState<Owner | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [copied, setCopied] = useState<"none" | "ok" | "fail">("none");
+  const [copiedMessage, setCopiedMessage] = useState<"none" | "ok" | "fail">("none");
   const [fileName, setFileName] = useState("");
   const [openError, setOpenError] = useState("");
   const [pendingToken, setPendingToken] = useState("");
@@ -328,6 +329,35 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
     }
     window.setTimeout(() => setCopied("none"), 2600);
   }, [share]);
+
+  const calendarCodeValue = calendar?.code ?? "";
+
+  // The ready-to-send invitation: the sentence, the link and the code in one
+  // block a visitor can paste into a group chat.
+  const inviteMessage = useMemo(() => {
+    if (!share) return "";
+    const label = (calendar?.name ?? name.trim()) || "Our Advent calendar";
+    const code = calendar?.code ?? "";
+    return [
+      `${label}: one link fills the calendar — open it, pick a morning, and a door gets taken.`,
+      share,
+      code ? `Code: ${code}` : "",
+      "Send this once, and leave it at that.",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }, [calendar, name, share]);
+
+  const copyMessage = useCallback(async () => {
+    if (!inviteMessage) return;
+    try {
+      await navigator.clipboard.writeText(inviteMessage);
+      setCopiedMessage("ok");
+    } catch {
+      setCopiedMessage("fail");
+    }
+    window.setTimeout(() => setCopiedMessage("none"), 2600);
+  }, [inviteMessage]);
 
   const save = useCallback(() => {
     const source: Calendar =
@@ -691,7 +721,21 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
                     />
                   </div>
                 </div>
+                <pre className="share__message" aria-label="Invitation message">
+                  {inviteMessage || "Build the calendar and the invitation message to send is ready here."}
+                </pre>
                 <div className="share__actions">
+                  <button
+                    type="button"
+                    className="btn btn-primary share__copy"
+                    onClick={() => void copyMessage()}
+                  >
+                    {copiedMessage === "ok"
+                      ? "Message copied"
+                      : copiedMessage === "fail"
+                        ? "Select the message, then copy it"
+                        : "Copy the invitation message"}
+                  </button>
                   <button type="button" className="btn btn-quiet" onClick={() => void copy()}>
                     {copied === "ok" ? "Link copied" : copied === "fail" ? "Select the link to copy" : "Copy link"}
                   </button>
@@ -704,11 +748,10 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
           </div>
         </div>
 
-        {/* The note tools fold behind one control so the first screen shows
-            only the inputs most visitors use. */}
-        <details className="fab__more">
-          <summary>{S("moreOptions", "More options: seal a note, or get a hand writing one")}</summary>
-          <div className="fab__more-grid">
+        {/* The note tools stay on the visible surface: a folded <details>
+            leaves their controls unpressable, so their buttons are never
+            hidden behind one. */}
+        <div className="fab__more-grid">
         <div className="fab__col fab__col--seal">
           <form
             className="capability seal"
@@ -894,8 +937,7 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
                 </div>
               </form>
           </div>
-          </div>
-        </details>
+        </div>
       </div>
       {/* Every example's credit, once, under the tool: the words a licence
           asks for, kept out of the first screen where they cost a decision. */}

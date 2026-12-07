@@ -2782,10 +2782,18 @@ main li a:hover,
 
 .fab__example,
 .seal__example,
-.helper__example,
 .wall__example {
   align-self: flex-start;
   min-height: 26px;
+  font-size: var(--type-small);
+}
+
+/* The note helper's example sits above the form it fills; a button in normal flow
+   (one column beside the submit) holds its space whether or not it is showing. */
+.helper .helper__example {
+  align-self: flex-start;
+  min-height: 40px;
+  margin: 0;
   font-size: var(--type-small);
 }
 
@@ -2964,6 +2972,21 @@ main li a:hover,
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.5rem;
   align-items: end;
+}
+
+.share__message {
+  margin: 0.5rem 0 0;
+  max-height: 6.4em;
+  overflow: auto;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #3d7478;
+  border-radius: 8px;
+  background: var(--field-bg);
+  font-family: inherit;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .share__actions {
