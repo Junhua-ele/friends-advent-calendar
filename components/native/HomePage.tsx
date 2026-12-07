@@ -56,7 +56,6 @@ export function HomePage({ content, config }: { route?: unknown; content?: AnyPr
               </h1>
               <p className="hero__lede hero__benefit">{page.heroBenefit || page.description}</p>
               <HeroCta label={heroCta.label ?? strings.buildAction} href={heroCta.href ?? "#tool"} />
-              <p className="hero__reassure">{strings.heroReassure}</p>
             </div>
           </section>
         </div>

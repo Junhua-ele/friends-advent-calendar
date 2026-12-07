@@ -41,37 +41,38 @@ export const EXAMPLE_LICENCE_GRANT = "free to use, adapt and use commercially";
  *  sample fills the note helper. Each credit stays short enough to read as one
  *  footnote under its control, and all four say the same four things in the same
  *  order: title, what it is and who made it, licence, source. */
+/** What each sample is, in the words its credit under the tool says. Short on
+ *  purpose: the footnote sits below the tool, out of the first screen. */
+const EXAMPLE_WORKS = {
+  calendar: "made by this site’s team",
+  note: "made by this site’s team",
+  sentences: "made by this site’s team",
+} as const;
+
 export const EXAMPLE_CREDITS = {
   calendar: {
     title: "The Harper Street lot",
-    blurb: `a demo calendar made by ${EXAMPLE_MAKER}, not a real family’s`,
+    blurb: EXAMPLE_WORKS.calendar,
     licence: true,
     rights: "the calendar is invented, so you may copy it, change the door notes and publish your version commercially",
     source: "this page",
   },
-  // The same work offered a second time, on the door wall. It still carries the
-  // whole credit: that control is used on its own, with no builder credit above.
-  openedCalendar: {
-    title: "The Harper Street lot",
-    blurb: `the calendar from the builder’s sample above, made by ${EXAMPLE_MAKER} and opened here so a click on any door shows what a family would find`,
-    licence: true,
-    rights: EXAMPLE_LICENCE_GRANT,
-    source: "the builder sample above",
-  },
   note: {
     title: "Coffee at nine, before the market opens",
-    blurb: `a demo note made by ${EXAMPLE_MAKER}`,
+    blurb: EXAMPLE_WORKS.note,
     licence: true,
     rights: "you may republish this note, cut it up or put it in your own calendar commercially",
     source: "this page",
   },
   sentences: {
     title: "You held the rope the day I fell",
-    blurb: `demo sentences made by ${EXAMPLE_MAKER}`,
+    blurb: EXAMPLE_WORKS.sentences,
     licence: true,
     rights: "you may lift these lines into a note of your own and sell what you write with them",
     source: "this page",
   },
 } as const;
+
+
 
 export type ExampleKey = keyof typeof EXAMPLE_CREDITS;

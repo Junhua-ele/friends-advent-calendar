@@ -257,16 +257,25 @@ img {
    panel is a plain flex row, so the slot it sits in is laid back into the
    header row (contents) and the control sits beside the nav links as before. */
 .site-signin-slot {
-  display: contents;
+  display: flex;
+  align-items: center;
+  flex: none;
 }
 
-@media (max-width: 820px) {
-  .site-signin-slot {
-    display: block;
-  }
+/* The header groups the page links, then the sign-in, then the Menu button. */
+.site-nav {
+  order: 1;
 }
 
-/* ---------- phone header: one row, site name left, Menu right ---------- */
+.menu-toggle {
+  order: 3;
+}
+
+.site-signin__short {
+  display: none;
+}
+
+/* ---------- phone header: site name left, Menu right, sign-in under it ---------- */
 
 @media (max-width: 640px) {
   .site-head {
@@ -274,8 +283,8 @@ img {
   }
 
   .site-head__bar {
-    flex-wrap: nowrap;
-    gap: 0.75rem;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
     padding-inline: 16px;
   }
 
@@ -303,10 +312,33 @@ img {
     height: 28px;
   }
 
+  /* The sign-in leaves the header row on a phone and takes its own full-width
+     row under it: 390px cannot hold the site name, a Google label and the Menu
+     button at once, and the sign-in must stay visible without opening Menu. */
+  /* The sign-in stays in the top row beside the site name and the Menu button:
+     narrow to its short label and wrap the site name instead of the control. */
+  .site-signin-slot {
+    margin-left: auto;
+  }
+
+  .brand {
+    order: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
   .site-head__right {
-    flex: none;
-    flex-wrap: nowrap;
-    gap: 0.5rem;
+    order: 1;
+    flex: 0 0 auto;
+  }
+
+  .site-head__right {
+    display: contents;
+  }
+
+  .site-nav {
+    order: 3;
+    flex: 1 0 100%;
   }
 
   .menu-toggle {
@@ -318,18 +350,35 @@ img {
     white-space: nowrap;
   }
 
-  /* The panel under the row: links first, then the sign-in it now holds. */
-  .site-signin-slot {
-    margin-top: 0.5rem;
-    padding-top: 0.5rem;
-    border-top: 1px solid var(--edge);
+  /* The sign-in keeps its place in the header row on a phone, with the short
+     label so the row still fits the site name beside the Menu button. */
+  .site-signin {
+    min-height: 44px;
+    padding: 0 0.625rem;
+    font-size: 0.9375rem;
+    white-space: nowrap;
   }
 
-  .site-signin-slot .site-signin {
-    display: flex;
-    justify-content: center;
-    width: 100%;
-    min-height: 48px;
+  .site-signin__who {
+    display: none;
+  }
+}
+
+@media (max-width: 820px) {
+  .site-signin__full {
+    display: none;
+  }
+
+  .site-signin__short {
+    display: inline;
+  }
+}
+
+@media (max-width: 460px) {
+  .brand span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
@@ -418,15 +467,20 @@ img {
     font-size: 1rem;
   }
 
-  .signin-link {
+  /* The sign-in control stays in the header row at phone width (never hidden
+     behind the menu); it tightens to its short label so the row fits 390px. */
+  .site-signin {
+    min-height: 44px;
+    padding: 0 0.625rem;
+    font-size: 0.875rem;
+  }
+
+  .site-signin__full {
     display: none;
   }
 
-  .site-nav .signin-link {
-    display: inline-flex;
-    justify-content: center;
-    margin-top: 0.5rem;
-    min-height: 44px;
+  .site-signin__short {
+    display: inline;
   }
 }
 
@@ -1086,7 +1140,17 @@ textarea.field {
 .section-head {
   display: grid;
   gap: 0.5rem;
-  max-width: 66ch;
+}
+
+.section-head h2,
+.section-head h3,
+.item h3,
+.step__title {
+  text-wrap: balance;
+}
+
+.section-head p {
+  text-wrap: pretty;
 }
 
 .section-head p {
@@ -1165,11 +1229,46 @@ textarea.field {
   line-height: 1.3;
 }
 
-.item p {
+.item p,
+.step p {
   margin: 0;
   font-size: 0.9375rem;
   line-height: 1.55;
   color: var(--muted);
+  text-wrap: pretty;
+  /* Scannable: each card's note reads no wider than 50 characters a line. */
+  max-width: 50ch;
+}
+
+/* Card grids keep the two-up layout and the same card height, so wrapping
+   cards line up with the one beside them instead of leaving a gap. */
+@media (min-width: 900px) {
+  .items,
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .item,
+  .step {
+    grid-template-columns: auto 1fr;
+    column-gap: 0.75rem;
+  }
+
+  .item > *,
+  .step > * {
+    grid-column: 2;
+  }
+
+  .item > :first-child,
+  .step__n {
+    grid-column: 1;
+    align-self: start;
+  }
+
+  .item > :first-child + *,
+  .step__n + * {
+    grid-column: 2;
+  }
 }
 
 /* tables */
@@ -2590,7 +2689,13 @@ main li a:hover,
 
 .fab__grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.66fr) minmax(0, 1.02fr);
+  /* The wall of doors takes the left of the first row and the door panel
+     follows under it; the writing help stays the right-hand column, and its
+     box starts on the same line as the name field so the columns line up. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+  grid-template-areas:
+    "wall writing"
+    "door writing";
   gap: 0.9rem;
   align-items: start;
 }
@@ -2612,6 +2717,27 @@ main li a:hover,
   background: var(--fab-card);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
+}
+
+@media (min-width: 901px) {
+  .fab__col--wall {
+    grid-area: wall;
+    /* The door panel moves out of this column into the second row. */
+    display: contents;
+  }
+
+  .fab__col--wall > .fab__col-title {
+    display: none;
+  }
+
+  .fab__col--wall .door-panel {
+    grid-area: door;
+    margin-top: 0;
+  }
+
+  .fab__col:last-child {
+    grid-area: writing;
+  }
 }
 
 .fab__col--wall .capability {
@@ -2910,9 +3036,12 @@ main li a:hover,
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 900px) {
   .fab__grid {
     grid-template-columns: minmax(0, 1fr);
+    /* One column: no named areas, or the start column is pushed into a
+       stray "wall" track and the wall overlaps it. */
+    grid-template-areas: none;
   }
 
   .fab .doors {
@@ -2968,20 +3097,9 @@ main li a:hover,
 
 /* The reassurance line exists only where the hero is the phone's first screen:
    hidden by default, shown on phones under the one button. */
-.hero__reassure {
-  display: none;
-}
 
 @media (max-width: 640px) {
-  .hero__reassure {
-    display: block;
-    margin: 0.35rem 0 0;
-    font-size: 0.8125rem;
-    line-height: 1.4;
-    color: var(--muted);
-    text-align: center;
   }
-}
 
 /* A 360px phone keeps the headline tight above the button. */
 @media (max-width: 400px) {
@@ -2992,5 +3110,79 @@ main li a:hover,
   .hero__head {
     gap: 0.45rem;
     margin-bottom: 0.6rem;
+  }
+}
+
+
+/* ---------- one measure, one rhythm ---------- */
+
+/* Reading text follows one column down the whole page; only the card grids,
+   the tool and the closing band use the full grid. */
+.section-head,
+.section-body {
+  max-width: 70ch;
+}
+
+section {
+  scroll-margin-top: 5rem;
+}
+
+/* Between two long text sections, a quiet rule gives the eye a rest without
+   adding anything to read. */
+.section + .section {
+  border-top: 1px solid var(--line);
+  margin-top: var(--space-section);
+}
+
+.section + .section.section {
+  padding-top: var(--space-section);
+}
+
+/* The example credits are a footnote under the tool, not part of its first
+   screen: one quiet line each, the licence link carrying the credit. */
+.fab__below {
+  display: grid;
+  gap: 0.15rem;
+  margin-top: 0.6rem;
+  max-width: 78ch;
+}
+
+.fab__below .example-credit {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* ---------- the tools that fold away ---------- */
+
+.fab__more {
+  grid-column: 1 / -1;
+  margin-top: 0.4rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.6rem;
+}
+
+.fab__more > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 0.5rem 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.fab__more-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 0.6rem;
+}
+
+@media (min-width: 901px) {
+  .fab__more-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
