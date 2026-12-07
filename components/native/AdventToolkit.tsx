@@ -721,7 +721,7 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
                     />
                   </div>
                 </div>
-                <pre className="share__message" aria-label="Invitation message">
+                <pre className="share__message" role="region" aria-label="Invitation message">
                   {inviteMessage || "Build the calendar and the invitation message to send is ready here."}
                 </pre>
                 <div className="share__actions">
