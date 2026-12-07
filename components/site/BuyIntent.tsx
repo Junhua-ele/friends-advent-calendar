@@ -10,7 +10,7 @@
 import { useEffect, type ReactNode } from "react";
 import { trackCheckoutClick, trackPriceView, installFunnelDelegate } from "../../lib/analytics-events";
 
-function buyControl(node: Element): { plan: string } | null {
+function buyControl(node: Element): { plan: string; offer: string } | null {
   const control = node.closest("a, button");
   if (!control) return null;
   const href = control.getAttribute("href") ?? "";
@@ -21,7 +21,8 @@ function buyControl(node: Element): { plan: string } | null {
     path === "/api/pay/checkout";
   if (!isCheckout) return null;
   const plan = (control.getAttribute("data-shipsite-plan") ?? "").slice(0, 40);
-  return { plan };
+  const offer = (control.getAttribute("data-shipsite-offer") ?? "").slice(0, 40);
+  return { plan, offer };
 }
 
 export function BuyIntent({ where, children }: { where: "home" | "pricing"; children: ReactNode }) {
@@ -34,7 +35,7 @@ export function BuyIntent({ where, children }: { where: "home" | "pricing"; chil
       const ctl = buyControl(target);
       if (!ctl) return;
       try {
-        trackCheckoutClick(where, ctl.plan);
+        trackCheckoutClick(where, ctl.plan, ctl.offer);
       } catch {
         /* the buy link still works */
       }

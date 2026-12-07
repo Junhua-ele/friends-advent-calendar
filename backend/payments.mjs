@@ -173,10 +173,13 @@ export async function verifyWebhook(body, signature, publicKey) {
 export function webhookPublicKey(env, mode) {
   const shared = env.PAYMENT_WEBHOOK_PUBLIC_KEY;
   if (shared) return shared;
-  return mode === "test" ? env.PAYMENT_TEST_WEBHOOK_PUBLIC_KEY ?? null : env.PAYMENT_WEBHOOK_PUBLIC_KEY ?? null;
+  // The key of the mode the Worker runs in: a preview (test) never verifies with
+  // the live key, and production never with the test one when both are set.
+  if (mode === "test") return env.PAYMENT_TEST_WEBHOOK_PUBLIC_KEY ?? null;
+  return env.PAYMENT_WEBHOOK_PUBLIC_KEY ?? null;
 }
 
-export async function createCheckout(env, origin, { tierId, user }) {
+export async function createCheckout(env, origin, { tierId, user, offer = "", pressId = "" }) {
   const keys = paymentKeys(env);
   if (!keys) return { error: "payment_not_configured" };
   const productId = productFor(tierId, keys.mode);
@@ -189,8 +192,12 @@ export async function createCheckout(env, origin, { tierId, user }) {
       currency: "USD",
       buyerIdentity: user.sub,
       buyerEmail: user.email || undefined,
-      successUrl: `${origin}/api/pay/return?plan=${encodeURIComponent(tierId)}`,
-      metadata: { tier_id: tierId, user_sub: user.sub },
+      // The offer and the press id ride back on the return URL, so the paid order
+      // filed on the return names the same offer as the press that started it.
+      successUrl: `${origin}/api/pay/return?plan=${encodeURIComponent(tierId)}${
+        offer ? `&offer=${encodeURIComponent(offer)}` : ""
+      }${pressId ? `&press=${encodeURIComponent(pressId)}` : ""}`,
+      metadata: { tier_id: tierId, user_sub: user.sub, ...(offer ? { offer_id: offer } : {}), ...(pressId ? { press_id: pressId } : {}) },
     }),
   });
   if (!result.ok) return { error: "checkout_failed", status: result.status, data: result.data };

@@ -172,8 +172,18 @@ export function trackExport(): void {
 // own event table records is the checkout one, so a press is never lost: the
 // props carry only the page it sat on and the plan id the control names, never
 // an amount, a note or a code.
-export function trackCheckoutClick(where: "home" | "pricing", plan?: string): void {
-  emit("checkout_started", { where, plan: plan || "", source: "click" });
+export function trackCheckoutClick(where: "home" | "pricing", plan?: string, offer?: string): void {
+  const planId = plan || "";
+  // What the buy control sells: the pack it names, or the page it sits on.
+  const offerId = (offer || planId || where).slice(0, 40);
+  // The ids the funnel reads by name (cta_click, checkout_started): a control
+  // that names no plan reports the page it sits on, so neither prop is empty.
+  const funnelPlan = (planId || where).slice(0, 40);
+  // Keep the event the site's table already records, untouched...
+  emit("checkout_started", { where, plan: planId, source: "click", plan_id: funnelPlan, offer_id: offerId });
+  // ...and count the step the funnel reads by name: the moment (the buy press),
+  // the offer and the plan, fixed words only.
+  emit("cta_click", { moment: "buy", offer_id: offerId, plan_id: funnelPlan });
 }
 
 // A card sells instead of showing the result. The card says which moment it

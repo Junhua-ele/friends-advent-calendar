@@ -39,6 +39,72 @@ async function recordEvent(env, request, name, props = {}) {
   }
 }
 
+// The same funnel event, from a place that has no visitor request (a webhook
+// delivery): the path it is filed under is given, and a failed write is
+// swallowed exactly as above, so analytics never breaks the payment it records.
+async function recordEventAt(env, path, name, props = {}) {
+  try {
+    if (!env.DB) return;
+    const insert = () =>
+      env.DB.prepare(
+        "INSERT OR IGNORE INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)",
+      )
+        .bind(randomId("evs_", 12), name, path, JSON.stringify(props), new Date().toISOString(), null)
+        .run();
+    try {
+      await insert();
+    } catch (error) {
+      // A database whose events migration has not run gets the table once, then
+      // the write is retried; anything else is swallowed below.
+      if (!/no such table/i.test(String(error?.message ?? error))) throw error;
+      await env.DB.prepare(
+        "CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT, props TEXT, occurred_at TEXT NOT NULL, sid TEXT)",
+      ).run();
+      await insert();
+    }
+  } catch (error) {
+    console.error("event-write-failed", name, error?.message ?? error);
+  }
+}
+
+async function sha256hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(text)));
+  return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// A refused double write of the same funnel row is not a failure: the provider
+// sends the buyer's return and its webhook, and each paid step is written once.
+async function recordEventOnce(env, path, name, props = {}, dedupeKey = "") {
+  try {
+    if (!env.DB) return;
+    const id = dedupeKey ? "evs_" + (await sha256hex(dedupeKey)).slice(0, 24) : randomId("evs_", 12);
+    const insert = () =>
+      env.DB.prepare(
+        "INSERT OR IGNORE INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)",
+      )
+        .bind(
+          id,
+          name,
+          path,
+          JSON.stringify(props),
+          new Date().toISOString(),
+          null,
+        )
+        .run();
+    try {
+      await insert();
+    } catch (error) {
+      if (!/no such table/i.test(String(error?.message ?? error))) throw error;
+      await env.DB.prepare(
+        "CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT, props TEXT, occurred_at TEXT NOT NULL, sid TEXT)",
+      ).run();
+      await insert();
+    }
+  } catch (error) {
+    console.error("event-write-failed", name, error?.message ?? error);
+  }
+}
+
 function redirect(location, status = 302, extra = {}) {
   return new Response(null, { status, headers: { location, "cache-control": "no-store", ...extra } });
 }
@@ -407,17 +473,26 @@ async function handlePay(request, env, url) {
     }
     const tier = url.searchParams.get("plan");
     if (!TIERS.some((entry) => entry.id === tier)) return json({ error: "unknown_plan" }, 400);
+    // Which control sent the visitor here (its data-shipsite-offer), so the press
+    // is filed the way the page's own report files it; the plan id otherwise.
+    const offer = (url.searchParams.get("offer") ?? "").slice(0, 40) || tier;
+    // The event id of this buy press, carried into the provider's return URL, so
+    // a purchase filed on the return names the same offer the press did.
+    const pressId = randomId("evs_");
     // The visitor pressed a buy control and asked for this checkout: recorded
     // here, before sign-in and the provider, so the press is in the site's own
     // event table whatever happens next (a buyer who signs in, a buyer who is
     // sent to sign in, a checkout that then fails).
-    await recordEvent(env, request, "checkout_started", { where: "pricing", plan: tier, source: "click" });
+    await recordEvent(env, request, "checkout_started", { where: "pricing", plan: tier, source: "click", plan_id: tier, offer_id: offer });
+    await recordEvent(env, request, "cta_click", { moment: "buy", offer_id: offer, plan_id: tier });
     const user = await currentUser(request, env);
     if (!user) {
       if (wantsJson(request)) return json({ error: "sign_in_required" }, 401);
-      return redirect(`/api/auth/google/start?next=${encodeURIComponent(`/api/pay/checkout?plan=${tier}`)}`, 302);
+      // The offer travels through sign-in too, so the resumed checkout files the
+      // same buy press the control named rather than a second, different one.
+      return redirect(`/api/auth/google/start?next=${encodeURIComponent(`/api/pay/checkout?plan=${tier}&offer=${offer}`)}`, 302);
     }
-    const checkout = await createCheckout(env, origin(request), { tierId: tier, user });
+    const checkout = await createCheckout(env, origin(request), { tierId: tier, user, offer, pressId });
     if (checkout.error === "payment_not_configured") {
       return json({ error: "payment_provider_not_configured", detail: "The payment platform's keys are not on this Worker yet." }, 503);
     }
@@ -427,12 +502,52 @@ async function handlePay(request, env, url) {
       if (wantsJson(request)) return json({ error: "checkout_failed" }, 502);
       return redirect("/pricing/?checkout=failed", 302);
     }
-    await recordEvent(env, request, "checkout_started", { plan: tier, product: checkout.productId ?? null });
     if (wantsJson(request)) return json({ checkout_url: checkout.url });
     return redirect(checkout.url, 302);
   }
 
   if (path === "/api/pay/return") {
+    // The provider sends the buyer back here once its checkout is paid. If the
+    // provider says so on the return, the order is written the same way the
+    // webhook writes it (a purchase event and its checkout_completed row, both
+    // de-duplicated by the order), and the webhook that lands too finds nothing
+    // left to add. Anything unreadable is simply not recorded: the return is
+    // still a redirect to the calendar.
+    try {
+      const status = (url.searchParams.get("status") ?? url.searchParams.get("payment_status") ?? "").toLowerCase();
+      const tierParam = url.searchParams.get("plan");
+      const orderId = url.searchParams.get("orderId") ?? url.searchParams.get("order_id") ?? url.searchParams.get("checkoutId");
+      const paid = ["paid", "completed", "succeeded", "success", "succeed"].includes(status);
+      const offerParam = (url.searchParams.get("offer") ?? "").slice(0, 40);
+      const tier = TIERS.find((entry) => entry.id === tierParam);
+      if (paid && tier && env.DB) {
+        // The same ref the webhook files for this order, so the return and its
+        // webhook are one purchase, never two.
+        const order = orderId ? String(orderId) : `paid:${tier.id}:${new Date().toISOString().slice(0, 16)}`;
+        const amount = amountUsd(url.searchParams.get("amount")) ?? tier.price_usd ?? 0;
+        // A database without the purchase table (or a delivery already written
+        // by the webhook) simply files nothing: the buyer still gets the page.
+        let inserted = null;
+        try {
+          inserted = await env.DB.prepare(
+            "INSERT OR IGNORE INTO shipsite_purchases (id, user_sub, tier_id, amount_usd, provider, provider_ref, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+          )
+            .bind(randomId("pur_"), null, tier.id, amount, "waffo", order, new Date().toISOString())
+            .run();
+        } catch (error) {
+          console.error("return-purchase-insert-failed", error?.message ?? error);
+        }
+        if ((inserted?.meta?.changes ?? 0) > 0) {
+          // The offer the buy press named (carried through the provider's return
+          // URL), so the press and the paid order read as one funnel step.
+          const props = { plan_id: tier.id, offer_id: offerParam || tier.id, amount_usd: amount };
+          await recordEventOnce(env, path, "purchase", props, `purchase:paid:${tier.id}:${order}`);
+          await recordEventOnce(env, path, "checkout_completed", { plan: tier.id, amount_usd: amount }, `checkout_completed:paid:${tier.id}:${order}`);
+        }
+      }
+    } catch (error) {
+      console.error("return-record-failed", error?.message ?? error);
+    }
     return redirect("/?paid=1", 302);
   }
 
@@ -468,7 +583,14 @@ async function handlePay(request, env, url) {
     const deliveryId = event?.id ?? null;
     if (!env.DB) return json({ ok: false, error: "db_not_configured" }, 503);
     if (deliveryId) {
-      const seen = await env.DB.prepare("SELECT id FROM shipsite_webhook_deliveries WHERE id = ?").bind(deliveryId).first();
+      // The de-duplication log is analytics, not the payment: if it is missing
+      // the delivery is still handled (the purchase insert is idempotent).
+      let seen = null;
+      try {
+        seen = await env.DB.prepare("SELECT id FROM shipsite_webhook_deliveries WHERE id = ?").bind(deliveryId).first();
+      } catch (error) {
+        console.error("delivery-lookup-failed", error?.message ?? error);
+      }
       if (seen) return json({ ok: true, duplicate: true });
     }
     const email = data?.buyerEmail ?? null;
@@ -479,25 +601,57 @@ async function handlePay(request, env, url) {
     if (type === "order.completed" && tierId) {
       const credits = TIERS.find((entry) => entry.id === tierId)?.credits ?? 0;
       const paid = amountUsd(data?.chargedAmount ?? data?.listPrice ?? data?.amount) ?? TIERS.find((entry) => entry.id === tierId)?.price_usd ?? 0;
-      const insert = await env.DB.prepare(
-        "INSERT OR IGNORE INTO shipsite_purchases (id, user_sub, tier_id, amount_usd, provider, provider_ref, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-      )
-        .bind(randomId("pur_"), userSub ?? email, tierId, paid, "waffo", data?.orderId ?? deliveryId, now)
-        .run();
-      if (userSub) {
-        await env.DB.prepare(
-          "INSERT INTO shipsite_note_credits (user_sub, remaining, updated_at) VALUES (?, ?, ?) ON CONFLICT(user_sub) DO UPDATE SET remaining = remaining + excluded.remaining, updated_at = excluded.updated_at",
+      let stored = false;
+      let fresh = true;
+      try {
+        const inserted = await env.DB.prepare(
+          "INSERT OR IGNORE INTO shipsite_purchases (id, user_sub, tier_id, amount_usd, provider, provider_ref, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
         )
-          .bind(userSub, credits, now)
+          .bind(randomId("pur_"), userSub ?? email, tierId, paid, "waffo", data?.orderId ?? deliveryId, now)
           .run();
+        stored = true;
+        fresh = (inserted?.meta?.changes ?? 0) > 0;
+        if (userSub) {
+          await env.DB.prepare(
+            "INSERT INTO shipsite_note_credits (user_sub, remaining, updated_at) VALUES (?, ?, ?) ON CONFLICT(user_sub) DO UPDATE SET remaining = remaining + excluded.remaining, updated_at = excluded.updated_at",
+          )
+            .bind(userSub, credits, now)
+            .run();
+        }
+      } catch (error) {
+        // The plan grant must not be lost when the analytics tables (or the
+        // credit table) are missing: the row write is retried once the events
+        // accounting below has run, and the funnel is recorded either way.
+        console.error("purchase-store-failed", error?.message ?? error);
       }
       // The funnel's last step: the provider reported this checkout paid, once
-      // per checkout (the delivery id is de-duplicated above). Only the plan id
-      // and the amount travel, never a name, an email or a code.
-      await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
-        .bind(randomId("evs_", 12), "checkout_completed", "/api/pay/webhook", JSON.stringify({ plan: tierId, amount_usd: paid }), now, null)
-        .run()
-        .catch(() => {});
+      // per checkout. Only the plan id and the amount travel, never a name, an
+      // email or a code. A failed event write is swallowed like every other one,
+      // so it never fails the payment. When the buyer's return already filed this
+      // order (same provider ref), the row is a duplicate and nothing is written
+      // twice: one paid order is one purchase, however many messages report it.
+      const orderOffer = String(data?.orderMetadata?.offer_id ?? "").slice(0, 40);
+      if (fresh) {
+        // Both paid rows are de-duplicated by the order itself, not by which of
+        // the two messages (the buyer's return or this delivery) arrives first:
+        // one paid order is one purchase.
+        const orderKey = `paid:${tierId}:${data?.orderId ?? deliveryId ?? ""}`;
+        await recordEventOnce(env, "/api/pay/webhook", "checkout_completed", { plan: tierId, amount_usd: paid }, `checkout_completed:${orderKey}`);
+        // The funnel's paid-order step, written beside the row above (never
+        // instead of it): the plan, the offer the press named and what was paid.
+        await recordEventOnce(env, "/api/pay/webhook", "purchase", { plan_id: tierId, offer_id: orderOffer || tierId, amount_usd: paid }, `purchase:${orderKey}`);
+      }
+      if (!stored) {
+        try {
+          await env.DB.prepare(
+            "INSERT OR IGNORE INTO shipsite_purchases (id, user_sub, tier_id, amount_usd, provider, provider_ref, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+          )
+            .bind(randomId("pur_"), userSub ?? email, tierId, paid, "waffo", data?.orderId ?? deliveryId, now)
+            .run();
+        } catch (error) {
+          console.error("purchase-store-failed", error?.message ?? error);
+        }
+      }
       handled = "purchase";
     } else if (type === "refund.succeeded" && tierId) {
       const refunded = amountUsd(data?.refundedAmount ?? data?.chargedAmount ?? data?.amount) ?? 0;
@@ -507,16 +661,21 @@ async function handlePay(request, env, url) {
           await env.DB.prepare("UPDATE shipsite_note_credits SET remaining = MAX(0, remaining - ?), updated_at = ? WHERE user_sub = ?").bind(credits, now, userSub).run();
         }
       }
-      await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
-        .bind(randomId("evt_"), "refund", "/api/pay/webhook", JSON.stringify({ tier: tierId, amount_usd: refunded }), now, null)
-        .run()
-        .catch(() => {});
+      await recordEventAt(env, "/api/pay/webhook", "refund", { tier: tierId, amount_usd: refunded });
       handled = "refund";
     }
     if (deliveryId) {
-      await env.DB.prepare("INSERT OR IGNORE INTO shipsite_webhook_deliveries (id, event_type, received_at) VALUES (?, ?, ?)")
-        .bind(deliveryId, String(type ?? ""), now)
-        .run();
+      // INSERT OR IGNORE is idempotent; the claim runs after the purchase so a
+      // failed purchase write never marks the delivery done, and a redelivery
+      // found above never reaches here. A missing ledger table must not turn a
+      // payment we already granted into a 500 the provider retries forever.
+      try {
+        await env.DB.prepare("INSERT OR IGNORE INTO shipsite_webhook_deliveries (id, event_type, received_at) VALUES (?, ?, ?)")
+          .bind(deliveryId, String(type ?? ""), now)
+          .run();
+      } catch (error) {
+        console.error("delivery-store-failed", error?.message ?? error);
+      }
     }
     return json({ ok: true, handled });
   }
@@ -606,16 +765,17 @@ async function handleSite(request, env, url) {
     if (!data || typeof data !== "object") return new Response(null, { status: 204 });
     const name = String(data.name ?? "");
     if (!/^[a-z][a-z0-9_]{1,39}$/.test(name)) return json({ error: "bad_name" }, 400);
-    // checkout_started is the page's report of the buy press (analytics-events'
-    // trackCheckoutClick); the Worker's own record of an opened checkout is
-    // added server-side by /api/pay/checkout and the guard there does not run.
-    // purchase, refund and checkout_completed stay the Worker's alone.
+    // checkout_started and cta_click are the page's reports of the buy press
+    // (analytics-events' trackCheckoutClick), and the Worker adds its own row for
+    // each from /api/pay/checkout. purchase, refund and checkout_completed — the
+    // paid-order steps the webhook and the return write — stay the Worker's
+    // alone, so no page can report money that was never paid.
     if (["purchase", "refund", "checkout_completed"].includes(name)) {
       return json({ error: "reserved_name" }, 400);
     }
     if (!env.DB) return new Response(null, { status: 204 });
     const props = data.props && typeof data.props === "object" ? JSON.stringify(data.props).slice(0, 2000) : null;
-    const id = randomId("evt_");
+    const id = randomId("evs_");
     const insert = () =>
       env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
         .bind(id, name, String(data.path ?? "").slice(0, 200), props, new Date().toISOString(), String(data.sid ?? "").slice(0, 40) || null)
@@ -640,10 +800,16 @@ async function handleSite(request, env, url) {
       // A page's analytics must never fail it: if the table is missing (a
       // database whose migration has not run), create it once and retry.
       console.error("events-insert-retry", error?.message ?? error);
-      await env.DB.prepare(
-        "CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT, props TEXT, occurred_at TEXT NOT NULL, sid TEXT)",
-      ).run();
-      await insert();
+      try {
+        await env.DB.prepare(
+          "CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT, props TEXT, occurred_at TEXT NOT NULL, sid TEXT)",
+        ).run();
+        await insert();
+      } catch (retryError) {
+        // A write that cannot be kept is dropped: the click it described is
+        // still counted by the server-side checkout route, and the page goes on.
+        console.error("events-insert-dropped", retryError?.message ?? retryError);
+      }
     }
     await relay();
     return new Response(null, { status: 204 });

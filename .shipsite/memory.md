@@ -11,6 +11,7 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 _(none yet)_
 
 ## Never do
+- 2026-12-07 · Never wrap the note tools (data-capability note-seal / note-prompt) in a closed <details> fold on the home tool: their buttons end up unreachable and the tool press check fails for a visitor as well. — why: Commit d7de138 added details.fab__more around them and quick_check reported "note-seal's primary button could not be pressed within 5s"; the press check clicks the real element. (from run_b00e7b0f-b24)
 - 2026-12-04 · Never ship a tool on / without the platform's real-use markers: a [data-capability="…"] wrapper, a data-shipsite-example control inside it plus a data-shipsite-example-credit element, and data-jtbd-action (or className " — why: Two QA rounds blocked on markers the source never had (grep -rn "data-shipsite-example" app components empty, 0 DOM matches; seal/prompt run buttons action=missing), while the tools themselves worked end to end — verify-live.mjs:122 and QA's primary-action ste (from run_1664c8e3-e4b-infra-qa)
 - 2026-12-04 · components/native/AdventToolkit.tsx is over 20 000 characters: write_file refuses it whole — change it with edit_file or a python patch script under .cache/. — why: Twenty turns lost edits to the 20 k write_file limit on this file. (from run_108342ac-c36)
 
