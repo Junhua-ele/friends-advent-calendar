@@ -3209,3 +3209,17 @@ section {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* The hero's quiet jump to the builder: the builder's own accent button is the
+   screen's one primary action. */
+.hero__skip {
+  align-self: flex-start;
+  margin-top: 0.15rem;
+  padding: 0.25rem 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--accent-ink, var(--text));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}

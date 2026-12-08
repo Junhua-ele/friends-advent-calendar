@@ -17,10 +17,15 @@ function startBuilder(event: React.MouseEvent<HTMLAnchorElement>) {
   window.setTimeout(() => field?.focus({ preventScroll: true }), 450);
 }
 
+// The one accent-filled button of the first screen is the builder's own
+// "Build my 24 doors" (P19), so above the tool this is a quiet link that jumps
+// to the same field. It points at the control it names ("Build my 24 doors"
+// → "Build my 24 doors"), so the eyebrow says where it leads instead of
+// repeating a second, competing wording for the same action.
 export function HeroCta({ label, href }: { label: string; href: string }) {
   return (
     <a
-      className="btn btn-primary hero__cta"
+      className="hero__cta hero__skip"
       href={href || "#tool"}
       onClick={startBuilder}
       data-hero-cta
