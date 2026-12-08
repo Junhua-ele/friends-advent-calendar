@@ -623,7 +623,7 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
                     accept="application/json,.json"
                     onChange={(event) => void onFileChange(event)}
                   />
-                  {fileName || "Open a calendar you saved"}
+                  {fileName || "Open a saved calendar"}
                 </label>
                 <button
                   type="button"
