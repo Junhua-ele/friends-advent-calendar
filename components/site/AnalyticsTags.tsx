@@ -57,6 +57,18 @@ export function AnalyticsTags({ tags }: { tags?: SiteConfig["analyticsTags"] }) 
       append(`https://www.clarity.ms/tag/${encodeURIComponent(tags.clarity)}`);
     }
 
+    if (tags.gtm) {
+      win.dataLayer = win.dataLayer || [];
+      win.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+      append(`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(tags.gtm)}`);
+    }
+
+    if (tags.cloudflare) {
+      append("https://static.cloudflareinsights.com/beacon.min.js", {
+        "data-cf-beacon": JSON.stringify({ token: tags.cloudflare }),
+      });
+    }
+
     if (tags.plausible?.src) {
       append(
         tags.plausible.src,
