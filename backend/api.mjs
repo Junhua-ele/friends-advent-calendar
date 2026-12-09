@@ -161,10 +161,15 @@ function cookie(name, value, { maxAge = 60 * 60 * 24 * 30, clear = false } = {})
   return bits.join("; ");
 }
 
+// The request's JSON body. A browser may present a JSON body as text/plain
+// (navigator.sendBeacon rewrites a Blob's type, some fetch paths re-encode), so
+// read the text once and parse it whatever the content type says; a body that
+// really is not JSON comes back as {}.
 async function body(request) {
   try {
-    if (!(request.headers.get("content-type") ?? "").includes("json")) return {};
-    const data = await request.json();
+    const raw = await request.text();
+    if (!raw || !raw.trim()) return {};
+    const data = JSON.parse(raw);
     return data && typeof data === "object" ? data : {};
   } catch {
     return {};
@@ -716,7 +721,10 @@ async function contactColumns(db) {
 async function handleSite(request, env, url) {
   if (url.pathname === "/api/_site/contact" || url.pathname === "/api/contact") {
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
-    const data = await body(request);
+    // A form posted by a client that sends its body as text/plain (or without a
+    // JSON content type) is still this form's message: read the text as JSON
+    // before refusing it, so a frame or a browser quirk never drops a message.
+    const data = (await body(request)) ?? {};
     const email = String(data.email ?? "").trim().slice(0, 200);
     const message = String(data.message ?? "").trim().slice(0, 4000);
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ ok: false, error: "email_invalid" }, 400);
@@ -771,7 +779,11 @@ async function handleSite(request, env, url) {
     // Analytics is never in the visitor's way: an unparseable body is answered
     // quietly and a page that posts with sendBeacon (which may send a JSON
     // string as text/plain) is still read.
-    const data = await body(request).catch(() => null);
+    // Read the JSON body however the browser sent it: sendBeacon posts a Blob
+    // whose type some browsers rewrite to text/plain, so a body parser that
+    // only accepts application/json dropped exactly the two events sent at a
+    // navigation (export, checkout_started). The text fallback keeps them.
+    const data = await body(request);
     if (!data || typeof data !== "object") return new Response(null, { status: 204 });
     const name = String(data.name ?? "");
     if (!/^[a-z][a-z0-9_]{1,39}$/.test(name)) return json({ error: "bad_name" }, 400);
