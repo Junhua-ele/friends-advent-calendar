@@ -1,6 +1,6 @@
 {
-  "title": "Friends Advent Calendar: 24 Doors Your Friends Fill",
-  "description": "Friends Advent Calendar: 24 free doors your friends fill with a note and a sticker, one share link, no sign-up — opened one morning at a time.",
+  "title": "Friends Advent Calendar (my24doors): 24 Doors Friends Fill",
+  "description": "Searching my24doors? This is that calendar: 24 free doors your friends fill with a note and a sticker, one share link for the group chat, no sign-up.",
   "h1": "Friends Advent Calendar: 24 Doors Your Friends Fill",
   "h1Lead": "Friends Advent Calendar:",
   "h1Tail": "Fill 24 Doors",
@@ -26,6 +26,83 @@
         {
           "title": "Secret until morning",
           "body": "A door shows what is inside only on or after its December date, so the note and sticker wait for the morning they belong to."
+        }
+      ]
+    },
+    {
+      "id": "my24doors-meaning",
+      "title": "What my24doors means: the same 24-door friends calendar",
+      "body": "my24doors is my 24 doors: an Advent calendar with 24 doors, one for each friend. You send the link once, the friends fill the doors with a note and a sticker, and nobody pays anything. That is the whole idea of my 24 doors: 24 doors friends fill."
+    },
+    {
+      "id": "my24doors-build",
+      "title": "Build your 24 doors",
+      "body": "Give the calendar a name in the builder below and 24 closed doors appear, ready for the group chat to fill.",
+      "cta": {
+        "label": "Build my 24 doors",
+        "href": "#tool"
+      }
+    },
+    {
+      "id": "group-chat-link",
+      "title": "Send one link into the group chat",
+      "body": "An Advent calendar group chat link is the whole invitation, and it works best as one message you send once. Build the calendar, press Copy the invitation message, and the builder puts a short message on your clipboard with the share link and the ten-character code already in it: \"We're filling an Advent calendar together — pick a door, open it and leave a short note for whoever opens it that day. One link fills every door you take: [share link]  Code: [ten-character code]. Door 1 is mine, the other 23 are yours.\" Paste that into the family group, the office channel or the thread with your friends and send it: one link fills the calendar, because everyone who opens it lands on the same 24 doors, with nothing to install and nothing to join.",
+      "items": [
+        {
+          "title": "The message is already written",
+          "body": "Copy the invitation message hands you the whole invitation, not just a URL: a line saying what the calendar is for, the share link, the ten-character code in case a chat app cuts the link, and which door you took as a demo. Edit any line before you send it, or write your own over it."
+        },
+        {
+          "title": "One link fills the calendar",
+          "body": "Every friend who opens the same link is looking at the same 24 doors, so the calendar fills from that one message. There is no list of people to chase and no second link to send to the next friend."
+        }
+      ],
+      "steps": [
+        {
+          "title": "Give the calendar a name and a door style in the builder above",
+          "body": "The name is what friends see at the top of the page, and the style sets how the 24 doors look when they open the link."
+        },
+        {
+          "title": "Press Copy the invitation message and keep the calendar file",
+          "body": "Copy the invitation message puts the ready message on your clipboard. Then press Save the calendar file and keep that file on this device: it is what opens the notes friends write back on the same browser."
+        },
+        {
+          "title": "Send the message once and leave it",
+          "body": "Paste it into the chat and send it once, then leave it there. Everyone who opens the link takes a door from that one message, and whoever never gets to it can find it in the chat above the conversation; you do not repost it for every friend."
+        }
+      ]
+    },
+    {
+      "id": "first-door-demo",
+      "title": "Fill the first door yourself as a demo",
+      "body": "A chat with one note in it gets a second note far more often than an empty one. Take a door near the start, fill it yourself, and let the group see the kind of note the calendar is asking for. Say which door you took in the same message as the link — \"Door 1 is mine, the other 23 are yours.\"",
+      "items": [
+        {
+          "title": "Take door 1",
+          "body": "Door 1 is the free sample everyone scrolls past to check how this works, so it is the one to take. Open your own share link as a friend would, choose door 1, write two or three lines, add a sticker and seal it."
+        },
+        {
+          "title": "Say which door you took",
+          "body": "In the same message as the link, write \"door 1 is mine, the other 23 are yours\". The group then knows the calendar has started, which door is gone, and that a note of a few lines is all it takes."
+        },
+        {
+          "title": "Keep it short",
+          "body": "Two or three lines is enough. A long note reads as an example to match; a short one reads as an invitation."
+        }
+      ]
+    },
+    {
+      "id": "my24doors-private",
+      "title": "What stays private: no live view, nothing stored",
+      "body": "Neither you nor the site keeps a live view of who took which door, and nothing you type is stored on a server.",
+      "items": [
+        {
+          "title": "No live view of who took which door",
+          "body": "You cannot watch the calendar fill in real time, so nobody feels checked on. Your friends' notes appear when the calendar comes back to your browser, not while they are typing."
+        },
+        {
+          "title": "Nothing stored on a server",
+          "body": "The calendar is built in your browser and the file you save is never uploaded. This site keeps none of the names, the notes or the codes; there is no account to keep them in."
         }
       ]
     },
@@ -99,35 +176,6 @@
       }
     },
     {
-      "id": "group-chat-link",
-      "title": "Send one link into the group chat",
-      "body": "An Advent calendar group chat link is the whole invitation, and it works best as one message you send once. Build the calendar, press Copy the invitation message, and the builder puts a short message on your clipboard with the share link and the ten-character code already in it: \"We're filling an Advent calendar together — pick a door, open it and leave a short note for whoever opens it that day. One link fills every door you take: [share link]  Code: [ten-character code]. Door 1 is mine, the other 23 are yours.\" Paste that into the family group, the office channel or the thread with your friends and send it: one link fills the calendar, because everyone who opens it lands on the same 24 doors, with nothing to install and nothing to join.",
-      "items": [
-        {
-          "title": "The message is already written",
-          "body": "Copy the invitation message hands you the whole invitation, not just a URL: a line saying what the calendar is for, the share link, the ten-character code in case a chat app cuts the link, and which door you took as a demo. Edit any line before you send it, or write your own over it."
-        },
-        {
-          "title": "One link fills the calendar",
-          "body": "Every friend who opens the same link is looking at the same 24 doors, so the calendar fills from that one message. There is no list of people to chase and no second link to send to the next friend."
-        }
-      ],
-      "steps": [
-        {
-          "title": "Give the calendar a name and a door style in the builder above",
-          "body": "The name is what friends see at the top of the page, and the style sets how the 24 doors look when they open the link."
-        },
-        {
-          "title": "Press Copy the invitation message and keep the calendar file",
-          "body": "Copy the invitation message puts the ready message on your clipboard. Then press Save the calendar file and keep that file on this device: it is what opens the notes friends write back on the same browser."
-        },
-        {
-          "title": "Send the message once and leave it",
-          "body": "Paste it into the chat and send it once, then leave it there. Everyone who opens the link takes a door from that one message, and whoever never gets to it can find it in the chat above the conversation; you do not repost it for every friend."
-        }
-      ]
-    },
-    {
       "id": "ten-character-code",
       "title": "The ten-character code when the link fails",
       "body": "Chat apps sometimes cut a long link, and a link broken in the middle opens nothing. That is what the ten-character code is for. Every calendar has a short code as well as a share link, and the builder shows both beside each other; a code survives a message that cuts a link in two, and the owner of the same calendar can rebuild it from the name and style it was made with.",
@@ -143,25 +191,6 @@
         {
           "title": "Not a way in on its own",
           "body": "The ten-character code names the calendar; it does not carry the notes. Only the owner's saved calendar file opens the notes friends seal, so keep that file if you want to read them in December."
-        }
-      ]
-    },
-    {
-      "id": "first-door-demo",
-      "title": "Fill the first door yourself as a demo",
-      "body": "A chat with one note in it gets a second note far more often than an empty one. Take a door near the start, fill it yourself, and let the group see the kind of note the calendar is asking for. Say which door you took in the same message as the link — \"Door 1 is mine, the other 23 are yours.\"",
-      "items": [
-        {
-          "title": "Take door 1",
-          "body": "Door 1 is the free sample everyone scrolls past to check how this works, so it is the one to take. Open your own share link as a friend would, choose door 1, write two or three lines, add a sticker and seal it."
-        },
-        {
-          "title": "Say which door you took",
-          "body": "In the same message as the link, write \"door 1 is mine, the other 23 are yours\". The group then knows the calendar has started, which door is gone, and that a note of a few lines is all it takes."
-        },
-        {
-          "title": "Keep it short",
-          "body": "Two or three lines is enough. A long note reads as an example to match; a short one reads as an invitation."
         }
       ]
     },

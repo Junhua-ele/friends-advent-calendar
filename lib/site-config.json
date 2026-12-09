@@ -9,8 +9,8 @@
     {
       "path": "/",
       "contentKey": "home",
-      "title": "Friends Advent Calendar: 24 Doors Your Friends Fill",
-      "description": "Friends Advent Calendar: 24 free doors your friends fill with a note and a sticker, one share link, no sign-up — opened one morning at a time.",
+      "title": "Friends Advent Calendar (my24doors): 24 Doors Friends Fill",
+      "description": "Searching my24doors? This is that calendar: 24 free doors your friends fill with a note and a sticker, one share link for the group chat, no sign-up.",
       "index": true,
       "canonical": "/",
       "navLabel": "Calendar",
@@ -42,7 +42,7 @@
       "copyContractRef": "copy:bd225f2375bc18f4b92041be8ddba6aec9ef0959d9b9b0cfc75812e025ddbf22",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-05"
+      "lastModified": "2026-12-08"
     },
     {
       "path": "/pricing/",

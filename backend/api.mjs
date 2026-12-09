@@ -16,6 +16,14 @@ function json(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), { status, headers: { ...JSON_HEADERS, ...extra } });
 }
 
+// The fixed word for a step the visitor left undone, kept in its own column so
+// the funnel can be read with one query instead of unpacking every props JSON.
+function reasonOf(props) {
+  const raw = props && typeof props === "object" ? props.reason : null;
+  if (typeof raw !== "string" || !raw.trim()) return null;
+  return raw.trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_").slice(0, 100);
+}
+
 // One funnel event, written to the same table the pages' own reports use. A
 // failing insert never costs the visitor the action it describes.
 async function recordEvent(env, request, name, props = {}) {
@@ -23,7 +31,7 @@ async function recordEvent(env, request, name, props = {}) {
     if (!env.DB) return;
     const url = new URL(request.url);
     await env.DB.prepare(
-      "INSERT OR IGNORE INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)",
+      "INSERT OR IGNORE INTO shipsite_events (id, name, path, props, occurred_at, sid, reason) VALUES (?, ?, ?, ?, ?, ?, ?)",
     )
       .bind(
         randomId("evs_", 12),
@@ -32,6 +40,7 @@ async function recordEvent(env, request, name, props = {}) {
         JSON.stringify(props),
         new Date().toISOString(),
         request.headers.get("x-shipsite-sid") ?? null,
+        reasonOf(props),
       )
       .run();
   } catch (error) {
@@ -47,9 +56,9 @@ async function recordEventAt(env, path, name, props = {}) {
     if (!env.DB) return;
     const insert = () =>
       env.DB.prepare(
-        "INSERT OR IGNORE INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)",
+        "INSERT OR IGNORE INTO shipsite_events (id, name, path, props, occurred_at, sid, reason) VALUES (?, ?, ?, ?, ?, ?, ?)",
       )
-        .bind(randomId("evs_", 12), name, path, JSON.stringify(props), new Date().toISOString(), null)
+        .bind(randomId("evs_", 12), name, path, JSON.stringify(props), new Date().toISOString(), null, reasonOf(props))
         .run();
     try {
       await insert();
@@ -58,7 +67,7 @@ async function recordEventAt(env, path, name, props = {}) {
       // the write is retried; anything else is swallowed below.
       if (!/no such table/i.test(String(error?.message ?? error))) throw error;
       await env.DB.prepare(
-        "CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT, props TEXT, occurred_at TEXT NOT NULL, sid TEXT)",
+        "CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT, props TEXT, occurred_at TEXT NOT NULL, sid TEXT, reason TEXT)",
       ).run();
       await insert();
     }
@@ -80,7 +89,7 @@ async function recordEventOnce(env, path, name, props = {}, dedupeKey = "") {
     const id = dedupeKey ? "evs_" + (await sha256hex(dedupeKey)).slice(0, 24) : randomId("evs_", 12);
     const insert = () =>
       env.DB.prepare(
-        "INSERT OR IGNORE INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)",
+        "INSERT OR IGNORE INTO shipsite_events (id, name, path, props, occurred_at, sid, reason) VALUES (?, ?, ?, ?, ?, ?, ?)",
       )
         .bind(
           id,
@@ -89,6 +98,7 @@ async function recordEventOnce(env, path, name, props = {}, dedupeKey = "") {
           JSON.stringify(props),
           new Date().toISOString(),
           null,
+          reasonOf(props),
         )
         .run();
     try {
@@ -96,7 +106,7 @@ async function recordEventOnce(env, path, name, props = {}, dedupeKey = "") {
     } catch (error) {
       if (!/no such table/i.test(String(error?.message ?? error))) throw error;
       await env.DB.prepare(
-        "CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT, props TEXT, occurred_at TEXT NOT NULL, sid TEXT)",
+        "CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT, props TEXT, occurred_at TEXT NOT NULL, sid TEXT, reason TEXT)",
       ).run();
       await insert();
     }
@@ -775,10 +785,15 @@ async function handleSite(request, env, url) {
     }
     if (!env.DB) return new Response(null, { status: 204 });
     const props = data.props && typeof data.props === "object" ? JSON.stringify(data.props).slice(0, 2000) : null;
+    // Why a step was left undone (a cancelled checkout, an abandoned tool run):
+    // its own column so the funnel reads as one query, and the same word in the
+    // props for the platforms the log is relayed to.
+    const reason =
+      (typeof data.reason === "string" && reasonOf({ reason: data.reason })) || reasonOf(data.props);
     const id = randomId("evs_");
     const insert = () =>
-      env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
-        .bind(id, name, String(data.path ?? "").slice(0, 200), props, new Date().toISOString(), String(data.sid ?? "").slice(0, 40) || null)
+      env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid, reason) VALUES (?, ?, ?, ?, ?, ?, ?)")
+        .bind(id, name, String(data.path ?? "").slice(0, 200), props, new Date().toISOString(), String(data.sid ?? "").slice(0, 40) || null, reason)
         .run();
     // A key event the visitor's page reported and the site's own table kept is
     // not lost when the page navigated away: hand it on to the analytics
@@ -802,7 +817,7 @@ async function handleSite(request, env, url) {
       console.error("events-insert-retry", error?.message ?? error);
       try {
         await env.DB.prepare(
-          "CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT, props TEXT, occurred_at TEXT NOT NULL, sid TEXT)",
+          "CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT, props TEXT, occurred_at TEXT NOT NULL, sid TEXT, reason TEXT)",
         ).run();
         await insert();
       } catch (retryError) {
