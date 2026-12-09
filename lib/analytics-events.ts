@@ -142,19 +142,52 @@ export function trackPageView(): void {
   else emit("page_view", {});
 }
 
-// The visitor has given a calendar a name and pressed the build button.
+// The visitor has given a calendar a name and pressed the build button. The
+// page path travels with it so the funnel reads which page the tool ran on;
+// task_start keeps being written beside it, so the older rows still count.
 export function trackTaskStart(): void {
-  emit("task_start", {});
+  const path = typeof window !== "undefined" ? window.location.pathname : "/";
+  emit("tool_start", { page_path: path });
+  emit("task_start", { page_path: path });
 }
 
 // The 24-door calendar exists and is on screen.
 export function trackTaskComplete(): void {
+  emit("result_created", { calendar_created: true, result: "calendar" });
   emit("task_complete", { calendar_created: true });
 }
 
-// The build stopped before a calendar existed.
+// The build stopped before a calendar existed; `reason` is the fixed word for
+// where the visitor abandoned the step (build_failed, invalid_name, ...).
 export function trackTaskError(reason: string): void {
+  emit("tool_abandoned", { reason: reason.slice(0, 40) });
   emit("task_error", { reason: reason.slice(0, 40) });
+}
+
+// A visitor left a step of the funnel before it finished: a door opened and
+// closed without a note, a share message left uncopied. The reason is a fixed
+// word, written the same way trackTaskError writes one.
+export function trackAbandon(step: "door_note" | "share" | "export" | "checkout", reason: string): void {
+  emit("step_abandoned", { step, reason: reason.slice(0, 40) });
+}
+
+// The checkout the page opened belongs to the visitor: it reached the payment
+// provider and came back to this site's return route. The Worker writes the
+// paid step itself from the provider's webhook; this row only records that the
+// visitor completed their side, so neither depends on the other.
+export function trackCheckoutReturn(outcome: "return" | "cancelled"): void {
+  let query = "";
+  try {
+    query = window.location.search;
+  } catch {
+    query = "";
+  }
+  emit("checkout_returned", { outcome });
+  // checkout_completed is the Worker's own row (the return route writes it when
+  // the provider sends the buyer back): the event table refuses that name from a
+  // browser, so the client records the buyer's side only.
+  if (outcome === "cancelled") emit("checkout_abandoned", { reason: "cancelled_at_provider" });
+  else emit("checkout_return", { page_path: window.location.pathname, source: "return", has_session: /[?&](session_id|checkout_id|token|order_id)=/.test(query) });
 }
 
 // The visitor's first action after the result was shown.
