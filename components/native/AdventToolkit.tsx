@@ -372,10 +372,13 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
     link.href = url;
     link.download = calendarFileName(source.code);
     document.body.appendChild(link);
+    // The export is reported before the download starts: the browser begins the
+    // file download synchronously on click(), and a request issued after it can
+    // be dropped, leaving the row out of the site's event table.
+    trackExport();
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    trackExport();
     notePaidFirstUse();
   }, [calendar, name, style]);
 

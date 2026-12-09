@@ -32,7 +32,10 @@
     {
       "id": "my24doors-meaning",
       "title": "What my24doors means: the same 24-door friends calendar",
-      "body": "my24doors is my 24 doors: an Advent calendar with 24 doors, one for each friend. You send the link once, the friends fill the doors with a note and a sticker, and nobody pays anything. That is the whole idea of my 24 doors: 24 doors friends fill."
+      "body": "my24doors is my 24 doors: an Advent calendar with 24 doors, one for each friend. You send the link once, the friends fill the doors with a note and a sticker, and nobody pays anything. That is the whole idea of my 24 doors: 24 doors friends fill.",
+      "cta": {
+        "href": "/what-to-write/"
+      }
     },
     {
       "id": "my24doors-build",
@@ -40,7 +43,7 @@
       "body": "Give the calendar a name in the builder below and 24 closed doors appear, ready for the group chat to fill.",
       "cta": {
         "label": "Build my 24 doors",
-        "href": "#tool"
+        "href": "/pricing/"
       }
     },
     {
@@ -89,7 +92,10 @@
           "title": "Keep it short",
           "body": "Two or three lines is enough. A long note reads as an example to match; a short one reads as an invitation."
         }
-      ]
+      ],
+      "cta": {
+        "href": "/what-to-write/"
+      }
     },
     {
       "id": "my24doors-private",
@@ -104,7 +110,10 @@
           "title": "Nothing stored on a server",
           "body": "The calendar is built in your browser and the file you save is never uploaded. This site keeps none of the names, the notes or the codes; there is no account to keep them in."
         }
-      ]
+      ],
+      "cta": {
+        "href": "/privacy/"
+      }
     },
     {
       "id": "how-it-works",
@@ -192,7 +201,10 @@
           "title": "Not a way in on its own",
           "body": "The ten-character code names the calendar; it does not carry the notes. Only the owner's saved calendar file opens the notes friends seal, so keep that file if you want to read them in December."
         }
-      ]
+      ],
+      "cta": {
+        "href": "/what-to-write/"
+      }
     },
     {
       "id": "group-not-private",
@@ -211,7 +223,10 @@
           "title": "The chat nudges the last doors",
           "body": "A chat that started slowly tends to finish: one friend asking which doors are still open pulls two more in. That reminder needs no message from you, because the conversation carries it."
         }
-      ]
+      ],
+      "cta": {
+        "href": "/privacy/"
+      }
     },
     {
       "id": "friend-view",
@@ -230,7 +245,10 @@
           "title": "Nothing about the other friends",
           "body": "The link carries the calendar, not a list of who joined. A friend sees the free doors, not the names or the notes of everyone else."
         }
-      ]
+      ],
+      "cta": {
+        "href": "/what-to-write/"
+      }
     },
     {
       "id": "pin-the-link",
@@ -249,7 +267,10 @@
           "title": "Repost once when December starts",
           "body": "On the 1st, send the message again once and it jumps to the bottom of the chat. From then on the open doors do the reminding until the 24th."
         }
-      ]
+      ],
+      "cta": {
+        "href": "/what-to-write/"
+      }
     },
     {
       "id": "which-door",
@@ -268,7 +289,10 @@
           "title": "Latecomers still get a morning",
           "body": "Start the calendar after December 1 and every door whose date has passed opens at once; the doors still ahead stay sealed until their morning."
         }
-      ]
+      ],
+      "cta": {
+        "href": "/what-to-write/"
+      }
     },
     {
       "id": "close",
@@ -300,6 +324,18 @@
     {
       "question": "Can I use the calendar with a group chat of several people?",
       "answer": "Yes, and that is the usual way. One link in the chat reaches everyone; each person picks a door of their own, so no two friends fight over the same morning."
+    },
+    {
+      "question": "How do friends fill the doors?",
+      "answer": "Open a door, write a note, pick a sticker and seal it. The builder turns each note into a reply link you add to the same calendar file."
+    },
+    {
+      "question": "Do friends need to sign up?",
+      "answer": "No. Opening the link is the whole invitation, and nobody pays anything to fill a door."
+    },
+    {
+      "question": "Where do the notes go?",
+      "answer": "They travel as reply links back to you, not to a server, so the calendar file you save stays the only place the writing lives."
     }
   ],
   "schema": {

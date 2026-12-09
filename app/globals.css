@@ -1159,7 +1159,9 @@ textarea.field {
 }
 
 .section-body {
-  max-width: 68ch;
+  /* Reading measure: at the page's 18px body size 68ch ran past 90
+     characters a line on a 1440px screen; 60ch keeps the eye's place. */
+  max-width: 60ch;
   margin-top: 1rem;
   color: var(--text);
 }
@@ -3222,4 +3224,13 @@ section {
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
+}
+
+/* Two-line clamp on the page's single lead sentence, so the tool sits in the
+   first screen and the rest of the lead waits behind "More about the calendar". */
+.hero .hero__sub {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
