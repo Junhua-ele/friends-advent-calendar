@@ -67,7 +67,7 @@ async function recordEventAt(env, path, name, props = {}) {
       // the write is retried; anything else is swallowed below.
       if (!/no such table/i.test(String(error?.message ?? error))) throw error;
       await env.DB.prepare(
-        "CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT, props TEXT, occurred_at TEXT NOT NULL, sid TEXT)",
+        "CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT, props TEXT, occurred_at TEXT NOT NULL, sid TEXT, reason TEXT)",
       ).run();
       await insert();
     }
@@ -106,7 +106,7 @@ async function recordEventOnce(env, path, name, props = {}, dedupeKey = "") {
     } catch (error) {
       if (!/no such table/i.test(String(error?.message ?? error))) throw error;
       await env.DB.prepare(
-        "CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT, props TEXT, occurred_at TEXT NOT NULL, sid TEXT)",
+        "CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT, props TEXT, occurred_at TEXT NOT NULL, sid TEXT, reason TEXT)",
       ).run();
       await insert();
     }
@@ -817,7 +817,7 @@ async function handleSite(request, env, url) {
       console.error("events-insert-retry", error?.message ?? error);
       try {
         await env.DB.prepare(
-          "CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT, props TEXT, occurred_at TEXT NOT NULL, sid TEXT)",
+          "CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT, props TEXT, occurred_at TEXT NOT NULL, sid TEXT, reason TEXT)",
         ).run();
         await insert();
       } catch (retryError) {
