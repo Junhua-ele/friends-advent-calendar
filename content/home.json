@@ -38,6 +38,24 @@
       }
     },
     {
+      "id": "advent-calendar-for-friends",
+      "title": "A friends advent calendar: 24 doors, 24 friends, one link",
+      "body": "This is a friends Advent calendar rather than a box bought in a shop: you do not fill the doors yourself, your friends do. Each friend takes one number, writes one short note, picks one sticker and seals it, and on the morning of that date the door opens for everyone who has the link. Nothing to install, nothing to join, and nobody pays to fill a door.",
+      "items": [
+        {
+          "title": "What each friend gets",
+          "body": "One door of their own, one note, one sticker, and the link that opens the other 23 doors whenever they like."
+        },
+        {
+          "title": "What you send them",
+          "body": "The same invitation to every friend: one message with the share link and the ten-character code, so someone who joins late still finds free numbers waiting."
+        }
+      ],
+      "cta": {
+        "href": "/what-to-write/"
+      }
+    },
+    {
       "id": "my24doors-build",
       "title": "Build your 24 doors",
       "body": "Give the calendar a name in the builder below and 24 closed doors appear, ready for the group chat to fill.",
