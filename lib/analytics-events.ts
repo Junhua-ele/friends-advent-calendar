@@ -228,7 +228,9 @@ export function trackCheckoutClick(where: "home" | "pricing", plan?: string, off
 // and which offer with data-shipsite-offer; only those two fixed words and the
 // path travel.
 export function trackPaywallShown(moment: string, offer: string): void {
-  emit("paywall_shown", { moment: offer ? moment : moment, where: moment });
+  // Used by a paid prompt that knows its own moment and offer up front; the
+  // delegate below does the same for every card marked in the page.
+  emit("paywall_shown", offer ? { moment, offer } : { moment });
 }
 
 // The paid feature ran for the first time after the visitor bought: once per
@@ -254,14 +256,17 @@ export function trackPriceView(where: string): void {
 
 let delegateInstalled = false;
 
-// One listener for every paywall card on the page: a card that appears later is
-// reported too, once per card per page view.
+// One listener for every paywall card on the page: a card is reported once, when
+// it actually reaches the visitor's screen (a card below the fold is not shown
+// yet), and a card added later — the tool's limit prompt — is watched the moment
+// it appears. A press on a card reports it too, so a card can never be missed.
 export function installFunnelDelegate(): void {
   if (delegateInstalled) return;
   try {
     if (typeof document === "undefined") return;
     delegateInstalled = true;
     const seen = new WeakSet<Element>();
+    const watched = new WeakSet<Element>();
     const report = (node: Element) => {
       const card = node.closest("[data-shipsite-paywall]");
       if (!card || seen.has(card)) return;
@@ -270,9 +275,36 @@ export function installFunnelDelegate(): void {
       const offer = (card.getAttribute("data-shipsite-offer") || "").slice(0, 40);
       emit("paywall_shown", offer ? { moment, offer } : { moment });
     };
+    // Visible means on the screen the visitor is looking at, so the count is of
+    // the prompt being put in front of them — not of the card being in the DOM.
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver === "function") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            try {
+              observer?.unobserve(entry.target);
+            } catch {
+              /* the card is reported either way */
+            }
+            report(entry.target);
+          });
+        },
+        { threshold: 0.2 },
+      );
+    }
     const scan = () => {
       try {
-        document.querySelectorAll("[data-shipsite-paywall]").forEach(report);
+        document.querySelectorAll("[data-shipsite-paywall]").forEach((card) => {
+          if (seen.has(card) || watched.has(card)) return;
+          if (!observer) {
+            report(card);
+            return;
+          }
+          watched.add(card);
+          observer.observe(card);
+        });
       } catch {
         /* nothing to report */
       }

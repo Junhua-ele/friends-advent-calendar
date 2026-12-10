@@ -151,6 +151,8 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
   const [helperMessage, setHelperMessage] = useState("");
   const [helperBusy, setHelperBusy] = useState(false);
   const [helperFailed, setHelperFailed] = useState(false);
+  const [helperLimited, setHelperLimited] = useState(false);
+  const [helperRemaining, setHelperRemaining] = useState<number | null>(null);
   const [connected, setConnected] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -209,8 +211,9 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
   useEffect(() => {
     void fetch("/api/tools/note-prompt/status", { headers: { accept: "application/json" } })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { connected?: boolean } | null) => {
+      .then((data: { connected?: boolean; prompts_remaining?: unknown } | null) => {
         if (data && typeof data.connected === "boolean") setConnected(data.connected);
+        if (data && typeof data.prompts_remaining === "number") setHelperRemaining(data.prompts_remaining);
       })
       .catch(() => undefined);
   }, []);
@@ -505,6 +508,10 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
       setHelperNote("");
       let written = "";
       let notice = "";
+      // The free note prompts are the metered part: when they are spent the
+      // helper answers 402 and this device writes the note, so the calendar
+      // keeps working, and the paid prompt is shown where the note would be.
+      let spent = connected !== false && helperRemaining === 0;
       if (connected !== false) {
         try {
           const res = await fetch("/api/tools/note-prompt", {
@@ -513,22 +520,29 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
             body: JSON.stringify({ sentences: text }),
           });
           if (res.ok) {
-            const data = (await res.json()) as { note?: unknown };
+            const data = (await res.json()) as { note?: unknown; prompts_remaining?: unknown };
             if (typeof data.note === "string" && data.note.trim()) written = data.note.trim().slice(0, NOTE_LIMIT);
+            if (typeof data.prompts_remaining === "number") setHelperRemaining(data.prompts_remaining);
+          } else if (res.status === 402) {
+            setHelperRemaining(0);
+            spent = true;
           }
         } catch {
           written = "";
         }
       }
+      if (spent) setHelperLimited(true);
       if (!written) {
         written = composeNoteFromSentences(text);
-        notice = "Written on this device from your own words — the model helper is not connected yet.";
+        notice = spent
+          ? "Written on this device from your own words — the free model prompts are used up."
+          : "Written on this device from your own words — the model helper is not connected yet.";
       }
       setHelperNote(written);
       setHelperMessage(notice);
       setHelperBusy(false);
     },
-    [connected, sentences],
+    [connected, sentences, helperRemaining],
   );
 
   return (
@@ -938,6 +952,25 @@ export function AdventToolkit({ strings }: { strings?: Strings }) {
                     {helperMessage}
                   </p>
                 </div>
+                {/* The paid prompt: it appears the moment the free note prompts
+                    are spent, and the shared funnel delegate reports it once it
+                    is on the visitor's screen. */}
+                {helperLimited ? (
+                  <div
+                    className="helper__note helper__paywall"
+                    data-shipsite-paywall="true"
+                    data-shipsite-moment="limit"
+                    data-shipsite-offer="prompts-20"
+                  >
+                    <p className="helper__title">Your free note prompts are used up</p>
+                    <p className="helper__text">
+                      The calendar stays free. A note pack adds more of the same helper — one payment, no subscription.
+                    </p>
+                    <a className="link-quiet" href="/pricing/">
+                      See the note packs
+                    </a>
+                  </div>
+                ) : null}
               </form>
           </div>
         </div>

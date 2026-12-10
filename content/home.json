@@ -96,7 +96,7 @@
     {
       "id": "first-door-demo",
       "title": "Fill the first door yourself as a demo",
-      "body": "A chat with one note in it gets a second note far more often than an empty one. Take a door near the start, fill it yourself, and let the group see the kind of note the calendar is asking for. Say which door you took in the same message as the link — \"Door 1 is mine, the other 23 are yours.\"",
+      "body": "A chat with one note in it gets a second note far more often than an empty one. Take a door near the start, fill it yourself, and let the group see the kind of note the calendar is asking for — [what to put behind each door](/what-to-write/) is a sentence skeleton and a length for every kind of note. Say which door you took in the same message as the link — \"Door 1 is mine, the other 23 are yours.\"",
       "items": [
         {
           "title": "Take door 1",
@@ -155,7 +155,7 @@
         },
         {
           "title": "No photos or songs",
-          "body": "A door holds text and one sticker. Friends can put a photo in their own chat, and later doors stay sealed in the saved file either way."
+          "body": "A door holds text and one sticker. Other [friends advent calendar extras](/what-to-write/), such as photos and songs, are not included; friends can put a photo in their own chat, and later doors stay sealed in the saved file either way."
         },
         {
           "title": "No reading before the day",
