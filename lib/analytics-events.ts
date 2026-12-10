@@ -217,6 +217,10 @@ export function trackCheckoutClick(where: "home" | "pricing", plan?: string, off
   // ...and count the step the funnel reads by name: the moment (the buy press),
   // the offer and the plan, fixed words only.
   emit("cta_click", { moment: "buy", offer_id: offerId, plan_id: funnelPlan });
+  // The "opened checkout" step, by the name the site's funnel reads (its funnel
+  // name for the checkout click): the page, the moment and the plan travel, so a
+  // buy press on any selling page is one step in the funnel, never unlabelled.
+  emit("checkout_click", { where, moment: "buy", plan_id: funnelPlan, offer_id: offerId });
 }
 
 // A card sells instead of showing the result. The card says which moment it
