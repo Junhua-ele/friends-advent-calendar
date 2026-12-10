@@ -68,7 +68,13 @@ export function PricingPage({ content, config }: { route?: unknown; content?: An
             </div>
             <div className="price-grid">
               {PACKS.map((pack, index) => (
-                <article className="price-card" key={pack.id}>
+                <article
+                  className="price-card"
+                  key={pack.id}
+                  data-shipsite-paywall="true"
+                  data-shipsite-moment="page"
+                  data-shipsite-offer={pack.id}
+                >
                   {pack.bestValue ? <p className="badge">{t.bestValue}</p> : null}
                   <h3 className="price-name">{t.packName.replace("{count}", String(pack.credits))}</h3>
                   <p className="price-figure">
