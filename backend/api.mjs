@@ -515,6 +515,10 @@ async function handlePay(request, env, url) {
     // sent to sign in, a checkout that then fails).
     await recordEvent(env, request, "checkout_started", { where: "pricing", plan: tier, source: "click", plan_id: tier, offer_id: offer });
     await recordEvent(env, request, "cta_click", { moment: "buy", offer_id: offer, plan_id: tier });
+    // The "opened checkout" step under the name the funnel reads (the site's
+    // funnel name for the checkout click), written beside the press above: a
+    // press whose page-side beacon was dropped is still counted here.
+    await recordEvent(env, request, "checkout_click", { where: "pricing", moment: "buy", plan_id: tier, offer_id: offer });
     const user = await currentUser(request, env);
     if (!user) {
       if (wantsJson(request)) return json({ error: "sign_in_required" }, 401);
