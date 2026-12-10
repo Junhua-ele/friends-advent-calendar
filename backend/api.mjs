@@ -166,6 +166,21 @@ function cookie(name, value, { maxAge = 60 * 60 * 24 * 30, clear = false } = {})
 // read the text once and parse it whatever the content type says; a body that
 // really is not JSON comes back as {}.
 async function body(request) {
+  const type = (request.headers.get("content-type") ?? "").toLowerCase();
+  // A form posted without JavaScript (or by a bot) sends urlencoded or
+  // multipart fields, never JSON: read those too so the message is stored.
+  if (type.includes("application/x-www-form-urlencoded") || type.includes("multipart/form-data")) {
+    try {
+      const form = await request.clone().formData();
+      const out = {};
+      for (const [key, value] of form.entries()) {
+        if (typeof value === "string" && !(key in out)) out[key] = value;
+      }
+      return out;
+    } catch {
+      return {};
+    }
+  }
   try {
     const raw = await request.text();
     if (!raw || !raw.trim()) return {};
@@ -736,18 +751,24 @@ async function handleSite(request, env, url) {
     // The row is the record: email and message are always written, the JSON
     // payload (name, email, message) and the optional name column too when the
     // database has them, so the owner's inbox reads the same message either way.
-    const fields = ["id", "email", "message", "path", "created_at"].concat(
-      columns.has("payload") ? ["payload"] : [],
-      columns.has("name") ? ["name"] : [],
-    );
-    const values = [randomId("msg_"), email, message, String(data.path ?? "").slice(0, 200), new Date().toISOString()].concat(
-      columns.has("payload") ? [payload] : [],
-      columns.has("name") ? [name] : [],
-    );
+    // Each field name carries its own value, so which optional columns exist
+    // never shifts a value into the wrong column.
+    const record = {
+      id: randomId("msg_"),
+      email,
+      message,
+      path: String(data.path ?? "").slice(0, 200),
+      created_at: new Date().toISOString(),
+      payload,
+      name,
+    };
     const insert = (fieldNames) =>
       env.DB.prepare(`INSERT INTO shipsite_contact_messages (${fieldNames.join(", ")}) VALUES (${fieldNames.map(() => "?").join(", ")})`)
-        .bind(...values.slice(0, fieldNames.length))
+        .bind(...fieldNames.map((field) => record[field] ?? null))
         .run();
+    const fields = Object.keys(record).filter(
+      (field) => ["id", "email", "message", "path", "created_at"].includes(field) || columns.has(field),
+    );
     try {
       await insert(fields);
     } catch (firstError) {
