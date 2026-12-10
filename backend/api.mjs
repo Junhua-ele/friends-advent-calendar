@@ -166,6 +166,21 @@ function cookie(name, value, { maxAge = 60 * 60 * 24 * 30, clear = false } = {})
 // read the text once and parse it whatever the content type says; a body that
 // really is not JSON comes back as {}.
 async function body(request) {
+  const type = (request.headers.get("content-type") ?? "").toLowerCase();
+  // A form posted without JavaScript (or by a bot) sends urlencoded or
+  // multipart fields, never JSON: read those too so the message is stored.
+  if (type.includes("application/x-www-form-urlencoded") || type.includes("multipart/form-data")) {
+    try {
+      const form = await request.clone().formData();
+      const out = {};
+      for (const [key, value] of form.entries()) {
+        if (typeof value === "string" && !(key in out)) out[key] = value;
+      }
+      return out;
+    } catch {
+      return {};
+    }
+  }
   try {
     const raw = await request.text();
     if (!raw || !raw.trim()) return {};
@@ -732,43 +747,50 @@ async function handleSite(request, env, url) {
     if (!env.DB) return json({ ok: false, error: "db_not_configured" }, 503);
     const name = String(data.name ?? "").trim().slice(0, 200);
     const payload = JSON.stringify({ name, email, message });
-    const columns = await contactColumns(env.DB);
-    // The row is the record: email and message are always written, the JSON
-    // payload (name, email, message) and the optional name column too when the
-    // database has them, so the owner's inbox reads the same message either way.
-    const fields = ["id", "email", "message", "path", "created_at"].concat(
-      columns.has("payload") ? ["payload"] : [],
-      columns.has("name") ? ["name"] : [],
-    );
-    const values = [randomId("msg_"), email, message, String(data.path ?? "").slice(0, 200), new Date().toISOString()].concat(
-      columns.has("payload") ? [payload] : [],
-      columns.has("name") ? [name] : [],
-    );
+    const record = {
+      id: randomId("msg_"),
+      email,
+      message,
+      name,
+      path: String(data.path ?? "").slice(0, 200),
+      payload,
+      created_at: new Date().toISOString(),
+    };
     const insert = (fieldNames) =>
       env.DB.prepare(`INSERT INTO shipsite_contact_messages (${fieldNames.join(", ")}) VALUES (${fieldNames.map(() => "?").join(", ")})`)
-        .bind(...values.slice(0, fieldNames.length))
+        .bind(...fieldNames.map((field) => record[field] ?? null))
         .run();
+    const optional = ["name", "payload"];
+    // The row keeps the message as the owner's inbox reads it: the columns every
+    // version of the table has, plus name and the JSON payload. A database made
+    // before those columns existed gets them (our own table, a column each),
+    // never a message dropped or stored without its payload; each field binds
+    // its own value, so a missing column never shifts a value to the wrong one.
     try {
-      await insert(fields);
+      const columns = await contactColumns(env.DB);
+      for (const column of optional) {
+        if (columns.has(column)) continue;
+        try {
+          await env.DB.prepare(`ALTER TABLE shipsite_contact_messages ADD COLUMN ${column} TEXT`).run();
+          columns.add(column);
+        } catch (alterError) {
+          console.error("contact-column-missing", column, alterError?.message ?? alterError);
+        }
+      }
+      await insert(Object.keys(record).filter((field) => field !== "payload" || columns.has("payload")));
     } catch (firstError) {
-      // A send is never dropped silently: if the table or one of the optional
-      // columns is missing (a database older than the migration, or a new one
-      // that never ran it), create the table / retry with the core columns,
-      // then report the real error when even that fails.
-      console.error("contact-insert-retry", fields.join(","), firstError?.message ?? firstError);
+      console.error("contact-insert-retry", firstError?.message ?? firstError);
       contactColumnCache.delete(env.DB);
       try {
-        await insert(["id", "email", "message", "path", "created_at"]);
-      } catch (secondError) {
         await env.DB.prepare(
           "CREATE TABLE IF NOT EXISTS shipsite_contact_messages (id TEXT PRIMARY KEY, email TEXT NOT NULL, message TEXT NOT NULL, name TEXT, path TEXT, payload TEXT, created_at TEXT NOT NULL)",
         ).run();
-        try {
-          await insert(["id", "email", "message", "path", "created_at"]);
-        } catch (thirdError) {
-          console.error("contact-insert-failed", thirdError?.message ?? thirdError);
-          return json({ ok: false, error: "message_not_stored" }, 500);
-        }
+        const columns = await contactColumns(env.DB);
+        const fields = Object.keys(record).filter((field) => field !== "payload" || columns.has("payload"));
+        await insert(fields);
+      } catch (secondError) {
+        console.error("contact-insert-failed", secondError?.message ?? secondError);
+        return json({ ok: false, error: "message_not_stored" }, 500);
       }
     }
     return json({ ok: true, stored: true });
